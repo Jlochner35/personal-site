@@ -207,6 +207,7 @@
         select.innerHTML = '<option value="">Could not load assets</option>';
       }
     });
+    document.getElementById('tx-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.target;
       const status = document.getElementById('tx-status');

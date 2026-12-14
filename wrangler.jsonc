@@ -1,0 +1,10 @@
+{
+  // Static-assets-only Worker serving the justinlochner.com site from the repo root.
+  "name": "proud-leaf-776f",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "."
+  },
+  // Required by `wrangler preview` for non-production branches. Empty = inherit top-level settings.
+  "previews": {}
+}
