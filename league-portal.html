@@ -236,12 +236,36 @@
       }
     });
 
+    // Rules: show only the two left-most columns of the rules data; skip rows empty in both.
+    function escapeHtml(v) {
+      return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function renderRules(data) {
+      const rows = Array.isArray(data) ? data : (data && Array.isArray(data.rows) ? data.rows : null);
+      if (!rows) return '<pre style="background:var(--card);padding:1rem;border-radius:8px;overflow:auto;">' + JSON.stringify(data, null, 2) + '</pre>';
+      const clean = v => (v === null || v === undefined) ? '' : String(v).trim();
+      const items = rows
+        .map(r => Array.isArray(r) ? [clean(r[0]), clean(r[1])] : [clean(r), ''])
+        .filter(([a, b]) => a !== '' || b !== '');
+      if (!items.length) return '<p>No rules data yet.</p>';
+      let html = '<dl class="rules-list">';
+      items.forEach(([a, b]) => {
+        const kind = a === '' ? ' rules-group' : (b === '' ? ' rules-section' : '');
+        html += '<div class="rules-row' + kind + '"><dt>' + escapeHtml(a) + '</dt><dd>' + escapeHtml(b) + '</dd></div>';
+      });
+      return html + '</dl>';
+    }
+
     async function loadPrivate(view, container) {
       if (!container) return;
       try {
         const res = await fetch(SCRIPT_URL + '?view=' + view);
         const data = await res.json();
-        container.innerHTML = '<pre style="background:var(--card);padding:1rem;border-radius:8px;overflow:auto;">' + JSON.stringify(data, null, 2) + '</pre>';
+        if (view === 'rules') {
+          container.innerHTML = renderRules(data);
+        } else {
+          container.innerHTML = '<pre style="background:var(--card);padding:1rem;border-radius:8px;overflow:auto;">' + JSON.stringify(data, null, 2) + '</pre>';
+        }
       } catch (e) {
         container.innerHTML = '<p>Could not load this view.</p>';
       }
