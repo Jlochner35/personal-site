@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Justin Lochner — Projects and tinkering</title>
+  <meta name="description" content="Side work: a fantasy hockey tracker with Apps Script automation, and youth goalie consulting since 2009.">
+  <link rel="canonical" href="https://justinlochner.com/projects.html">
+  <link rel="icon" href="justin-lochner.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="mark" href="index.html">Justin Lochner</a>
+      <nav aria-label="Primary">
+        <a href="index.html#work">Work</a>
+        <a href="index.html#roles">Roles</a>
+        <a href="index.html#experience">Experience</a>
+        <a href="league.html">Cupheads Login</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Outside the résumé</p>
+        <h1>Projects and tinkering.</h1>
+        <p class="lede">A league tracker built with Google Sheets and Apps Script, and youth goalie consulting. Not client offerings.</p>
+      </div>
+    </section>
+
+    <section class="band" id="fantasy">
+      <div class="wrap">
+        <p class="section-kicker">Digital project</p>
+        <h2>2026 NHL Stanley Cuphead Fantasy League Tracker.</h2>
+        <p class="intro">A Google Sheet I built for a playoff league. It is a side project and a passion I invested in, not a product for sale. The automation and data model show how I connect external APIs to a living dashboard without manual entry.</p>
+        <div class="shot-row">
+          <figure>
+            <img src="fantasy-standings.png" alt="Standings view from the Stanley Cuphead tracker">
+            <figcaption>Team stats view. Points, games played, and rank.</figcaption>
+          </figure>
+          <figure>
+            <img src="fantasy-features.png" alt="Feature list from the Stanley Cuphead draft and scoring workbook">
+            <figcaption>Draft board, replacements, rules, schedules, and dues.</figcaption>
+          </figure>
+        </div>
+        <ul class="plain-list">
+          <li>Draft board with on clock, on deck, in the hole, last pick, and elapsed time.</li>
+          <li>Replacement picks: end-date the old player, set a start date, keep the original spelling.</li>
+          <li>Standings with points by round, forward / defense / goalie splits, and games played.</li>
+          <li>Rule book and a comparison of capped replacements versus roster refills.</li>
+          <li>Today’s games, playoff and regular-season schedules, and box scores.</li>
+          <li>Dues and overtime-challenge tracking, plus a graph view.</li>
+        </ul>
+        <p class="intro">The sheet is fed by Google Apps Script that calls the NHL API on a schedule, writes completed games, and keeps the standings current without manual entry.</p>
+        <figure class="script-shot">
+          <img src="apps-script.png" alt="Google Apps Script that fetches NHL schedule data and writes completed games">
+          <figcaption>Apps Script that pulls the NHL schedule and writes completed games.</figcaption>
+        </figure>
+        <p class="intro"><a class="btn primary" href="league.html">Open the live portal</a> <a class="btn ghost" href="fantasy-league.html">See the overview</a></p>
+      </div>
+    </section>
+
+    <section class="band" id="goalie">
+      <div class="wrap">
+        <p class="section-kicker">Youth goalie consulting</p>
+        <h2>Coaching, mentoring, training, and evaluating since 2009.</h2>
+        <p class="intro">Played goal at Augsburg and in juniors. Since 2009 I have coached, mentored, trained, and evaluated youth hockey goalies around the west metro. Instruction is with <a href="https://www.attitudegoaltending.com/">Attitude Goaltending</a>, a Minnesota school led by Pete Samargia. Youth clinics, small groups, and private lessons. AAA training is on their site.</p>
+        <div class="shot-row">
+          <figure>
+            <a href="https://www.attitudegoaltending.com/about"><img src="attitude-about.png" alt="Attitude Goaltending About page"></a>
+            <figcaption>About</figcaption>
+          </figure>
+          <figure>
+            <a href="https://www.attitudegoaltending.com/drill-vault"><img src="attitude-drill-vault.png" alt="Attitude Goaltending Drill Vault page"></a>
+            <figcaption>Drill Vault</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Justin Lochner | <a href="league.html">Cupheads Login</a> | <a href="index.html">Work</a></p>
+    </div>
+  </footer>
+</body>
+</html>

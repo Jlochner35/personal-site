@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cupheads Login — Stanley Cuphead Fantasy League</title>
+  <meta name="description" content="Login to the Stanley Cuphead Fantasy League portal.">
+  <link rel="canonical" href="https://justinlochner.com/league.html">
+  <link rel="icon" href="justin-lochner.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #000;
+      color: #fff;
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .login-box {
+      max-width: 420px;
+      padding: 2.5rem 2rem;
+    }
+    h1 {
+      font-family: "Fraunces", serif;
+      font-weight: 700;
+      font-size: clamp(2.8rem, 8vw, 4.2rem);
+      letter-spacing: -0.03em;
+      margin: 0 0 0.5rem;
+      line-height: 0.95;
+    }
+    .sub {
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin: 0 0 1.25rem;
+    }
+    p.lede {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin: 0 0 2rem;
+      opacity: 0.9;
+    }
+    form { display: flex; flex-direction: column; gap: 0.75rem; }
+    input[type="password"] {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: none;
+      border-radius: 4px;
+      font-size: 1rem;
+      background: #fff;
+      color: #111;
+    }
+    button {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: #fff;
+      color: #111;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    button:hover { background: #f0f0f0; }
+    .error { color: #ffb4b4; font-size: 0.9rem; min-height: 1.2em; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h1>CUPHEADS</h1>
+    <p class="sub">Stanley Cuphead Fantasy League</p>
+    <p class="lede">Login to enter the league portal. Standings, transactions, rosters, rules, schedule, and more.</p>
+    <form id="login-form">
+      <input type="password" id="pass" placeholder="Passphrase" autocomplete="off" required>
+      <button type="submit">Login</button>
+      <div class="error" id="error"></div>
+    </form>
+  </div>
+  <script>
+    const PASSPHRASE = 'cuphead';
+
+    // Always show the form. Do not auto-redirect on load.
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('pass').value.trim().toLowerCase();
+      if (val === PASSPHRASE) {
+        sessionStorage.setItem('leagueUnlocked', '1');
+        window.location.href = 'league-portal.html';
+      } else {
+        document.getElementById('error').textContent = 'Incorrect passphrase';
+        document.getElementById('pass').value = '';
+        document.getElementById('pass').focus();
+      }
+    });
+  </script>
+</body>
+</html>

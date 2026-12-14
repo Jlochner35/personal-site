@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cupheads Portal — Stanley Cuphead Fantasy League</title>
+  <meta name="description" content="League portal: standings, transactions, rosters, rules, schedule, dues, and graphs.">
+  <link rel="canonical" href="https://justinlochner.com/league-portal.html">
+  <link rel="icon" href="justin-lochner.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .portal-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 2rem; }
+    .portal-nav button {
+      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      padding: 0.45rem 1rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink);
+    }
+    .portal-nav button.active { background: var(--teal); color: var(--white); border-color: var(--teal); }
+    .section { display: none; }
+    .section.active { display: block; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+    th { font-weight: 600; color: var(--teal); }
+    .status { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.5rem; }
+    .loading { color: var(--teal); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="mark" href="index.html">Justin Lochner</a>
+      <nav aria-label="Primary">
+        <a href="index.html#work">Work</a>
+        <a href="index.html#roles">Roles</a>
+        <a href="index.html#experience">Experience</a>
+        <a href="league.html">Cupheads Login</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">League Portal</p>
+        <h1>Cupheads</h1>
+        <p class="lede">Standings, transactions, rosters, rules, schedule, dues, and graphs.</p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <nav class="portal-nav" id="portal-nav">
+        <button data-section="home" class="active">Home</button>
+        <button data-section="standings">Standings</button>
+        <button data-section="transactions">Transactions</button>
+        <button data-section="rosters">Rosters</button>
+        <button data-section="rules">Rules</button>
+        <button data-section="schedule">Schedule</button>
+        <button data-section="dues">Dues</button>
+        <button data-section="graphs">Graphs</button>
+      </nav>
+
+      <section id="home" class="section active band">
+        <p class="section-kicker">Overview</p>
+        <h2>League portal.</h2>
+        <p class="intro">Live data from the master sheet. Submit transactions, view current rosters, and check standings.</p>
+      </section>
+
+      <section id="standings" class="section band">
+        <p class="section-kicker">Public</p>
+        <h2>Current standings.</h2>
+        <div id="standings-content"><p class="loading">Loading standings…</p></div>
+        <p class="status" id="standings-status"></p>
+      </section>
+
+      <section id="transactions" class="section band">
+        <p class="section-kicker">Member</p>
+        <h2>Submit a transaction.</h2>
+        <form id="tx-form" style="max-width:480px;">
+          <label>Acting Team<br><input type="text" name="team" id="acting-team" required style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
+          <label>Team passphrase<br><input type="password" name="pass" required style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
+          <label>Action<br>
+            <select name="action" required style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;">
+              <option value="Draft">Draft</option>
+              <option value="Trade Request">Trade Request</option>
+              <option value="Counter-Offer">Counter-Offer</option>
+              <option value="Accept Trade">Accept Trade</option>
+              <option value="FA Swap">FA Swap</option>
+              <option value="Drop">Drop</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label>Acting Team Assets (giving)<br>
+            <select name="actingAssets" id="acting-assets" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;">
+              <option value="">Select team first</option>
+            </select>
+          </label>
+          <label>Receiving Team<br><input type="text" name="receivingTeam" placeholder="Team, Commissioner, or FA pool" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
+          <label>Receiving Team Assets (wanting)<br><input type="text" name="receivingAssets" placeholder="Players, cash, picks" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
+          <label>Notes<br><textarea name="notes" rows="3" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></textarea></label>
+          <button type="submit" class="btn primary">Submit transaction</button>
+        </form>
+        <div id="tx-status" class="status"></div>
+        <h3 style="margin-top:2rem;">Recent transactions</h3>
+        <div id="tx-log"><p class="loading">Loading log…</p></div>
+      </section>
+
+      <section id="rosters" class="section band"><div id="rosters-content"><p class="loading">Loading…</p></div></section>
+      <section id="rules" class="section band"><div id="rules-content"><p class="loading">Loading…</p></div></section>
+      <section id="schedule" class="section band"><div id="schedule-content"><p class="loading">Loading…</p></div></section>
+      <section id="dues" class="section band"><div id="dues-content"><p class="loading">Loading…</p></div></section>
+      <section id="graphs" class="section band"><div id="graphs-content"><p class="loading">Loading…</p></div></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Justin Lochner | <a href="league.html">Cupheads Login</a> | <a href="index.html">Work</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Hard gate — must have a valid session
+    if (!sessionStorage.getItem('leagueUnlocked') || sessionStorage.getItem('leagueUnlocked') !== '1') {
+      window.location.replace('league.html');
+    }
+
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTgkTk6MgVGvBsYpbCNRon7SaiSmf89qERfsFFtSKaR50AUriQ4ylofVmOK29RqkQ/exec';
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.portal-nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id)?.classList.add('active');
+      document.querySelector(`.portal-nav button[data-section="${id}"]`)?.classList.add('active');
+      if (id === 'standings') loadStandings();
+      if (id === 'transactions') loadTxLog();
+      if (['rosters','rules','schedule','dues','graphs'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
+    }
+
+    document.querySelectorAll('.portal-nav button').forEach(btn => {
+      btn.addEventListener('click', () => showSection(btn.dataset.section));
+    });
+
+    async function loadStandings() {
+      const el = document.getElementById('standings-content');
+      const status = document.getElementById('standings-status');
+      try {
+        const res = await fetch(SCRIPT_URL + '?view=standings');
+        const data = await res.json();
+        el.innerHTML = renderStandings(data);
+        status.textContent = 'Updated from sheet';
+      } catch (e) {
+        el.innerHTML = '<p>Could not load standings.</p>';
+      }
+    }
+
+    function renderStandings(rows) {
+      if (!rows || !rows.length) return '<p>No standings data yet.</p>';
+      let html = '<table><thead><tr><th>Rank</th><th>Team</th><th>Pts</th><th>GP</th></tr></thead><tbody>';
+      rows.forEach(r => {
+        html += `<tr><td>${r.rank || ''}</td><td>${r.team || ''}</td><td>${r.pts || ''}</td><td>${r.gp || ''}</td></tr>`;
+      });
+      return html + '</tbody></table>';
+    }
+
+    async function loadTxLog() {
+      const el = document.getElementById('tx-log');
+      try {
+        const res = await fetch(SCRIPT_URL + '?view=transactions');
+        const data = await res.json();
+        el.innerHTML = renderTxLog(data);
+      } catch (e) {
+        el.innerHTML = '<p>Could not load log.</p>';
+      }
+    }
+
+    function renderTxLog(rows) {
+      if (!rows || !rows.length) return '<p>No transactions yet.</p>';
+      let html = '<table><thead><tr><th>Time</th><th>Acting Team</th><th>Action</th><th>Giving</th><th>Receiving Team</th><th>Wanting</th><th>Notes</th></tr></thead><tbody>';
+      rows.forEach(r => {
+        html += `<tr><td>${r.time || ''}</td><td>${r.team || ''}</td><td>${r.action || ''}</td><td>${r.actingAssets || ''}</td><td>${r.receivingTeam || ''}</td><td>${r.receivingAssets || ''}</td><td>${r.notes || ''}</td></tr>`;
+      });
+      return html + '</tbody></table>';
+    }
+
+    // Load acting-team assets when team name changes
+    document.getElementById('acting-team')?.addEventListener('change', async () => {
+      const team = document.getElementById('acting-team').value.trim();
+      const select = document.getElementById('acting-assets');
+      if (!team) { select.innerHTML = '<option value="">Select team first</option>'; return; }
+      select.innerHTML = '<option>Loading…</option>';
+      try {
+        const res = await fetch(SCRIPT_URL + '?view=teamAssets&team=' + encodeURIComponent(team));
+        const data = await res.json();
+        select.innerHTML = '<option value="">Select asset</option>';
+        (data.players || []).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        select.innerHTML = '<option value="">Could not load assets</option>';
+      }
+    });
+      e.preventDefault();
+      const form = e.target;
+      const status = document.getElementById('tx-status');
+      status.textContent = 'Submitting…';
+      const payload = {
+        team: form.team.value,
+        pass: form.pass.value,
+        action: form.action.value,
+        actingAssets: form.actingAssets.value,
+        receivingTeam: form.receivingTeam.value,
+        receivingAssets: form.receivingAssets.value,
+        notes: form.notes.value
+      };
+      try {
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const result = await res.json();
+        if (result.ok) {
+          status.textContent = 'Submitted.';
+          form.reset();
+          loadTxLog();
+        } else {
+          status.textContent = result.error || 'Failed.';
+        }
+      } catch (err) {
+        status.textContent = 'Network error.';
+      }
+    });
+
+    async function loadPrivate(view, container) {
+      if (!container) return;
+      try {
+        const res = await fetch(SCRIPT_URL + '?view=' + view);
+        const data = await res.json();
+        container.innerHTML = '<pre style="background:var(--card);padding:1rem;border-radius:8px;overflow:auto;">' + JSON.stringify(data, null, 2) + '</pre>';
+      } catch (e) {
+        container.innerHTML = '<p>Could not load this view.</p>';
+      }
+    }
+  </script>
+</body>
+</html>
