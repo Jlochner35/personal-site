@@ -6,5 +6,6 @@
     "directory": "."
   },
   // Required by `wrangler preview` for non-production branches. Empty = inherit top-level settings.
+  "preview_urls": true,
   "previews": {}
 }
