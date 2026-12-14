@@ -1,0 +1,298 @@
+/* Cupheads portal theme - NHL-inspired dark broadcast look.
+   Loaded only by league-portal.html, after styles.css. All rules are scoped to
+   body.cupheads-theme so the rest of the site is unaffected. */
+
+body.cupheads-theme {
+  --ink: #f4f7fa;
+  --ink-soft: #b9c3cf;
+  --paper: #07090d;
+  --paper-2: #0d1117;
+  --card: #11161e;
+  --line: #26303d;
+  --teal: #8fd3ff;
+  --teal-deep: #c9ecff;
+  --copper: #c7d0db;
+  --white: #ffffff;
+  --ice: #8fd3ff;
+  --steel: #9aa7b6;
+  --panel: #0e131a;
+  --display: "Oswald", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --condensed: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
+  --body: "Barlow", "Source Sans 3", "Segoe UI", sans-serif;
+
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(143, 211, 255, 0.12), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 26px),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  color-scheme: dark;
+}
+
+/* Header */
+body.cupheads-theme .skip { background: var(--ice); color: #05070a; }
+body.cupheads-theme .site-header {
+  background: rgba(5, 7, 10, 0.92);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 0 0 var(--ice);
+}
+body.cupheads-theme .mark {
+  font-family: var(--display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--white);
+}
+body.cupheads-theme nav a {
+  font-family: var(--condensed);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--steel);
+}
+body.cupheads-theme nav a:hover,
+body.cupheads-theme nav a:focus-visible { color: var(--ice); }
+
+/* Hero */
+body.cupheads-theme .hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0 3.5rem;
+  background:
+    linear-gradient(115deg, #05070a 0%, #0b1017 55%, #131b26 100%);
+  border-bottom: 1px solid var(--line);
+}
+body.cupheads-theme .hero::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  right: 8%;
+  width: 140px;
+  height: 140%;
+  background: linear-gradient(180deg, rgba(143, 211, 255, 0.22), rgba(143, 211, 255, 0.02));
+  transform: skewX(-22deg);
+  pointer-events: none;
+}
+body.cupheads-theme .hero::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  right: calc(8% + 170px);
+  width: 34px;
+  height: 140%;
+  background: rgba(255, 255, 255, 0.06);
+  transform: skewX(-22deg);
+  pointer-events: none;
+}
+body.cupheads-theme .hero .wrap { position: relative; z-index: 1; }
+body.cupheads-theme .eyebrow {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  padding: 0.2rem 1.1rem 0.2rem 0.7rem;
+  background: var(--ice);
+  color: #05070a;
+  font-family: var(--condensed);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: 0.9rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+body.cupheads-theme .hero h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(4rem, 12vw, 8.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  max-width: none;
+  margin: 0 0 1rem;
+  color: var(--white);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
+}
+body.cupheads-theme .hero h1::after {
+  content: "";
+  display: block;
+  width: min(320px, 60%);
+  height: 6px;
+  margin-top: 0.9rem;
+  background: linear-gradient(90deg, var(--ice), rgba(143, 211, 255, 0));
+  transform: skewX(-22deg);
+}
+body.cupheads-theme .lede,
+body.cupheads-theme .intro { color: var(--ink-soft); }
+body.cupheads-theme .lede {
+  font-family: var(--condensed);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Portal tab bar */
+body.cupheads-theme .portal-nav {
+  gap: 0.35rem;
+  margin: 2rem 0 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--line);
+}
+body.cupheads-theme .portal-nav button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.5rem 1.25rem 0.5rem 1rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--steel);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+body.cupheads-theme .portal-nav button:hover,
+body.cupheads-theme .portal-nav button:focus-visible {
+  color: var(--white);
+  border-color: var(--steel);
+  background: #161d27;
+}
+body.cupheads-theme .portal-nav button.active {
+  background: var(--ice);
+  color: #05070a;
+  border-color: var(--ice);
+}
+
+/* Section cards */
+body.cupheads-theme .section.band {
+  position: relative;
+  padding: 2rem 2rem 2.25rem;
+  margin-bottom: 3rem;
+  background: linear-gradient(160deg, #121821 0%, var(--panel) 100%);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--ice);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+body.cupheads-theme .section-kicker {
+  font-family: var(--condensed);
+  font-weight: 700;
+  color: var(--ice);
+  letter-spacing: 0.18em;
+  font-size: 0.9rem;
+}
+body.cupheads-theme h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+body.cupheads-theme h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  font-size: 1.45rem;
+}
+body.cupheads-theme .section a { color: var(--ice); }
+
+/* Tables */
+body.cupheads-theme table {
+  font-family: var(--body);
+  background: #0a0e13;
+  border: 1px solid var(--line);
+}
+body.cupheads-theme th,
+body.cupheads-theme td {
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+body.cupheads-theme th {
+  font-family: var(--condensed);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 1rem;
+  color: var(--ice);
+  background: #161d27;
+  border-bottom: 2px solid var(--ice);
+}
+body.cupheads-theme tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+body.cupheads-theme tbody tr:hover td { background: rgba(143, 211, 255, 0.08); }
+body.cupheads-theme .status { color: var(--steel); }
+body.cupheads-theme .loading { color: var(--ice); }
+body.cupheads-theme pre {
+  background: #07090d !important;
+  color: #d6e6f2;
+  border: 1px solid var(--line);
+  border-radius: 0 !important;
+  font-size: 0.9rem;
+}
+
+/* Transaction form */
+body.cupheads-theme #tx-form label {
+  font-family: var(--condensed);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--steel);
+  font-size: 1.05rem;
+}
+body.cupheads-theme #tx-form input,
+body.cupheads-theme #tx-form select,
+body.cupheads-theme #tx-form textarea {
+  background: #07090d;
+  color: var(--white);
+  border: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  font-family: var(--body);
+  font-size: 1rem;
+}
+body.cupheads-theme #tx-form input:focus,
+body.cupheads-theme #tx-form select:focus,
+body.cupheads-theme #tx-form textarea:focus {
+  outline: none;
+  border-color: var(--ice) !important;
+  box-shadow: 0 0 0 2px rgba(143, 211, 255, 0.25);
+}
+body.cupheads-theme .btn {
+  border-radius: 0;
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 1.05rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  padding-right: 1.6rem;
+}
+body.cupheads-theme .btn.primary {
+  background: var(--ice);
+  color: #05070a;
+  border: none;
+  cursor: pointer;
+}
+body.cupheads-theme .btn.primary:hover { background: #c9ecff; }
+
+/* Footer */
+body.cupheads-theme .site-footer {
+  border-top: 1px solid var(--line);
+  background: #05070a;
+  color: var(--steel);
+  font-family: var(--condensed);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 1rem;
+}
+body.cupheads-theme .site-footer a:hover { color: var(--ice); }
+
+/* Responsive */
+@media (max-width: 860px) {
+  body.cupheads-theme .hero { padding: 3rem 0 2.5rem; text-align: left; }
+  body.cupheads-theme .hero::before { right: -4%; width: 90px; }
+  body.cupheads-theme .hero::after { right: calc(-4% + 110px); width: 22px; }
+  body.cupheads-theme .portal-nav { gap: 0.3rem; }
+  body.cupheads-theme .portal-nav button { padding: 0.45rem 1rem 0.45rem 0.8rem; font-size: 0.95rem; }
+  body.cupheads-theme .section.band { padding: 1.4rem 1rem 1.6rem; }
+  body.cupheads-theme .section { overflow-x: auto; }
+  body.cupheads-theme table { font-size: 0.88rem; }
+  body.cupheads-theme th, body.cupheads-theme td { padding: 0.45rem 0.5rem; }
+}
