@@ -6,6 +6,13 @@
     "directory": "."
   },
   // Required by `wrangler preview` for non-production branches. Empty = inherit top-level settings.
+  // Custom domains. Wrangler treats routes in this file as the source of truth, so the apex is listed too.
+  "routes": [
+    { "pattern": "justinlochner.com", "custom_domain": true },
+    { "pattern": "www.justinlochner.com", "custom_domain": true }
+  ],
+  // Adding routes would otherwise turn off the workers.dev URL; keep it on.
+  "workers_dev": true,
   "preview_urls": true,
   "previews": {}
 }
