@@ -297,11 +297,12 @@ body.cupheads-theme .site-footer a:hover { color: var(--ice); }
   body.cupheads-theme th, body.cupheads-theme td { padding: 0.45rem 0.5rem; }
 }
 
-/* Rules tab: two left-most columns only */
+/* Rules tab: columns B (number / format name) and C (rule text) */
 body.cupheads-theme .rules-list { margin: 1rem 0 0; padding: 0; border: 1px solid var(--line); background: #0a0e13; }
 body.cupheads-theme .rules-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: baseline;
   gap: 0.25rem 1.5rem;
   padding: 0.7rem 1rem;
   border-bottom: 1px solid var(--line);
@@ -321,12 +322,12 @@ body.cupheads-theme .rules-row dd { color: var(--ink); }
 body.cupheads-theme .rules-row dt:empty,
 body.cupheads-theme .rules-row dd:empty { display: none; }
 body.cupheads-theme .rules-row.rules-group,
-body.cupheads-theme .rules-row.rules-section { grid-template-columns: 1fr; }
+body.cupheads-theme .rules-row.rules-detail { grid-template-columns: 1fr; }
 body.cupheads-theme .rules-row.rules-group {
   background: #161d27;
   border-left: 4px solid var(--ice);
 }
-body.cupheads-theme .rules-row.rules-group dd {
+body.cupheads-theme .rules-row.rules-group dt {
   font-family: var(--display);
   font-weight: 600;
   text-transform: uppercase;
@@ -334,7 +335,8 @@ body.cupheads-theme .rules-row.rules-group dd {
   font-size: 1.35rem;
   color: var(--white);
 }
-body.cupheads-theme .rules-row.rules-section dt { color: var(--steel); }
 @media (max-width: 860px) {
-  body.cupheads-theme .rules-row { grid-template-columns: 1fr; gap: 0.15rem; padding: 0.6rem 0.8rem; }
+  body.cupheads-theme .rules-row { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.6rem; padding: 0.6rem 0.8rem; }
+  body.cupheads-theme .rules-row.rules-group,
+  body.cupheads-theme .rules-row.rules-detail { grid-template-columns: 1fr; }
 }
