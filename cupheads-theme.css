@@ -297,20 +297,77 @@ body.cupheads-theme .site-footer a:hover { color: var(--ice); }
   body.cupheads-theme th, body.cupheads-theme td { padding: 0.45rem 0.5rem; }
 }
 
-/* Rules tab: columns B (number / format name) and C (rule text) */
+/* Rules tab: Rule Book columns G (rule / item) and H (value / text), rows 1-88 */
 body.cupheads-theme .rules-list { margin: 1rem 0 0; padding: 0; border: 1px solid var(--line); background: #0a0e13; }
 body.cupheads-theme .rules-row {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0.25rem 1.5rem;
-  padding: 0.7rem 1rem;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.6fr);
+  gap: 0.2rem 1.5rem;
+  padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--line);
+  align-items: baseline;
 }
 body.cupheads-theme .rules-row:last-child { border-bottom: none; }
 body.cupheads-theme .rules-row dt,
-body.cupheads-theme .rules-row dd { margin: 0; }
-body.cupheads-theme .rules-row dt {
+body.cupheads-theme .rules-row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+body.cupheads-theme .rules-row dt { color: #dfe6ee; font-weight: 600; }
+body.cupheads-theme .rules-row dd { color: var(--ink-soft); }
+body.cupheads-theme .rules-row dt:empty,
+body.cupheads-theme .rules-row dd:empty { display: none; }
+body.cupheads-theme .rules-row.rules-head,
+body.cupheads-theme .rules-row.rules-section,
+body.cupheads-theme .rules-row.rules-rule,
+body.cupheads-theme .rules-row.rules-subhead,
+body.cupheads-theme .rules-row.rules-divider { grid-template-columns: 1fr; }
+body.cupheads-theme .rules-row.rules-head {
+  background: #161d27;
+  border-bottom: 2px solid var(--ice);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.6fr);
+}
+body.cupheads-theme .rules-row.rules-head dt,
+body.cupheads-theme .rules-row.rules-head dd {
+  font-family: var(--condensed);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ice);
+}
+body.cupheads-theme .rules-row.rules-section {
+  margin-top: 0;
+  background: linear-gradient(90deg, rgba(143, 211, 255, 0.18), rgba(143, 211, 255, 0.02));
+  border-left: 4px solid var(--ice);
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+body.cupheads-theme .rules-row.rules-section dt,
+body.cupheads-theme .rules-row.rules-section dd {
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.5rem;
+  color: var(--white);
+}
+body.cupheads-theme .rules-row.rules-rule {
+  background: #121821;
+  border-left: 4px solid var(--steel);
+}
+body.cupheads-theme .rules-row.rules-rule dt,
+body.cupheads-theme .rules-row.rules-rule dd {
+  font-family: var(--display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.2rem;
+  color: var(--white);
+}
+body.cupheads-theme .rules-row.rules-subhead dt,
+body.cupheads-theme .rules-row.rules-subhead dd {
   font-family: var(--condensed);
   font-weight: 700;
   text-transform: uppercase;
@@ -318,25 +375,12 @@ body.cupheads-theme .rules-row dt {
   color: var(--ice);
   font-size: 1.05rem;
 }
-body.cupheads-theme .rules-row dd { color: var(--ink); }
-body.cupheads-theme .rules-row dt:empty,
-body.cupheads-theme .rules-row dd:empty { display: none; }
-body.cupheads-theme .rules-row.rules-group,
-body.cupheads-theme .rules-row.rules-detail { grid-template-columns: 1fr; }
-body.cupheads-theme .rules-row.rules-group {
-  background: #161d27;
-  border-left: 4px solid var(--ice);
-}
-body.cupheads-theme .rules-row.rules-group dt {
-  font-family: var(--display);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 1.35rem;
-  color: var(--white);
-}
+body.cupheads-theme .rules-row.rules-divider { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+body.cupheads-theme .rules-row.rules-divider dt,
+body.cupheads-theme .rules-row.rules-divider dd { color: var(--steel); letter-spacing: 0.1em; }
 @media (max-width: 860px) {
-  body.cupheads-theme .rules-row { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.6rem; padding: 0.6rem 0.8rem; }
-  body.cupheads-theme .rules-row.rules-group,
-  body.cupheads-theme .rules-row.rules-detail { grid-template-columns: 1fr; }
+  body.cupheads-theme .rules-row,
+  body.cupheads-theme .rules-row.rules-head { grid-template-columns: 1fr; gap: 0.15rem; padding: 0.55rem 0.8rem; }
+  body.cupheads-theme .rules-row.rules-section dt,
+  body.cupheads-theme .rules-row.rules-section dd { font-size: 1.3rem; }
 }

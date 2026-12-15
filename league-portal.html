@@ -138,7 +138,8 @@
       document.querySelector(`.portal-nav button[data-section="${id}"]`)?.classList.add('active');
       if (id === 'standings') loadStandings();
       if (id === 'transactions') loadTxLog();
-      if (['rosters','rules','schedule','dues','graphs'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
+      if (id === 'rules') loadRules(document.getElementById('rules-content'));
+      if (['rosters','schedule','dues','graphs'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
     }
 
     document.querySelectorAll('.portal-nav button').forEach(btn => {
@@ -236,24 +237,79 @@
       }
     });
 
-    // Rules: show only columns B and C of the Rule Format Comparison data; skip rows empty in both.
+    // Rules: columns G and H, rows 1-88, of the "Rule Book" tab (the league rules) in the league spreadsheet.
+    // Read straight from the sheet's public CSV export, because the Apps Script ?view=rules endpoint
+    // returns the "Rule Format Comparison" tab instead.
+    const RULES_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/export?format=csv&gid=1552354648';
+    const RULES_LAST_ROW = 88;
+    const RULES_COL_G = 6;
+    const RULES_COL_H = 7;
+
     function escapeHtml(v) {
       return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    function renderRules(data) {
-      const rows = Array.isArray(data) ? data : (data && Array.isArray(data.rows) ? data.rows : null);
-      if (!rows) return '<pre style="background:var(--card);padding:1rem;border-radius:8px;overflow:auto;">' + JSON.stringify(data, null, 2) + '</pre>';
-      const clean = v => (v === null || v === undefined) ? '' : String(v).trim();
+
+    // Minimal CSV parser: handles quoted fields, escaped quotes, and line breaks inside quotes.
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else inQuotes = false;
+          } else field += ch;
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field); field = '';
+        } else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); rows.push(row); row = []; field = '';
+        } else {
+          field += ch;
+        }
+      }
+      if (field !== '' || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+
+    function renderRules(rows) {
+      const clean = v => (v === null || v === undefined) ? '' : String(v).replace(/\r/g, '').trim();
       const items = rows
-        .map(r => Array.isArray(r) ? [clean(r[1]), clean(r[2])] : ['', ''])
-        .filter(([b, c]) => b !== '' || c !== '');
+        .slice(0, RULES_LAST_ROW)
+        .map((r, i) => ({ row: i + 1, g: clean(r[RULES_COL_G]), h: clean(r[RULES_COL_H]) }))
+        .filter(it => it.g !== '' || it.h !== '');
       if (!items.length) return '<p>No rules data yet.</p>';
       let html = '<dl class="rules-list">';
-      items.forEach(([b, c]) => {
-        const kind = c === '' ? ' rules-group' : (b === '' ? ' rules-detail' : '');
-        html += '<div class="rules-row' + kind + '"><dt>' + escapeHtml(b) + '</dt><dd>' + escapeHtml(c) + '</dd></div>';
+      items.forEach(it => {
+        let kind = '';
+        if (it.row === 1) kind = ' rules-head';
+        else if (it.h === '' || it.g === '') {
+          // Text in one column only: treat as a heading.
+          const label = it.g || it.h;
+          if (/^Section\b/i.test(label)) kind = ' rules-section';
+          else if (/^Rule\b/i.test(label)) kind = ' rules-rule';
+          else if (/^-{3,}$/.test(it.h) || /^-{3,}$/.test(label.replace(/^[\d.\s-]+-\s*/, ''))) kind = ' rules-divider';
+          else kind = ' rules-subhead';
+        }
+        const text = v => escapeHtml(v).replace(/\n/g, '<br>');
+        html += '<div class="rules-row' + kind + '" data-row="' + it.row + '"><dt>' + text(it.g) + '</dt><dd>' + text(it.h) + '</dd></div>';
       });
       return html + '</dl>';
+    }
+
+    async function loadRules(container) {
+      if (!container) return;
+      try {
+        const res = await fetch(RULES_CSV_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        container.innerHTML = renderRules(parseCsv(text));
+      } catch (e) {
+        container.innerHTML = '<p>Could not load the rules.</p>';
+      }
     }
 
     async function loadPrivate(view, container) {
@@ -261,11 +317,7 @@
       try {
         const res = await fetch(SCRIPT_URL + '?view=' + view);
         const data = await res.json();
-        if (view === 'rules') {
-          container.innerHTML = renderRules(data);
-        } else {
-          container.innerHTML = '<pre style="background:var(--card);padding:1rem;border-radius:8px;overflow:auto;">' + JSON.stringify(data, null, 2) + '</pre>';
-        }
+        container.innerHTML = '<pre style="background:var(--card);padding:1rem;border-radius:8px;overflow:auto;">' + JSON.stringify(data, null, 2) + '</pre>';
       } catch (e) {
         container.innerHTML = '<p>Could not load this view.</p>';
       }
