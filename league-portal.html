@@ -146,26 +146,57 @@
       btn.addEventListener('click', () => showSection(btn.dataset.section));
     });
 
+    // Standings: 'Vw: Team Stats' tab, C3:L13 (row 3 = headers, rows 4-13 = 10 teams).
+    // Read from the sheet's public CSV export via gviz. The Apps Script ?view=standings endpoint
+    // numbered ranks by row position (starting at 3) and read the wrong columns.
+    const STANDINGS_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('Vw: Team Stats') + '&range=C3:L13';
+
     async function loadStandings() {
       const el = document.getElementById('standings-content');
       const status = document.getElementById('standings-status');
       try {
-        const res = await fetch(SCRIPT_URL + '?view=standings');
-        const data = await res.json();
-        el.innerHTML = renderStandings(data);
+        const res = await fetch(STANDINGS_CSV_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = parseCsv(await res.text());
+        el.innerHTML = renderStandingsTable(rows);
         status.textContent = 'Updated from sheet';
       } catch (e) {
         el.innerHTML = '<p>Could not load standings.</p>';
+        status.textContent = '';
       }
     }
 
-    function renderStandings(rows) {
-      if (!rows || !rows.length) return '<p>No standings data yet.</p>';
-      let html = '<table><thead><tr><th>Rank</th><th>Team</th><th>Pts</th><th>GP</th></tr></thead><tbody>';
-      rows.forEach(r => {
-        html += `<tr><td>${r.rank || ''}</td><td>${r.team || ''}</td><td>${r.pts || ''}</td><td>${r.gp || ''}</td></tr>`;
+    function renderStandingsTable(rows) {
+      const clean = v => (v === null || v === undefined) ? '' : String(v).trim();
+      rows = rows.map(r => r.map(clean));
+      if (rows.length < 2) return '<p>No standings data yet.</p>';
+      const width = Math.max(...rows.map(r => r.length));
+      rows = rows.map(r => { while (r.length < width) r.push(''); return r; });
+      // Keep a column if it has a header or any value (drops the empty spacer column).
+      const keep = [];
+      for (let c = 0; c < width; c++) {
+        if (rows.some(r => r[c] !== '')) keep.push(c);
+      }
+      const header = rows[0];
+      const body = rows.slice(1).filter(r => keep.some(c => r[c] !== ''));
+      if (!body.length) return '<p>No standings data yet.</p>';
+      const numeric = c => body.every(r => r[c] === '' || /^-?[\d,.]+%?$/.test(r[c]));
+      const label = c => header[c] !== '' ? header[c] : (c === 1 ? 'Team' : '');
+      let html = '<div class="standings-scroll"><table class="standings-table"><thead><tr>';
+      keep.forEach(c => {
+        const cls = [c === 0 ? 'col-rank' : '', c === 1 ? 'col-team' : '', numeric(c) && c > 1 ? 'num' : ''].filter(Boolean).join(' ');
+        html += '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + escapeHtml(label(c)) + '</th>';
       });
-      return html + '</tbody></table>';
+      html += '</tr></thead><tbody>';
+      body.forEach(r => {
+        html += '<tr>';
+        keep.forEach(c => {
+          const cls = [c === 0 ? 'col-rank' : '', c === 1 ? 'col-team' : '', numeric(c) && c > 1 ? 'num' : '', header[c] === 'Pts' ? 'col-pts' : ''].filter(Boolean).join(' ');
+          html += '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + escapeHtml(r[c]) + '</td>';
+        });
+        html += '</tr>';
+      });
+      return html + '</tbody></table></div>';
     }
 
     async function loadTxLog() {

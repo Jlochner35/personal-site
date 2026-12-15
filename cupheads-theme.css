@@ -384,3 +384,30 @@ body.cupheads-theme .rules-row.rules-divider dd { color: var(--steel); letter-sp
   body.cupheads-theme .rules-row.rules-section dt,
   body.cupheads-theme .rules-row.rules-section dd { font-size: 1.3rem; }
 }
+
+/* Standings table: Vw: Team Stats C3:L13 */
+body.cupheads-theme .standings-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1rem 0; }
+body.cupheads-theme table.standings-table { margin: 0; min-width: 640px; }
+body.cupheads-theme .standings-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+body.cupheads-theme .standings-table .col-rank {
+  font-family: var(--condensed);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ice);
+  white-space: nowrap;
+  width: 4.5rem;
+}
+body.cupheads-theme .standings-table td.col-team { font-weight: 600; color: var(--white); }
+body.cupheads-theme .standings-table td.col-pts { font-weight: 700; color: var(--white); }
+body.cupheads-theme .standings-table td { white-space: nowrap; }
+@media (max-width: 860px) {
+  /* Fit all nine columns on a phone: no horizontal scroll, so nothing is clipped. */
+  body.cupheads-theme table.standings-table { min-width: 0; width: 100%; table-layout: auto; font-size: 0.66rem; }
+  body.cupheads-theme .standings-table th,
+  body.cupheads-theme .standings-table td { padding: 0.38rem 0.16rem; }
+  body.cupheads-theme .standings-table .col-rank { width: auto; letter-spacing: 0.02em; }
+  body.cupheads-theme .standings-table td.col-team,
+  body.cupheads-theme .standings-table td:nth-child(3) { white-space: normal; overflow-wrap: break-word; word-break: normal; }
+  body.cupheads-theme .standings-table th { letter-spacing: 0.02em; }
+}
