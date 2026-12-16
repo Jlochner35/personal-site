@@ -81,6 +81,32 @@
       .pick .name { white-space: normal; }
       .status-card .v { font-size: 1.1rem; }
     }
+
+    /* Demo interaction panel */
+    .demo { border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.9rem 1rem 1rem; margin: 0.4rem 0 1.2rem; background: rgba(245, 194, 107, 0.05); }
+    .demo-badge { display: inline-block; background: #f5c26b; color: #05070a; font-family: var(--condensed); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; padding: 0.1rem 0.55rem; border-radius: 4px; }
+    .demo h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.2rem; margin: 0.4rem 0 0.3rem; }
+    .demo p { color: var(--ink-soft); margin: 0.2rem 0 0.6rem; font-size: 0.92rem; }
+    .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+    .demo-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem; min-width: 0; }
+    .demo-card h3 { margin: 0 0 0.5rem; font-family: var(--display); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ice); }
+    .demo label { display: block; font-size: 0.85rem; color: var(--ink-soft); margin: 0.35rem 0; }
+    .demo input, .demo select, .demo textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 0.2rem; padding: 0.45rem 0.55rem; background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+    .demo button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.4rem; }
+    .demo button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    .demo button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .demo .msg { font-size: 0.85rem; margin-top: 0.4rem; min-height: 1.1em; }
+    .demo .msg.err { color: #ff8a8a; }
+    .demo .msg.ok { color: #8fe3a8; }
+    .demo-who { font-family: var(--display); font-size: 1.25rem; }
+    .demo-note { font-size: 0.82rem; color: var(--steel); }
+    .demo table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; }
+    .demo th, .demo td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .demo th { color: var(--ice); font-weight: 600; }
+    .demo details { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+    .demo code { color: var(--ice); }
+    @media (max-width: 1000px) { .demo-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) { .demo-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body class="cupheads-theme">
@@ -100,6 +126,59 @@
       <p class="eyebrow">Stanley Cuphead Fantasy League</p>
       <h1>Draft Board</h1>
     </div>
+
+    <section class="demo" id="demo" aria-labelledby="demo-title">
+      <span class="demo-badge">Demo / prototype</span>
+      <h2 id="demo-title">Manager sign-in and pick submission (demo)</h2>
+      <p>This shows how managers would sign in and submit picks or transaction requests. It runs only in your browser: <strong>nothing is sent to or written in the Google Sheet</strong>, and the Apps Script is unchanged. The sign-in check here uses a demo passphrase list inside this page. In the real version the check happens in the Apps Script against a private list kept in the sheet, and the page never sees the passphrases.</p>
+      <div class="demo-grid">
+        <div class="demo-card" id="demo-signin-card">
+          <h3>1. Manager sign-in</h3>
+          <form id="demo-signin">
+            <label>Team
+              <select id="demo-team" required><option value="">Choose your team</option></select>
+            </label>
+            <label>Team passphrase
+              <input type="password" id="demo-pass" autocomplete="off" required>
+            </label>
+            <button type="submit" class="primary">Sign in</button>
+          </form>
+          <div id="demo-signed" hidden>
+            <div class="demo-note">Signed in as</div>
+            <div class="demo-who" id="demo-who"></div>
+            <div class="demo-note" id="demo-token"></div>
+            <button type="button" id="demo-signout">Sign out</button>
+          </div>
+          <div class="msg" id="demo-signin-msg" role="status"></div>
+          <details>
+            <summary>Demo passphrases (prototype only)</summary>
+            <div id="demo-pass-list"></div>
+          </details>
+        </div>
+
+        <div class="demo-card">
+          <h3>2. Submit pick</h3>
+          <label>Demo control: put a team on the clock
+            <select id="demo-clock"></select>
+          </label>
+          <div class="demo-note" id="demo-clock-note"></div>
+          <div id="demo-pick-area" style="margin-top:0.5rem;"></div>
+          <div class="msg" id="demo-pick-msg" role="status"></div>
+          <h3 style="margin-top:0.9rem;">Demo transaction log</h3>
+          <div class="demo-note">Draft picks would go straight into the log. Demo entries only.</div>
+          <div id="demo-log"></div>
+        </div>
+
+        <div class="demo-card">
+          <h3>3. Transaction request</h3>
+          <div id="demo-req-area"></div>
+          <div class="msg" id="demo-req-msg" role="status"></div>
+          <h3 style="margin-top:0.9rem;">Demo Transaction Requests</h3>
+          <div class="demo-note">Messages for the Commissioner to review. Demo entries only.</div>
+          <div id="demo-reqs"></div>
+        </div>
+      </div>
+    </section>
 
     <div class="status-strip" id="status-strip" aria-live="polite"></div>
     <div class="last-pick" id="last-pick"></div>
@@ -316,6 +395,7 @@
         renderStatus(rail);
         renderLastPick(rail);
         renderBoard(blocks, drops);
+        demoSyncBoard(blocks, rail);
         document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       } catch (e) {
         board.innerHTML = '<p>Could not load the draft board.</p>';
@@ -331,6 +411,178 @@
     });
     setInterval(() => { if (document.getElementById('auto').checked && !document.hidden) load(); }, REFRESH_MS);
     load();
+
+    // ---------------------------------------------------------------------
+    // DEMO / PROTOTYPE ONLY.
+    // Shows the planned interaction: team + passphrase sign-in, a session token,
+    // the Submit pick box only for the team on the clock, and transaction requests.
+    // Nothing here calls the Apps Script or writes to the Google Sheet.
+    // The demo passphrase list lives in this page only for the prototype. In the
+    // real version the Apps Script checks passphrases against a private sheet tab
+    // and issues the token (see league-apps-script-proposed.js, not deployed).
+    // ---------------------------------------------------------------------
+    const DEMO_PASSPHRASES = {
+      'Philly': 'demo-philly',
+      'Black Hawk Down': 'demo-bhd',
+      'NET Results': 'demo-net',
+      '🥅🐷 Goal Pigs 2.0': 'demo-goalpigs',
+      'Altitude': 'demo-altitude',
+      'BSM': 'demo-bsm',
+      'AHS Allstars': 'demo-ahs',
+      'Pivots & Pirouettes': 'demo-pivots',
+      'Bald & Balding': 'demo-bald',
+      'Elias 🇸🇪': 'demo-elias',
+    };
+    const demo = { session: null, clockTeam: '', clockPick: null, picks: [], nextPick: null, boardTeams: [], log: [], reqs: [] };
+
+    function demoMsg(id, text, kind) {
+      const el = document.getElementById(id);
+      el.textContent = text || '';
+      el.className = 'msg' + (kind ? ' ' + kind : '');
+    }
+    function demoToken() {
+      const a = new Uint8Array(8);
+      crypto.getRandomValues(a);
+      return 'demo-' + [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    const demoKey = s => clean(s).replace(/\s+/g, ' ');
+
+    function demoInitTeams() {
+      const teams = Object.keys(DEMO_PASSPHRASES);
+      document.getElementById('demo-team').innerHTML = '<option value="">Choose your team</option>' +
+        teams.map(t => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join('');
+      document.getElementById('demo-pass-list').innerHTML = '<ul>' +
+        teams.map(t => '<li>' + escapeHtml(t) + ': <code>' + escapeHtml(DEMO_PASSPHRASES[t]) + '</code></li>').join('') + '</ul>';
+    }
+
+    // Called after every board load. Works out the next open pick and fills the demo clock control.
+    function demoSyncBoard(blocks, rail) {
+      const all = [];
+      blocks.forEach(b => b.picks.forEach(p => all.push(p)));
+      all.sort((a, b) => Number(a.no) - Number(b.no));
+      demo.picks = all;
+      demo.nextPick = all.find(p => !p.player && p.manager) || null;
+      const teams = Object.keys(DEMO_PASSPHRASES);
+      const sel = document.getElementById('demo-clock');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">Live sheet (currently: ' + escapeHtml(rail.onClock || 'draft complete') + ')</option>' +
+        teams.map(t => '<option value="' + escapeHtml(t) + '">Simulate: ' + escapeHtml(t) + ' on the clock</option>').join('');
+      if (prev) sel.value = prev;
+      if (!sel.dataset.init) {
+        sel.dataset.init = '1';
+        // The 2026 draft is finished, so start the demo with a simulated team on the clock.
+        if (!rail.onClock) sel.value = (demo.nextPick && demo.nextPick.manager) || teams[0];
+      }
+      demo.liveClock = rail.onClock;
+      demo.clockTeam = sel.value || rail.onClock || '';
+      demoRender();
+    }
+
+    function demoRender() {
+      const signed = !!demo.session;
+      document.getElementById('demo-signin').hidden = signed;
+      document.getElementById('demo-signed').hidden = !signed;
+      if (signed) {
+        document.getElementById('demo-who').textContent = demo.session.team;
+        document.getElementById('demo-token').textContent = 'Demo session token ' + demo.session.token + ' (in the real version the Apps Script issues this, and every pick or request carries it)';
+      }
+
+      const simulated = !!document.getElementById('demo-clock').value;
+      const pickLabel = demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick';
+      document.getElementById('demo-clock-note').textContent = simulated
+        ? 'Demo simulation: ' + demo.clockTeam + ' is on the clock for ' + pickLabel + '. The live sheet says the draft is ' + (demo.liveClock ? 'in progress' : 'complete') + '.'
+        : (demo.clockTeam ? 'Live sheet: ' + demo.clockTeam + ' is on the clock.' : 'Live sheet: no team is on the clock (draft complete).');
+
+      const area = document.getElementById('demo-pick-area');
+      if (!demo.clockTeam) {
+        area.innerHTML = '<p class="demo-note">No team is on the clock, so no Submit pick box is shown.</p>';
+      } else if (!signed) {
+        area.innerHTML = '<p class="demo-note"><strong>' + escapeHtml(demo.clockTeam) + '</strong> is on the clock. Sign in as that team to see the Submit pick box.</p>';
+      } else if (demoKey(demo.session.team) !== demoKey(demo.clockTeam)) {
+        area.innerHTML = '<p class="demo-note">Waiting for <strong>' + escapeHtml(demo.clockTeam) + '</strong> to pick. The Submit pick box only appears for the team on the clock.</p>';
+      } else {
+        area.innerHTML = '<form id="demo-pick-form">' +
+          '<div class="demo-note">You are on the clock for ' + escapeHtml(pickLabel) + '.</div>' +
+          '<label>Player name<input type="text" id="demo-player" required placeholder="Player name, as listed in PlayerSummary"></label>' +
+          '<label>NHL team (optional)<input type="text" id="demo-nhl" maxlength="3" placeholder="e.g. COL"></label>' +
+          '<button type="submit" class="primary">Submit pick (demo)</button></form>';
+      }
+
+      const reqArea = document.getElementById('demo-req-area');
+      if (!signed) {
+        reqArea.innerHTML = '<p class="demo-note">Sign in to send a transaction request.</p>';
+      } else {
+        const teams = Object.keys(DEMO_PASSPHRASES).filter(t => t !== demo.session.team);
+        reqArea.innerHTML = '<form id="demo-req-form">' +
+          '<div class="demo-note">From: <strong>' + escapeHtml(demo.session.team) + '</strong> (taken from your sign-in)</div>' +
+          '<label>Request type<select id="demo-req-type"><option>Trade</option><option>Free Agent Add/Drop</option><option>Counter-Offer</option></select></label>' +
+          '<label>Other team<select id="demo-req-other"><option value="">FA pool / none</option>' + teams.map(t => '<option>' + escapeHtml(t) + '</option>').join('') + '</select></label>' +
+          '<label>Players you give<input type="text" id="demo-req-give"></label>' +
+          '<label>Players you want<input type="text" id="demo-req-want"></label>' +
+          '<label>Message<textarea id="demo-req-note" rows="2"></textarea></label>' +
+          '<button type="submit" class="primary">Send request (demo)</button></form>';
+      }
+
+      document.getElementById('demo-log').innerHTML = demo.log.length
+        ? '<table><thead><tr><th>Pick</th><th>Team</th><th>Player</th><th>NHL</th></tr></thead><tbody>' +
+          demo.log.map(x => '<tr><td>' + escapeHtml(x.pick) + '</td><td>' + escapeHtml(x.team) + '</td><td>' + escapeHtml(x.player) + '</td><td>' + escapeHtml(x.nhl) + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="demo-note">No demo picks yet.</p>';
+      document.getElementById('demo-reqs').innerHTML = demo.reqs.length
+        ? '<table><thead><tr><th>From</th><th>Type</th><th>Details</th><th>Status</th></tr></thead><tbody>' +
+          demo.reqs.map(x => '<tr><td>' + escapeHtml(x.from) + '</td><td>' + escapeHtml(x.type) + '</td><td>' + escapeHtml(x.details) + '</td><td>Pending review</td></tr>').join('') + '</tbody></table>'
+        : '<p class="demo-note">No demo requests yet.</p>';
+    }
+
+    document.getElementById('demo-signin').addEventListener('submit', e => {
+      e.preventDefault();
+      const team = document.getElementById('demo-team').value;
+      const pass = document.getElementById('demo-pass').value.trim();
+      if (!team) { demoMsg('demo-signin-msg', 'Choose your team.', 'err'); return; }
+      if (DEMO_PASSPHRASES[team] !== pass) { demoMsg('demo-signin-msg', 'Team or passphrase not recognized.', 'err'); return; }
+      demo.session = { team, token: demoToken() };
+      document.getElementById('demo-pass').value = '';
+      demoMsg('demo-signin-msg', 'Signed in (demo).', 'ok');
+      demoRender();
+    });
+    document.getElementById('demo-signout').addEventListener('click', () => {
+      demo.session = null;
+      demoMsg('demo-signin-msg', 'Signed out.', '');
+      demoMsg('demo-pick-msg', '', '');
+      demoRender();
+    });
+    document.getElementById('demo-clock').addEventListener('change', e => {
+      demo.clockTeam = e.target.value || demo.liveClock || '';
+      demoMsg('demo-pick-msg', '', '');
+      demoRender();
+    });
+    document.getElementById('demo-pick-area').addEventListener('submit', e => {
+      if (e.target.id !== 'demo-pick-form') return;
+      e.preventDefault();
+      // Real version: POST { action: 'submitPick', token, player } and the script takes the team from the token
+      // and re-checks that this team is on the clock.
+      if (!demo.session || demoKey(demo.session.team) !== demoKey(demo.clockTeam)) { demoMsg('demo-pick-msg', 'Only the team on the clock can submit.', 'err'); return; }
+      const player = document.getElementById('demo-player').value.trim();
+      if (!player) return;
+      demo.log.push({ pick: demo.nextPick ? demo.nextPick.no : '', team: demo.session.team, player, nhl: document.getElementById('demo-nhl').value.trim().toUpperCase() });
+      demoMsg('demo-pick-msg', 'Demo pick recorded on this page only: ' + player + '. Nothing was written to the sheet.', 'ok');
+      demoRender();
+    });
+    document.getElementById('demo-req-area').addEventListener('submit', e => {
+      if (e.target.id !== 'demo-req-form') return;
+      e.preventDefault();
+      if (!demo.session) return;
+      const type = document.getElementById('demo-req-type').value;
+      const other = document.getElementById('demo-req-other').value;
+      const give = document.getElementById('demo-req-give').value.trim();
+      const want = document.getElementById('demo-req-want').value.trim();
+      const note = document.getElementById('demo-req-note').value.trim();
+      const details = [other ? 'with ' + other : '', give ? 'give: ' + give : '', want ? 'want: ' + want : '', note].filter(Boolean).join('; ');
+      demo.reqs.push({ from: demo.session.team, type, details });
+      demoMsg('demo-req-msg', 'Demo request added below for review. Nothing was written to the sheet.', 'ok');
+      demoRender();
+    });
+    demoInitTeams();
+    demoRender();
   </script>
 </body>
 </html>
