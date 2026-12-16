@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cupheads Portal — Stanley Cuphead Fantasy League</title>
-  <meta name="description" content="League portal: home with today's games, standings and my team, plus draft, trades &amp; free agency, rosters, and rules.">
+  <meta name="description" content="League portal: home with today's games, standings and my team, plus draft, teams, rosters, and rules.">
   <link rel="canonical" href="https://justinlochner.com/league-portal.html">
   <link rel="icon" href="justin-lochner.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,6 +127,14 @@
       .tf-reqs th, .tf-reqs td { padding: 0.35rem 0.28rem; }
       .tf-reqs .tf-status { padding: 0 0.3rem; font-size: 0.7rem; }
     }
+    .tf-team .tf-rank { display: inline-block; margin-left: 0.45rem; padding: 0 0.4rem; border: 1px solid var(--ice); border-radius: 4px; color: var(--ice); font-family: var(--condensed); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; vertical-align: middle; }
+    .tf-pl { grid-template-columns: 1.4rem 1.6rem minmax(0, 1fr) auto auto; }
+    .tf-pl .fp { font-variant-numeric: tabular-nums; text-align: right; min-width: 2.2rem; font-weight: 600; }
+    .tf-pl .fp small { font-weight: 500; color: var(--steel); font-size: 0.72rem; margin-left: 0.15rem; }
+    .tf-pl .tag { min-width: 0; font-size: 0.78rem; color: var(--ink-soft); }
+    .tf-pl .tag:empty { display: none; }
+    .my-team-rank { margin: 0.2rem 0 0.6rem; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.05rem; }
+    .my-team-rank strong { color: var(--ice); }
     .tf-status { display: inline-block; border: 1px solid #f5c26b; color: #f5c26b; border-radius: 999px; padding: 0 0.5rem; font-size: 0.78rem; white-space: nowrap; }
   </style>
 </head>
@@ -139,7 +147,6 @@
         <a href="index.html#work">Work</a>
         <a href="index.html#roles">Roles</a>
         <a href="index.html#experience">Experience</a>
-        <a href="league.html">Cupheads Login</a>
         <a href="index.html#contact">Contact</a>
         <div class="mgr" id="mgr">
           <button type="button" class="mgr-toggle" id="mgr-toggle" aria-expanded="false" aria-controls="mgr-panel">
@@ -179,7 +186,7 @@
       <div class="wrap">
         <p class="eyebrow">League Portal</p>
         <h1>Cupheads</h1>
-        <p class="lede">Today's games, standings, my team, draft, trades &amp; free agency, rosters, and rules.</p>
+        <p class="lede">Today's games, standings, my team, draft, teams, rosters, and rules.</p>
       </div>
     </section>
 
@@ -187,7 +194,7 @@
       <nav class="portal-nav" id="portal-nav" aria-label="League pages">
         <button data-section="home" class="active">Home</button>
         <a href="draft.html">Draft</a>
-        <button data-section="trades-fa">Trades &amp; Free Agency</button>
+        <button data-section="trades-fa">Teams</button>
         <button data-section="rosters">Rosters</button>
         <button data-section="rules">Rules</button>
       </nav>
@@ -219,9 +226,9 @@
       <section id="trades-fa" class="section band">
         <div class="tf-head">
           <span class="demo-badge">Demo / prototype</span>
-          <h2>Trades &amp; Free Agency</h2>
+          <h2>Teams</h2>
         </div>
-        <p class="tf-note">Every team and its current players, from the C. Draft tab. A signed-in manager clicks a player on their own team, then a player on another team, and those picks fill in a trade request. Demo only: it runs in your browser and <strong>nothing is written to the Google Sheet</strong>. Free agent picks are not offered here: the sheet has no list that marks which players are free agents, so this flow covers trades.</p>
+        <p class="tf-note">Every team and its current players, from the C. Draft tab. A signed-in manager clicks a player on their own team, then a player on another team, and those picks fill in a trade request. Demo only: it runs in your browser and <strong>nothing is written to the Google Sheet</strong>. Each team card shows the team's rank from the standings (Vw: Team Stats), and each player shows his fantasy points (Pts/Player from the C. Draft tab). Free agent picks are not offered here: the sheet has no list that marks which players are free agents, so this flow covers trades.</p>
         <div class="tf-banner signin-needed" id="tf-banner" aria-live="polite"></div>
         <div id="tf-teams"><p class="loading">Loading teams and players…</p></div>
         <div class="tf-reqs">
@@ -275,6 +282,25 @@
     // numbered ranks by row position (starting at 3) and read the wrong columns.
     const STANDINGS_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('Vw: Team Stats') + '&range=C3:L13';
 
+    // t60u: team ranks from the same Vw: Team Stats rows as the standings table.
+    // Column 1 of that range is the rank label (1st ... 9th, TRASH), column 2 the team name.
+    let standingsRanks = null; // Map of normalized team name -> rank label; null until loaded
+    let standingsRanksError = false;
+    const rankKey = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    function setStandingsRanks(rows) {
+      const m = new Map();
+      rows.slice(1).forEach(r => {
+        const rank = String(r[0] || '').trim(), team = String(r[1] || '').trim();
+        if (rank && team) m.set(rankKey(team), rank);
+      });
+      standingsRanks = m;
+    }
+    function teamRank(name) {
+      if (!standingsRanks) return '';
+      return standingsRanks.get(rankKey(name)) || '';
+    }
+    function ranksChanged() { renderMyTeam(); if (tf.teams.length) tfRenderTeams(); }
+
     async function loadStandings() {
       const el = document.getElementById('standings-content');
       const status = document.getElementById('standings-status');
@@ -283,10 +309,14 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rows = parseCsv(await res.text());
         el.innerHTML = renderStandingsTable(rows);
+        setStandingsRanks(rows);
+        ranksChanged();
         status.textContent = 'Updated from sheet';
       } catch (e) {
         el.innerHTML = '<p>Could not load standings.</p>';
         status.textContent = '';
+        standingsRanksError = true;
+        ranksChanged();
       }
     }
 
@@ -692,7 +722,7 @@
     // Nothing here calls the Apps Script or writes to the Google Sheet.
     // ---------------------------------------------------------------------
     const TF_CDRAFT_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/export?format=csv&gid=1054896196';
-    const TF_CD = { team: 2, add: 3, drop: 4, pos: 5, fdg: 6, nhl: 7, player: 8 };
+    const TF_CD = { team: 2, add: 3, drop: 4, pos: 5, fdg: 6, nhl: 7, player: 8, pts: 44 };
     const TF_SEASON_END = '12/31/2026';
     const TF_PASSPHRASES = {
       'Philly': 'demo-philly', 'Black Hawk Down': 'demo-bhd', 'NET Results': 'demo-net',
@@ -716,7 +746,7 @@
         const r = rows[i];
         const player = tfClean(r[TF_CD.player]);
         if (!player) continue;
-        stints.push({ row: i + 1, team: tfClean(r[TF_CD.team]), add: tfClean(r[TF_CD.add]), drop: tfClean(r[TF_CD.drop]), pos: tfClean(r[TF_CD.pos]), fdg: tfClean(r[TF_CD.fdg]), nhl: tfClean(r[TF_CD.nhl]), player });
+        stints.push({ row: i + 1, team: tfClean(r[TF_CD.team]), add: tfClean(r[TF_CD.add]), drop: tfClean(r[TF_CD.drop]), pos: tfClean(r[TF_CD.pos]), fdg: tfClean(r[TF_CD.fdg]), nhl: tfClean(r[TF_CD.nhl]), player, ptsRaw: tfClean(r[TF_CD.pts]) });
       }
       const counts = {};
       stints.forEach(s => { if (s.drop) counts[s.drop] = (counts[s.drop] || 0) + 1; });
@@ -806,7 +836,7 @@
         const mine = signed && tfKey(t.name) === tfKey(me);
         const counts = { F: 0, D: 0, G: 0 };
         t.players.forEach(p => { const f = tfFdg(p); if (counts[f] !== undefined) counts[f]++; });
-        let h = '<article class="tf-team' + (mine ? ' mine' : '') + '" data-team="' + escapeHtml(t.name) + '"><h3><span>' + escapeHtml(t.name) + (mine ? ' <span class="mine-tag">YOUR TEAM</span>' : '') + '</span><small>' + t.players.length + ' · F ' + counts.F + ' D ' + counts.D + ' G ' + counts.G + '</small></h3><ul>';
+        let h = '<article class="tf-team' + (mine ? ' mine' : '') + '" data-team="' + escapeHtml(t.name) + '"><h3><span>' + escapeHtml(t.name) + (mine ? ' <span class="mine-tag">YOUR TEAM</span>' : '') + (teamRank(t.name) ? ' <span class="tf-rank" title="Standings rank">Rank ' + escapeHtml(teamRank(t.name)) + '</span>' : '') + '</span><small>' + t.players.length + ' · F ' + counts.F + ' D ' + counts.D + ' G ' + counts.G + '</small></h3><ul>';
         t.players.forEach(p => {
           const f = tfFdg(p);
           const isGive = tf.give && tfKey(tf.give.team) === tfKey(t.name) && tfKey(tf.give.player) === tfKey(p.player);
@@ -814,7 +844,7 @@
           const can = signed && (mine || !!tf.give);
           const cls = 'tf-pl' + (can ? ' can' : '') + (isGive ? ' sel-give' : '') + (isWant ? ' sel-want' : '');
           const attrs = ' data-team="' + escapeHtml(t.name) + '" data-player="' + escapeHtml(p.player) + '" data-pos="' + escapeHtml(f) + '" data-nhl="' + escapeHtml(p.nhl) + '"';
-          const inner = '<span class="pos">' + escapeHtml(f) + '</span><span class="nhl">' + escapeHtml(p.nhl) + '</span><span class="nm">' + escapeHtml(p.player) + '</span><span>' + (isGive ? 'Giving' : (isWant ? 'Want' : '')) + '</span>';
+          const inner = '<span class="pos">' + escapeHtml(f) + '</span><span class="nhl">' + escapeHtml(p.nhl) + '</span><span class="nm">' + escapeHtml(p.player) + '</span><span class="fp" title="Fantasy points">' + fmtPts(p.ptsRaw) + '<small>pts</small></span><span class="tag">' + (isGive ? 'Giving' : (isWant ? 'Want' : '')) + '</span>';
           h += '<li>' + (signed ? '<button type="button" class="' + cls + '"' + attrs + (can ? '' : ' disabled') + ' aria-pressed="' + (isGive || isWant ? 'true' : 'false') + '">' + inner + '</button>'
             : '<div class="' + cls + '"' + attrs + '>' + inner + '</div>') + '</li>';
         });
@@ -958,14 +988,18 @@
       }
       const teamName = tf.session.team;
       title.textContent = 'My team: ' + teamName;
+      const rank = teamRank(teamName);
+      const rankHtml = '<p class="my-team-rank">Standings rank: <strong>' +
+        (rank ? escapeHtml(rank) : (standingsRanks ? 'not listed' : (standingsRanksError ? 'unavailable' : 'loading…'))) +
+        '</strong>' + (rank ? ' <span class="tf-note">from the standings (Vw: Team Stats)</span>' : '') + '</p>';
       if (myTeamError) { el.innerHTML = '<p>Could not load your team.</p>'; return; }
       if (!myTeamModel) { el.innerHTML = '<p class="loading">Loading my team…</p>'; return; }
       const key = teamName.trim().toLowerCase();
       const t = myTeamModel.teams.find(x => x.name.trim().toLowerCase() === key);
-      if (!t || !t.players.length) { el.innerHTML = '<p>No current players found for ' + escapeHtml(teamName) + '.</p>'; return; }
+      if (!t || !t.players.length) { el.innerHTML = rankHtml + '<p>No current players found for ' + escapeHtml(teamName) + '.</p>'; return; }
       const counts = { F: 0, D: 0, G: 0 };
       t.players.forEach(p => { const f = myTeamFdg(p); if (counts[f] !== undefined) counts[f]++; });
-      let h = '<article class="roster-card my-team-card"><div class="roster-card-head"><h3>' + escapeHtml(t.name) + '</h3><span class="roster-pts">' + fmtPts(t.pts) + ' pts</span></div>' +
+      let h = rankHtml + '<article class="roster-card my-team-card"><div class="roster-card-head"><h3>' + escapeHtml(t.name) + '</h3><span class="roster-pts">' + fmtPts(t.pts) + ' pts</span></div>' +
         '<div class="roster-card-sub">' + t.players.length + ' players · F ' + counts.F + ' · D ' + counts.D + ' · G ' + counts.G + '</div>' +
         '<table class="roster-table"><thead><tr><th>Pos</th><th>Player</th><th>NHL</th><th class="num">Pts</th><th>Added</th></tr></thead><tbody>';
       t.players.forEach(p => {
