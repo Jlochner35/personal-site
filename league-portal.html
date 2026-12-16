@@ -705,7 +705,7 @@
     });
     (function () {
       let id = decodeURIComponent((location.hash || '').slice(1));
-      try { if (!id) id = sessionStorage.getItem('portalOpenSection') || ''; sessionStorage.removeItem('portalOpenSection'); } catch (e) { /* ignore */ }
+      try { if (!id) id = sessionStorage.getItem('portalOpenSection') || ''; if (sessionStorage.getItem('leagueUnlocked') === '1') sessionStorage.removeItem('portalOpenSection'); } catch (e) { /* ignore */ }
       if (id && document.getElementById(id) && document.querySelector('.portal-nav button[data-section="' + id + '"]')) showSection(id);
     })();
   </script>
