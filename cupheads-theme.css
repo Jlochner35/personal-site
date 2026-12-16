@@ -411,3 +411,35 @@ body.cupheads-theme .standings-table td { white-space: nowrap; }
   body.cupheads-theme .standings-table td:nth-child(3) { white-space: normal; overflow-wrap: break-word; word-break: normal; }
   body.cupheads-theme .standings-table th { letter-spacing: 0.02em; }
 }
+
+/* Home tab: today's games header, standings, schedule */
+body.cupheads-theme .home-block + .home-block {
+  margin-top: 2.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+body.cupheads-theme .today-games {
+  padding: 1rem 1.25rem 1.1rem;
+  background: #0b1017;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ice);
+}
+body.cupheads-theme .today-games h2 { margin-bottom: 0.5rem; }
+body.cupheads-theme .no-games { color: var(--ink-soft); margin: 0.25rem 0 0; }
+body.cupheads-theme .games-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+body.cupheads-theme .game-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--condensed);
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+}
+body.cupheads-theme .game-line:last-child { border-bottom: 0; }
+body.cupheads-theme .game-away,
+body.cupheads-theme .game-home { font-weight: 700; color: var(--white); text-transform: uppercase; }
+body.cupheads-theme .game-at { color: var(--ice); font-weight: 600; }
+body.cupheads-theme .game-venue { color: var(--steel); font-size: 1rem; margin-left: auto; }

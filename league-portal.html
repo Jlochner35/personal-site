@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cupheads Portal — Stanley Cuphead Fantasy League</title>
-  <meta name="description" content="League portal: standings, transactions, rosters, rules, schedule, dues, and graphs.">
+  <meta name="description" content="League portal: home with today's games, standings and schedule, plus transactions, rosters, rules, and dues.">
   <link rel="canonical" href="https://justinlochner.com/league-portal.html">
   <link rel="icon" href="justin-lochner.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,33 +48,41 @@
       <div class="wrap">
         <p class="eyebrow">League Portal</p>
         <h1>Cupheads</h1>
-        <p class="lede">Standings, transactions, rosters, rules, schedule, dues, and graphs.</p>
+        <p class="lede">Today's games, standings, schedule, transactions, rosters, rules, and dues.</p>
       </div>
     </section>
 
     <div class="wrap">
       <nav class="portal-nav" id="portal-nav">
         <button data-section="home" class="active">Home</button>
-        <button data-section="standings">Standings</button>
         <button data-section="transactions">Transactions</button>
         <button data-section="rosters">Rosters</button>
         <button data-section="rules">Rules</button>
-        <button data-section="schedule">Schedule</button>
         <button data-section="dues">Dues</button>
-        <button data-section="graphs">Graphs</button>
       </nav>
 
       <section id="home" class="section active band">
-        <p class="section-kicker">Overview</p>
-        <h2>League portal.</h2>
-        <p class="intro">Live data from the master sheet. Submit transactions, view current rosters, and check standings.</p>
-      </section>
+        <!-- 1. Header: today's games (Vw: Team Stats C15 heading, C16 down = game lines) -->
+        <div class="home-block today-games" id="today-games">
+          <p class="section-kicker">Today</p>
+          <h2 id="today-games-title">Today's games.</h2>
+          <div id="today-games-content"><p class="loading">Loading today's games…</p></div>
+        </div>
 
-      <section id="standings" class="section band">
-        <p class="section-kicker">Public</p>
-        <h2>Current standings.</h2>
-        <div id="standings-content"><p class="loading">Loading standings…</p></div>
-        <p class="status" id="standings-status"></p>
+        <!-- 2. Standings (Vw: Team Stats C3:L13, same as the standings-team-stats preview) -->
+        <div class="home-block" id="standings">
+          <p class="section-kicker">Public</p>
+          <h2>Current standings.</h2>
+          <div id="standings-content"><p class="loading">Loading standings…</p></div>
+          <p class="status" id="standings-status"></p>
+        </div>
+
+        <!-- 3. Schedule (Vw: Team Stats C15:C29) -->
+        <div class="home-block" id="schedule">
+          <p class="section-kicker">Schedule</p>
+          <h2>Schedule.</h2>
+          <div id="schedule-content"><p class="loading">Loading schedule…</p></div>
+        </div>
       </section>
 
       <section id="transactions" class="section band">
@@ -111,9 +119,7 @@
 
       <section id="rosters" class="section band"><div id="rosters-content"><p class="loading">Loading…</p></div></section>
       <section id="rules" class="section band"><div id="rules-content"><p class="loading">Loading…</p></div></section>
-      <section id="schedule" class="section band"><div id="schedule-content"><p class="loading">Loading…</p></div></section>
       <section id="dues" class="section band"><div id="dues-content"><p class="loading">Loading…</p></div></section>
-      <section id="graphs" class="section band"><div id="graphs-content"><p class="loading">Loading…</p></div></section>
     </div>
   </main>
 
@@ -136,10 +142,9 @@
       document.querySelectorAll('.portal-nav button').forEach(b => b.classList.remove('active'));
       document.getElementById(id)?.classList.add('active');
       document.querySelector(`.portal-nav button[data-section="${id}"]`)?.classList.add('active');
-      if (id === 'standings') loadStandings();
       if (id === 'transactions') loadTxLog();
       if (id === 'rules') loadRules(document.getElementById('rules-content'));
-      if (['rosters','schedule','dues','graphs'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
+      if (['rosters','dues'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
     }
 
     document.querySelectorAll('.portal-nav button').forEach(btn => {
@@ -342,6 +347,80 @@
         container.innerHTML = '<p>Could not load the rules.</p>';
       }
     }
+
+    // Today's games + schedule: 'Vw: Team Stats' C15:C29.
+    // C15 is the heading, e.g. "Today's Games(Wednesday, 12/16)", built by the sheet from today().
+    // C16 (and the rows below it, down to C29) hold one line per game of the current day, formatted by the
+    // sheet as "AWAY @ HOME | Venue" from the hidden Today tab. They are blank when no games are listed.
+    const TODAY_GAMES_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/gviz/tq?tqx=out:csv&headers=0&gid=913618584&range=C15:C29';
+
+    function chicagoToday() {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'numeric', day: 'numeric' })
+        .formatToParts(new Date());
+      const get = t => (parts.find(p => p.type === t) || {}).value || '';
+      return { weekday: get('weekday'), md: get('month') + '/' + get('day') };
+    }
+
+    function parseTodayGames(rows) {
+      const clean = v => (v === null || v === undefined) ? '' : String(v).trim();
+      const cells = rows.map(r => clean(r[0]));
+      const heading = cells[0] || '';
+      const games = cells.slice(1).filter(v => v !== '');
+      const m = heading.match(/\(([^,]+),\s*(\d{1,2}\/\d{1,2})\)/);
+      return { heading, games, sheetWeekday: m ? m[1].trim() : '', sheetMd: m ? m[2] : '' };
+    }
+
+    function gamesListHtml(games) {
+      return '<ul class="games-list">' + games.map(g => {
+        // Sheet format: "AWAY @ HOME | Venue"
+        const m = g.match(/^(.+?)\s+@\s+(.+?)(?:\s+\|\s+(.*))?$/);
+        if (!m) return '<li class="game-line">' + escapeHtml(g) + '</li>';
+        return '<li class="game-line"><span class="game-away">' + escapeHtml(m[1]) + '</span>' +
+          '<span class="game-at">@</span><span class="game-home">' + escapeHtml(m[2]) + '</span>' +
+          (m[3] ? '<span class="game-venue">' + escapeHtml(m[3]) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    function renderTodayHeader(info) {
+      const title = document.getElementById('today-games-title');
+      const el = document.getElementById('today-games-content');
+      const today = chicagoToday();
+      const label = info.sheetWeekday && info.sheetMd ? info.sheetWeekday + ', ' + info.sheetMd : '';
+      title.textContent = label ? "Today's games: " + label : "Today's games.";
+      const stale = info.sheetMd && info.sheetMd !== today.md;
+      let html = '';
+      if (info.games.length) html += gamesListHtml(info.games);
+      else html += '<p class="no-games">No games scheduled for today' + (label ? ' (' + escapeHtml(label) + ')' : '') + '.</p>';
+      if (stale) html += '<p class="status">The sheet heading shows ' + escapeHtml(label) + '; today is ' + escapeHtml(today.weekday + ', ' + today.md) + '.</p>';
+      el.innerHTML = html;
+    }
+
+    function renderSchedule(info) {
+      const el = document.getElementById('schedule-content');
+      const label = info.sheetWeekday && info.sheetMd ? info.sheetWeekday + ', ' + info.sheetMd : '';
+      if (info.games.length) {
+        el.innerHTML = (label ? '<p class="intro">Games listed for ' + escapeHtml(label) + '.</p>' : '') + gamesListHtml(info.games);
+      } else {
+        el.innerHTML = '<p class="no-games">No games are listed on the schedule' + (label ? ' for ' + escapeHtml(label) : '') + '.</p>';
+      }
+    }
+
+    async function loadTodayGames() {
+      try {
+        const res = await fetch(TODAY_GAMES_CSV_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const info = parseTodayGames(parseCsv(await res.text()));
+        renderTodayHeader(info);
+        renderSchedule(info);
+      } catch (e) {
+        document.getElementById('today-games-content').innerHTML = '<p>Could not load today\'s games.</p>';
+        document.getElementById('schedule-content').innerHTML = '<p>Could not load the schedule.</p>';
+      }
+    }
+
+    // Home tab: today's games, standings, schedule.
+    loadTodayGames();
+    loadStandings();
 
     async function loadPrivate(view, container) {
       if (!container) return;
