@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cupheads Draft — Stanley Cuphead Fantasy League</title>
+  <meta name="description" content="Cupheads draft board: every pick by round, the manager, the player, and the player's NHL team.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="justin-lochner.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cupheads-theme.css">
+  <style>
+    .draft-wrap { width: min(100% - 1.5rem, 1800px); margin-inline: auto; }
+    .draft-hero { padding-block: 1.4rem 0.6rem; }
+    .draft-hero h1 { margin: 0.2rem 0; }
+    .draft-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.6rem 0 1rem; color: var(--ink-soft); font-size: 0.9rem; }
+    .draft-toolbar button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; }
+    .draft-toolbar button:hover { border-color: var(--ice); }
+    .draft-toolbar a { color: var(--ice); }
+
+    /* Status strip: In Hole / On Deck / On Clock / Last Pick */
+    .status-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.8rem; }
+    .status-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; min-width: 0; }
+    .status-card .k { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; color: var(--steel); }
+    .status-card .v { font-family: var(--display); font-size: 1.25rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .status-card.on-clock { border-color: #e5484d; box-shadow: inset 3px 0 0 #e5484d; }
+    .status-card .sub { color: var(--ink-soft); font-size: 0.85rem; }
+
+    .last-pick { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.6rem; margin-bottom: 1.2rem; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; min-width: 0; }
+    .panel h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.06em; font-size: 1rem; margin: 0 0 0.4rem; color: var(--ice); }
+    .lp-name { font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+    .lp-meta { color: var(--ink-soft); font-size: 0.9rem; margin-top: 0.2rem; }
+    .lp-stats { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-top: 0.4rem; font-family: var(--condensed); letter-spacing: 0.04em; }
+    .build-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+    .build-list li { display: grid; grid-template-columns: 2.4rem 1.6rem 3rem minmax(0, 1fr); gap: 0.4rem; font-size: 0.92rem; }
+    .build-list li span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Board */
+    .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.7rem; align-items: start; }
+    .round { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+    .round h3 { margin: 0; padding: 0.45rem 0.6rem; background: #1a222d; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; display: flex; justify-content: space-between; }
+    .round h3 small { color: var(--steel); font-weight: 500; letter-spacing: 0.04em; }
+    .round.extras h3 { background: #151b24; color: var(--steel); }
+    .pick { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: 0.45rem; padding: 0.38rem 0.55rem; border-top: 1px solid var(--line); align-items: center; }
+    .pick .no { font-family: var(--condensed); color: var(--steel); font-size: 0.95rem; text-align: right; }
+    .pick .mgr { font-size: 0.8rem; color: var(--steel); font-weight: 500; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick .pl { display: flex; align-items: baseline; gap: 0.35rem; min-width: 0; }
+    .pick .pos { font-family: var(--condensed); font-weight: 700; font-size: 0.8rem; min-width: 0.9rem; color: var(--copper); }
+    .pick .name { font-weight: 600; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick .tm { margin-left: auto; font-family: var(--condensed); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.05em; padding: 0.05rem 0.35rem; border-radius: 4px; background: #1d2733; color: var(--ice); }
+    .pick.empty .name { color: var(--steel); font-weight: 400; }
+    .pick.dropped { opacity: 0.55; }
+    .pick.dropped .name { text-decoration: line-through; }
+    .pick.is-last { background: rgba(143, 211, 255, 0.08); box-shadow: inset 3px 0 0 var(--ice); }
+    .pos-F, .pos-C, .pos-L, .pos-R { color: #f4f7fa !important; }
+    .pos-D { color: #8fd3ff !important; }
+    .pos-G { color: #f5c26b !important; }
+    @media (max-width: 600px) {
+      .site-header .header-inner { flex-wrap: wrap; gap: 0.3rem 1rem; }
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; color: var(--ink-soft); font-size: 0.85rem; margin: 0.8rem 0 2rem; }
+    .legend .sw { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; vertical-align: -1px; margin-right: 0.3rem; }
+
+    .round-tabs { display: none; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.4rem; margin-bottom: 0.6rem; }
+    .round-tabs button { flex: 0 0 auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.8rem; font-weight: 600; }
+
+    @media (max-width: 1400px) { .board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) { .board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px) {
+      .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .last-pick { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .board { grid-template-columns: 1fr; }
+      .round-tabs { display: flex; }
+      .pick .name { white-space: normal; }
+      .status-card .v { font-size: 1.1rem; }
+    }
+
+    /* Manager sign-in tucked into the top navigation (demo) */
+    #mgr { position: relative; display: inline-flex; align-items: center; }
+    .mgr-toggle { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font: inherit; font-weight: 600; cursor: pointer; }
+    .mgr-toggle:hover, .mgr-toggle[aria-expanded="true"] { border-color: var(--ice); }
+    .mgr-toggle.signed { border-color: #8fe3a8; }
+    .demo-badge { display: inline-block; background: #f5c26b; color: #05070a; font-family: var(--condensed); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.68rem; padding: 0.02rem 0.4rem; border-radius: 3px; line-height: 1.5; }
+    .mgr-panel { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 30; width: min(20rem, calc(100vw - 2rem)); background: #0c1118; border: 1px dashed #f5c26b; border-radius: 10px; padding: 0.8rem 0.9rem; box-shadow: 0 12px 30px rgba(0,0,0,0.5); text-align: left; }
+    .mgr-panel[hidden] { display: none; }
+    .mgr-panel h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; margin: 0.3rem 0 0.3rem; }
+    .mgr-panel p { color: var(--ink-soft); font-size: 0.8rem; margin: 0.2rem 0 0.5rem; }
+    .mgr-panel label, .demo label { display: block; font-size: 0.85rem; color: var(--ink-soft); margin: 0.35rem 0; }
+    .mgr-panel input, .mgr-panel select, .demo input, .demo select { display: block; width: 100%; box-sizing: border-box; margin-top: 0.2rem; padding: 0.45rem 0.55rem; background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+    .mgr-panel button, .demo button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.4rem; }
+    .mgr-panel button.primary, .demo button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    .demo button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .msg { font-size: 0.85rem; margin-top: 0.4rem; min-height: 1.1em; }
+    .msg.err { color: #ff8a8a; }
+    .msg.ok { color: #8fe3a8; }
+    .demo-who { font-family: var(--display); font-size: 1.25rem; }
+    .demo-note { font-size: 0.82rem; color: var(--steel); }
+    .mgr-panel details { margin-top: 0.5rem; font-size: 0.82rem; color: var(--ink-soft); }
+    .mgr-panel code { color: var(--ice); }
+    .mgr-panel ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+    @media (max-width: 600px) {
+      .mgr-panel { position: fixed; left: 0.75rem; right: 0.75rem; top: 7.5rem; width: auto; }
+    }
+
+    /* Draft clock (in the On Clock card) */
+    .clock { margin-top: 0.35rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
+    .clock .t { font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; line-height: 1; color: var(--ink); }
+    .clock.warn .t { color: #f5c26b; }
+    .clock.over .t { color: #ff8a8a; }
+    .clock .lbl { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--steel); }
+    .clock .src { flex-basis: 100%; font-size: 0.75rem; color: var(--steel); }
+    .clock { order: 1; }
+    .clock-ctl { order: 2; }
+    .status-card.on-clock { display: flex; flex-direction: column; align-items: stretch; }
+    .clock-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin-top: 0.4rem; font-size: 0.78rem; color: var(--steel); }
+    .clock-ctl select { background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.35rem; font: inherit; max-width: 100%; }
+    .clock-ctl button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.6rem; font: inherit; cursor: pointer; }
+
+    /* Demo draft desk: submit pick + player preview */
+    .demo { border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.7rem 0.9rem 0.8rem; margin: 0 0 1rem; background: rgba(245, 194, 107, 0.05); }
+    .demo-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; }
+    .demo-head h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1rem; margin: 0; }
+    .demo-head .demo-note { flex: 1 1 16rem; }
+    .demo-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0.8rem; margin-top: 0.5rem; }
+    .demo-desk.single { grid-template-columns: 1fr; }
+    .pick-box { min-width: 0; }
+    .ac { position: relative; }
+    .ac-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 15; margin: 2px 0 0; padding: 0; list-style: none; background: #0c1118; border: 1px solid var(--line); border-radius: 6px; max-height: 15rem; overflow-y: auto; }
+    .ac-list[hidden] { display: none; }
+    .ac-list li { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.35rem 0.55rem; cursor: pointer; font-size: 0.92rem; }
+    .ac-list li[aria-selected="true"], .ac-list li:hover { background: #1a2431; }
+    .ac-list li .m { margin-left: auto; font-family: var(--condensed); color: var(--steel); font-size: 0.82rem; letter-spacing: 0.04em; }
+    .ac-list li.taken { opacity: 0.55; }
+    .ac-list li.taken .m { color: #ff8a8a; }
+    .pick-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    /* Player preview, laid out like the Vw: Draft Last Pick info card */
+    .pthumb { display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 0.7rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.8rem; min-width: 0; align-items: start; }
+    .pthumb.empty { grid-template-columns: 1fr; color: var(--steel); font-size: 0.88rem; }
+    .pthumb { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); }
+    .pmedia { display: flex; align-items: center; gap: 0.35rem; }
+    .pmedia .shot { flex: 1 1 auto; min-width: 0; }
+    .pmedia .logo { flex: 0 0 auto; width: 3rem; height: 3rem; object-fit: contain; }
+    .pthumb .ph { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #0a0e14; border-radius: 8px; }
+    .pthumb .ph-none { display: flex; align-items: center; justify-content: center; color: var(--steel); font-size: 0.75rem; text-align: center; }
+    .pthumb .k { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; color: var(--steel); }
+    .pthumb .nm { font-family: var(--display); font-size: 1.35rem; line-height: 1.1; }
+    .pthumb .meta { color: var(--ink-soft); font-size: 0.88rem; margin-top: 0.15rem; }
+    .pthumb .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 0.8rem; margin-top: 0.35rem; font-family: var(--condensed); letter-spacing: 0.04em; font-size: 0.95rem; }
+    .pthumb .flag { margin-top: 0.4rem; font-size: 0.85rem; }
+    .pthumb .flag.ok { color: #8fe3a8; }
+    .pthumb .flag.err { color: #ff8a8a; }
+    .demo table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; }
+    .demo th, .demo td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .demo th { color: var(--ice); font-weight: 600; }
+    .demo details.log { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+    @media (max-width: 720px) { .demo-desk { grid-template-columns: 1fr; } }
+    @media (max-width: 420px) { .pthumb { grid-template-columns: 8rem minmax(0, 1fr); } .pmedia .logo { width: 2.2rem; height: 2.2rem; } }
+    /* v4: wider Last Pick card in the banner */
+    .status-strip { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.15fr) minmax(0, 0.75fr) minmax(0, 0.75fr); align-items: stretch; }
+    .lp-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: start; }
+    .lp-media { display: flex; align-items: center; gap: 0.3rem; }
+    .lp-media .hs { width: 4.6rem; height: 4.6rem; object-fit: contain; background: #0a0e14; border-radius: 8px; }
+    .lp-media .lg { width: 2.2rem; height: 2.2rem; object-fit: contain; }
+    .lp-card .v { font-size: 1.2rem; }
+    .lp-card .meta { color: var(--ink-soft); font-size: 0.82rem; margin-top: 0.1rem; }
+    .lp-card .stats { display: flex; flex-wrap: wrap; gap: 0.1rem 0.7rem; margin-top: 0.3rem; font-family: var(--condensed); letter-spacing: 0.04em; font-size: 0.88rem; }
+    @media (max-width: 1000px) { .status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .status-card.lp { grid-column: 1 / -1; } }
+    @media (max-width: 720px) { .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .status-card.on-clock, .status-card.lp { grid-column: 1 / -1; } }
+
+    /* Board: logo + mini headshot instead of the team code */
+    .pick .pl { align-items: center; }
+    /* v5: media sits on the manager line so the player name gets the full width below. */
+    .pick .no { grid-row: 1 / span 2; }
+    .pick .mgr { grid-column: 2; grid-row: 1; }
+    .pick .pm { grid-column: 3; grid-row: 1; }
+    .pick .pl { grid-column: 2 / span 2; grid-row: 2; }
+    .pick { row-gap: 0.1rem; }
+    .pick .tx { min-width: 0; }
+    .pick .pm { margin-left: 0; display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+    /* v5: larger thumbnails with a tighter crop. Headshots are 336x336 with empty space above the head,
+       so the image is scaled up inside a clipped circle and shifted to put the face in the middle.
+       Logo SVGs sit on a 960x640 canvas with transparent padding, so they are scaled up inside a clipped box. */
+    .pick .pm .hs { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: center top; background: #1d2733; transform: scale(1.75); transform-origin: 50% 24%; }
+    .pick .pm .hsw { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: inline-block; flex: 0 0 auto; background: #1d2733; }
+    .pick .pm .lgw { width: 30px; height: 30px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .pick .pm .lg { width: 44px; height: 44px; max-width: none; object-fit: contain; flex: 0 0 auto; }
+    .pick .pm .tm { margin-left: 0; }
+
+    /* Next pick desk (demo) */
+    .desk-search { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin-top: 0.5rem; }
+    .desk-search label { flex: 1 1 18rem; margin: 0; }
+    .desk-search button { margin-top: 0; }
+    .desk-status { font-size: 0.9rem; color: var(--ink-soft); }
+    .desk-status strong { color: var(--ink); }
+    .desk-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0.8rem; margin-top: 0.6rem; }
+    .desk-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.7rem; min-width: 0; }
+    .desk-box h3 { margin: 0 0 0.35rem; font-family: var(--display); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ice); display: flex; align-items: baseline; gap: 0.5rem; }
+    .desk-box h3 small { color: var(--steel); font-family: var(--condensed); letter-spacing: 0.04em; font-weight: 500; }
+    .pool-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-bottom: 0.4rem; font-size: 0.82rem; color: var(--steel); }
+    .pool-ctl .chip { margin: 0; padding: 0.15rem 0.6rem; font-size: 0.8rem; }
+    .pool-ctl .chip.on { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    .pool-ctl select { display: inline-block; width: auto; margin: 0; padding: 0.15rem 0.35rem; font-size: 0.82rem; }
+    .pool-ctl label { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; font-size: 0.82rem; }
+    .pool-ctl label input { display: inline-block; width: auto; margin: 0; }
+    .pool-scroll { max-height: 22rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .pool table { margin: 0; font-size: 0.82rem; }
+    .pool thead th { position: sticky; top: 0; background: #151c26; z-index: 1; font-family: var(--condensed); letter-spacing: 0.05em; white-space: nowrap; }
+    .pool td, .pool th { padding: 0.25rem 0.35rem; vertical-align: middle; }
+    .pool td.n { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--condensed); }
+    .pool th.n { text-align: right; }
+    .pool input[type=checkbox] { display: inline-block; width: auto; margin: 0; accent-color: var(--ice); }
+    .pool .who { display: flex; align-items: center; gap: 0.35rem; min-width: 11rem; }
+    .pool .who .hs { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: center top; background: #1d2733; flex: 0 0 auto; }
+    .pool .who .lg { width: 20px; height: 20px; object-fit: contain; flex: 0 0 auto; }
+    .pool .who b { font-weight: 600; white-space: nowrap; }
+    .pool .who small { display: block; color: var(--steel); font-family: var(--condensed); letter-spacing: 0.04em; }
+    .pool tr.is-hidden td { opacity: 0.45; }
+    .pool tr.is-checked td { background: rgba(143, 211, 255, 0.07); }
+    .pool .hide { margin: 0; padding: 0.1rem 0.5rem; font-size: 0.75rem; }
+    .cmp-box { margin-top: 0.8rem; }
+    .cmp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+    .cmp-cards > p { grid-column: 1 / -1; margin: 0; }
+    .cmp-card .pthumb .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 0.85rem; }
+    @media (max-width: 1000px) { .cmp-cards { grid-template-columns: 1fr; } }
+    .cmp-card { position: relative; cursor: pointer; border-radius: 10px; }
+    .cmp-card:hover .pthumb, .cmp-card:focus-visible .pthumb { border-color: var(--ice); }
+    .cmp-card .x { position: absolute; top: 0.3rem; right: 0.3rem; margin: 0; padding: 0 0.45rem; font-size: 0.8rem; line-height: 1.4; z-index: 2; }
+    .cmp-card .pthumb { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); padding: 0.5rem 0.6rem; }
+    .cmp-card .pthumb .nm { font-size: 1.1rem; }
+    .cmp-card .pmedia .logo { width: 2rem; height: 2rem; }
+    .cmp-card .tap { font-size: 0.75rem; color: var(--ice); margin-top: 0.25rem; }
+    .build-counts { display: flex; gap: 0.6rem; font-family: var(--condensed); letter-spacing: 0.04em; margin-bottom: 0.3rem; font-size: 0.9rem; }
+    .build-counts .need { color: #f5c26b; }
+    .build-counts .full { color: #8fe3a8; }
+    .build-list li { grid-template-columns: 2.4rem 1.2rem 2.6rem minmax(0, 1fr); font-size: 0.85rem; }
+    dialog.pick-modal { width: min(34rem, calc(100vw - 1.5rem)); background: #0c1118; color: var(--ink); border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.9rem 1rem; }
+    dialog.pick-modal::backdrop { background: rgba(0, 0, 0, 0.65); }
+    dialog.pick-modal h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.05rem; margin: 0.3rem 0 0.5rem; }
+    dialog.pick-modal .actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.6rem; }
+    dialog.pick-modal button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; }
+    dialog.pick-modal button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    dialog.pick-modal button:disabled { opacity: 0.45; cursor: not-allowed; }
+    @media (max-width: 900px) { .desk-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .pool-scroll { max-height: 20rem; } }
+  </style>
+</head>
+<body class="cupheads-theme">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="mark" href="index.html">Cupheads</a>
+      <nav aria-label="Primary">
+        <a href="league-portal.html">League Portal</a>
+        <a href="league.html">Cupheads Login</a>
+        <a href="league-portal.html#trades-fa">Trades &amp; Free Agency</a>
+        <div class="mgr" id="mgr">
+          <button type="button" class="mgr-toggle" id="mgr-toggle" aria-expanded="false" aria-controls="mgr-panel">
+            <span id="mgr-toggle-label">Manager sign-in</span> <span class="demo-badge">Demo</span>
+          </button>
+          <div class="mgr-panel" id="mgr-panel" role="dialog" aria-label="Manager sign-in (demo)">
+            <span class="demo-badge">Demo / prototype</span>
+            <h2>Manager sign-in</h2>
+            <p>Runs only in your browser. Nothing is sent to or written in the Google Sheet. The real version would check the passphrase in the Apps Script.</p>
+            <form id="demo-signin">
+              <label>Team
+                <select id="demo-team" required><option value="">Choose your team</option></select>
+              </label>
+              <label>Team passphrase
+                <input type="password" id="demo-pass" autocomplete="off" required>
+              </label>
+              <button type="submit" class="primary">Sign in</button>
+            </form>
+            <div id="demo-signed" hidden>
+              <div class="demo-note">Signed in as</div>
+              <div class="demo-who" id="demo-who"></div>
+              <div class="demo-note" id="demo-token"></div>
+              <button type="button" id="demo-signout">Sign out</button>
+            </div>
+            <div class="msg" id="demo-signin-msg" role="status"></div>
+            <details>
+              <summary>Demo passphrases (prototype only)</summary>
+              <div id="demo-pass-list"></div>
+            </details>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="draft-wrap">
+    <div class="draft-hero">
+      <p class="eyebrow">Stanley Cuphead Fantasy League</p>
+      <h1>Draft Board</h1>
+    </div>
+
+    <div class="status-strip" id="status-strip" aria-live="polite"></div>
+
+    <section class="demo" id="demo" aria-labelledby="demo-title">
+      <div class="demo-head">
+        <span class="demo-badge">Demo / prototype</span>
+        <h2 id="demo-title">Next pick desk</h2>
+        <span class="demo-note">Browser only: nothing is written to the Google Sheet. Manager sign-in is in the top bar.</span>
+      </div>
+      <div class="desk-status" id="desk-status"></div>
+      <div class="desk-search">
+        <label>Search a player to draft
+          <div class="ac">
+            <input type="text" id="demo-player" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="demo-ac-list" autocomplete="off" placeholder="Start typing a player name">
+            <ul class="ac-list" id="demo-ac-list" role="listbox" hidden></ul>
+          </div>
+        </label>
+        <button type="button" id="demo-review">Review pick</button>
+      </div>
+      <div class="msg" id="demo-pick-msg" role="status"></div>
+
+      <div class="desk-grid">
+        <div class="desk-box pool" id="pool">
+          <h3>Available players <small id="pool-count"></small></h3>
+          <div class="pool-ctl">
+            <span>Position</span>
+            <button type="button" class="chip on" data-pos="">All</button>
+            <button type="button" class="chip" data-pos="F">F</button>
+            <button type="button" class="chip" data-pos="D">D</button>
+            <button type="button" class="chip" data-pos="G">G</button>
+            <label>Sort <select id="pool-sort">
+              <option value="fy">Fantasy pts (sheet)</option>
+              <option value="pts">Points</option>
+              <option value="g">Goals / Wins</option>
+              <option value="a">Assists / SO</option>
+              <option value="gp">Games played</option>
+              <option value="ptsg">Points per game</option>
+              <option value="ppg">Power-play goals</option>
+              <option value="ot">Overtime goals</option>
+              <option value="sog">Shots on goal</option>
+              <option value="age">Age</option>
+              <option value="name">Name</option>
+            </select></label>
+            <label>Order <select id="pool-dir">
+              <option value="auto">Default</option>
+              <option value="desc">High to low</option>
+              <option value="asc">Low to high</option>
+            </select></label>
+            <label><input type="checkbox" id="pool-show-hidden"> Show hidden <span id="hidden-count"></span></label>
+          </div>
+          <div class="pool-scroll" id="pool-scroll"><table><thead><tr>
+            <th title="Compare (up to 3)">Cmp</th><th>Player</th>
+            <th class="n" title="Games played">GP</th><th class="n" title="Goals (goalies: wins)">G/W</th><th class="n" title="Assists (goalies: shutouts)">A/SO</th>
+            <th class="n">P</th><th class="n" title="Power-play goals">PPG</th><th class="n" title="Overtime goals">OTG</th><th class="n" title="Shots on goal">SOG</th><th class="n" title="Points per game">P/GP</th><th class="n" title="PlayerSummary 26 FyPts">FyPts</th><th></th>
+          </tr></thead><tbody id="pool-body"><tr><td colspan="12" class="demo-note">Loading players…</td></tr></tbody></table></div>
+          <div class="demo-note" style="margin-top:0.35rem;">Regular season stats from PlayerSummary. Check up to 3 players to compare them. Hide removes a player from this list (Show hidden brings them back). Saved in this browser only.</div>
+        </div>
+        <div class="desk-box">
+          <h3 id="build-title">Team build</h3>
+          <div id="build"></div>
+        </div>
+      </div>
+      <div class="desk-box cmp-box">
+        <h3>Compare <small id="cmp-count">0 / 3</small> <small>Click a card to review and submit</small></h3>
+        <div class="cmp-cards" id="cmp-cards"></div>
+      </div>
+
+      <details class="log">
+        <summary>Demo transaction log (draft picks would go straight into the log)</summary>
+        <div id="demo-log"></div>
+      </details>
+    </section>
+
+    <dialog class="pick-modal" id="pick-modal" aria-labelledby="pick-modal-title">
+      <span class="demo-badge">Demo / prototype</span>
+      <h2 id="pick-modal-title">Confirm pick</h2>
+      <div id="pick-modal-body"></div>
+      <div class="msg" id="pick-modal-msg" role="status"></div>
+      <div class="actions">
+        <button type="button" id="pick-modal-cancel">Cancel</button>
+        <button type="button" class="primary" id="pick-modal-submit">Confirm &amp; submit pick (demo)</button>
+      </div>
+    </dialog>
+
+
+    <div class="draft-toolbar">
+      <button type="button" id="refresh">Refresh</button>
+      <label><input type="checkbox" id="auto" checked> Auto-refresh every 30s</label>
+      <span id="updated"></span>
+      <a href="league-portal.html">Back to portal</a>
+      <a href="league-portal.html#trades-fa">Trades &amp; Free Agency</a>
+    </div>
+
+    <div class="round-tabs" id="round-tabs" role="tablist" aria-label="Rounds"></div>
+    <div class="board" id="board"><p class="loading">Loading draft board…</p></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--ice)"></span>Highlighted = last pick</span>
+      <span><span class="sw" style="background:#555"></span>Struck through = dropped (Drop Date before 12/31)</span>
+      <span>Position: F forward, D defense, G goalie</span>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Justin Lochner | <a href="league.html">Cupheads Login</a> | <a href="index.html">Work</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Same gate as the league portal.
+    if (!sessionStorage.getItem('leagueUnlocked') || sessionStorage.getItem('leagueUnlocked') !== '1') {
+      window.location.replace('league.html?next=' + encodeURIComponent(location.pathname + location.search));
+    }
+
+    const SHEET_ID = '1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng';
+    // "Vw: Draft" (gid 1120627371): the board layout, read with the plain CSV export so every row and label is kept.
+    const VW_DRAFT_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=1120627371';
+    // "C. Draft" A2:L135: the flat pick list behind the board. Only used for each pick's Drop Date,
+    // to mark players who were later replaced. The board itself comes from Vw: Draft.
+    const C_DRAFT_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('C. Draft') + '&range=A2:L135';
+    const REFRESH_MS = 30000;
+
+    function escapeHtml(v) {
+      return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    const clean = v => (v === null || v === undefined) ? '' : String(v).replace(/\r/g, '').trim();
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
+          else field += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(field); field = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); rows.push(row); row = []; field = '';
+        } else field += ch;
+      }
+      if (field !== '' || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+
+    const col = letters => letters.split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+    const cell = (rows, r, c) => clean(rows[r - 1] && rows[r - 1][c]);
+
+    // Vw: Draft layout: left rail in B:E; round blocks start at H, N, T, Z, AF, AL (6 columns apart).
+    // Each block is 5 columns: pick #, manager, pos, NHL team, player.
+    // Top band: labels on row 2, picks on rows 3-12. Bottom band: labels on row 15, picks on rows 16-25.
+    function parseBoard(rows) {
+      const starts = ['H', 'N', 'T', 'Z', 'AF', 'AL'].map(col);
+      const blocks = [];
+      [[2, 3], [15, 16]].forEach(([labelRow, firstRow]) => {
+        starts.forEach(c => {
+          const label = cell(rows, labelRow, c);
+          if (!label) return;
+          const picks = [];
+          for (let r = firstRow; r < firstRow + 10; r++) {
+            const no = cell(rows, r, c);
+            if (!no) continue;
+            picks.push({ no, manager: cell(rows, r, c + 1), pos: cell(rows, r, c + 2), team: cell(rows, r, c + 3), player: cell(rows, r, c + 4) });
+          }
+          blocks.push({ label, picks });
+        });
+      });
+      // Order: Round 1..n by number, then Extras blocks in sheet order.
+      const rounds = blocks.filter(b => /^Round\s+\d+/i.test(b.label)).sort((a, b) => parseInt(a.label.replace(/\D/g, ''), 10) - parseInt(b.label.replace(/\D/g, ''), 10));
+      let extraNo = 0;
+      const extras = blocks.filter(b => !/^Round\s+\d+/i.test(b.label))
+        .sort((a, b) => (parseInt(a.picks[0] && a.picks[0].no, 10) || 1e9) - (parseInt(b.picks[0] && b.picks[0].no, 10) || 1e9))
+        .map(b => ({ ...b, label: b.label + ' ' + (++extraNo) }));
+      const rail = {
+        inHole: cell(rows, 2, col('C')),
+        onDeck: cell(rows, 3, col('C')),
+        onClock: cell(rows, 5, col('C')),
+        lastPick: cell(rows, 7, col('C')),
+        lastPos: cell(rows, 7, col('D')),
+        lastNum: cell(rows, 7, col('E')),
+        lastTeam: cell(rows, 8, col('B')),
+        lastHome: cell(rows, 8, col('C')),
+        lastHeight: cell(rows, 8, col('D')),
+        weight: cell(rows, 9, col('D')),
+        goals: cell(rows, 10, col('D')),
+        assists: cell(rows, 11, col('D')),
+        otgwg: cell(rows, 13, col('D')),
+        buildTitle: cell(rows, 15, col('B')),
+        build: [],
+        avgClock: cell(rows, 25, col('D')),
+      };
+      for (let r = 17; r <= 24; r++) {
+        const no = cell(rows, r, col('B'));
+        if (!no) continue;
+        rail.build.push({ no, player: cell(rows, r, col('C')), fdg: cell(rows, r, col('D')), team: cell(rows, r, col('E')) });
+      }
+      return { blocks: rounds.concat(extras), rail };
+    }
+
+    // Map pick # -> { drop, effective } from C. Draft.
+    function parseDropDates(rows) {
+      const map = {};
+      rows.slice(1).forEach(r => {
+        const no = clean(r[0]).replace(/\.0$/, '');
+        if (no) map[no] = { effective: clean(r[3]), drop: clean(r[4]) };
+      });
+      return map;
+    }
+    function isDropped(d) {
+      if (!d || !d.drop) return false;
+      const t = Date.parse(d.drop);
+      return !isNaN(t) && t < Date.parse('12/31/2026');
+    }
+
+    // ---------------------------------------------------------------------
+    // Players (PlayerSummary, read-only public CSV) and NHL logos.
+    // ---------------------------------------------------------------------
+    // PlayerSummary, full export (gviz returns only 59 rows).
+    const PLAYERS_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=161856014';
+    const logoUrl = t => /^[A-Z]{3}$/.test(t) ? 'https://assets.nhle.com/logos/nhl/svg/' + t + '_light.svg' : '';
+    const nameKey = s => clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
+    const toFdg = p => { const v = clean(p).toUpperCase(); return !v ? '' : (v === 'D' || v === 'G') ? v : 'F'; };
+    const demoKey = s => clean(s).replace(/\s+/g, ' ');
+    const players = { list: [], byKey: new Map(), loaded: false };
+    const findByName = n => players.byKey.get(nameKey(n)) || null;
+    const ONERR_HIDE = ' onerror="this.remove()"';
+
+    async function loadPlayers() {
+      try {
+        const res = await fetch(PLAYERS_CSV);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = parseCsv(await res.text());
+        const hdr = rows[0].map(h => clean(h));
+        const ix = n => hdr.indexOf(n);
+        const c = { name: ix('FullName'), team: ix('n'), num: ix('SweaterNumber'), pos: ix('Position'), fdg: ix('Pos FDG'), ht: ix('HeightIN'), wt: ix('WeightLB'),
+          city: ix('City'), st: ix('State/Province'), ctry: ix('Country'), a: ix('SOs/Assists'), gp: ix('Games Played'), g: ix('Ws/Goals'), ot: ix('OTGoals'),
+          pts: ix('Points'), ppg: ix('PPGs'), sog: ix('Shots'), ptsg: ix('Pts/G'), fy: ix('26 FyPts'), bd: ix('Birthdate') };
+        const IMG = 18; // PlayerSummary column S ("Headshot"): profile shot URL
+        const num = v => { const n = parseFloat(clean(v)); return isNaN(n) ? null : n; };
+        players.list = rows.slice(1).filter(r => clean(r[c.name])).map(r => {
+          const team = clean(r[c.team]).toUpperCase();
+          const img = clean(r[IMG]);
+          return {
+            name: clean(r[c.name]), key: nameKey(r[c.name]), team, num: clean(r[c.num]).replace(/\.0$/, ''),
+            fdg: toFdg(clean(r[c.fdg]) || r[c.pos]), height: clean(r[c.ht]), weight: clean(r[c.wt]),
+            home: [clean(r[c.city]), clean(r[c.st]) || clean(r[c.ctry])].filter(Boolean).join(', '),
+            img, logo: logoUrl(team), teamEntry: !!img && img === logoUrl(team),
+            gp: num(r[c.gp]), g: num(r[c.g]), a: num(r[c.a]), ot: num(r[c.ot]), pts: num(r[c.pts]), ppg: num(r[c.ppg]),
+            sog: num(r[c.sog]), ptsg: num(r[c.ptsg]), fy: num(r[c.fy]), age: ageFrom(r[c.bd]),
+          };
+        });
+        players.byKey = new Map(players.list.map(p => [p.key, p]));
+        players.loaded = true;
+      } catch (e) {
+        players.loaded = false;
+      }
+      if (lastRail) renderStatusWithClock(lastRail);
+      if (lastBlocks) renderBoard(lastBlocks, lastDrops);
+      prunePrefs();
+      renderDesk();
+    }
+
+    // The available-players list deliberately loads no images (text only), per Justin.
+    // Mini headshot + logo (board picks only). Team-goalie entries ("COL Goalies") use the team logo as their column S image,
+    // so only the logo is shown for them.
+    function miniMedia(p, team) {
+      const t = (p && p.team) || clean(team).toUpperCase();
+      const logo = logoUrl(t);
+      const hs = p && p.img && !p.teamEntry ? '<span class="hsw"><img loading="lazy" decoding="async" class="hs" src="' + escapeHtml(p.img) + '" alt=""' + ONERR_HIDE.replace('this.remove()', "this.parentNode.remove()") + '></span>' : '';
+      const lg = logo ? '<span class="lgw"><img loading="lazy" decoding="async" class="lg" src="' + logo + '" alt="' + escapeHtml(t) + '" title="' + escapeHtml(t) + '" onerror="this.parentNode.outerHTML=\'<span class=&quot;tm&quot;>' + escapeHtml(t) + '</span>\'"></span>'
+        : (t ? '<span class="tm">' + escapeHtml(t) + '</span>' : '');
+      return hs + lg;
+    }
+    // Age from PlayerSummary Birthdate (column O), as of today in the browser.
+    function ageFrom(bd) {
+      bd = clean(bd);
+      let y, mo, d;
+      let m = bd.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+      else { m = bd.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return null; mo = +m[1]; d = +m[2]; y = +m[3]; }
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+      return age > 0 && age < 80 ? age : null;
+    }
+    const fmtN = (v, d) => v === null || v === undefined ? '—' : (d ? Number(v).toFixed(d) : String(Math.round(v * 100) / 100));
+    function statPairs(p) {
+      const h = Number(p.height);
+      const out = [];
+      if (h) out.push("H: " + Math.floor(h / 12) + "' " + (h % 12) + '"');
+      if (p.weight) out.push('W: ' + p.weight);
+      if (p.age !== null && p.age !== undefined) out.push('Age: ' + p.age);
+      if (p.gp !== null) out.push('GP: ' + fmtN(p.gp));
+      if (p.fdg === 'G') { out.push('Wins: ' + fmtN(p.g)); out.push('SO: ' + fmtN(p.a)); }
+      else { out.push('G: ' + fmtN(p.g)); out.push('A: ' + fmtN(p.a)); out.push('P: ' + fmtN(p.pts)); out.push('PPG: ' + fmtN(p.ppg)); out.push('OTG: ' + fmtN(p.ot)); out.push('SOG: ' + fmtN(p.sog)); }
+      if (p.fy !== null) out.push('FyPts: ' + fmtN(p.fy));
+      return out;
+    }
+
+    // ---------------------------------------------------------------------
+    // Status strip (In Hole / On Deck / On Clock / Last Pick) and board.
+    // ---------------------------------------------------------------------
+    let lastPickNo = '', lastPickName = '', lastRail = null, lastBlocks = null, lastDrops = {};
+
+    // Last Pick card: name, F/D/G, number, team and hometown from Vw: Draft; profile shot (column S),
+    // logo and stats from PlayerSummary.
+    function lastPickCard(rail) {
+      if (!rail.lastPick) return '<div class="status-card lp"><div class="k">Last Pick</div><div class="v">—</div></div>';
+      const p = findByName(rail.lastPick);
+      const team = (p && p.team) || clean(rail.lastTeam).toUpperCase();
+      const logo = logoUrl(team);
+      const shot = p && p.img ? p.img : '';
+      const media = '<div class="lp-media">' +
+        (shot ? '<img loading="lazy" decoding="async" class="hs" src="' + escapeHtml(shot) + '" alt="' + escapeHtml(rail.lastPick) + '"' + ONERR_HIDE + '>' : '') +
+        (logo && shot !== logo ? '<img loading="lazy" decoding="async" class="lg" src="' + logo + '" alt="' + escapeHtml(team) + ' logo"' + ONERR_HIDE + '>' : '') + '</div>';
+      const meta = [toFdg((p && p.fdg) || rail.lastPos), rail.lastNum || (p && p.num ? '#' + p.num : ''), team, rail.lastHome || (p && p.home)].filter(Boolean).join(' · ');
+      const stats = p ? statPairs(p).filter(s => !/^(PPG|SOG|OTG)/.test(s)) : [rail.lastHeight, rail.weight, rail.assists, rail.otgwg].filter(Boolean);
+      return '<div class="status-card lp"><div class="k">Last Pick' + (lastPickNo ? ' · #' + escapeHtml(lastPickNo) : '') + '</div>' +
+        '<div class="lp-card">' + media + '<div><div class="v">' + escapeHtml(rail.lastPick) + '</div>' +
+        '<div class="meta">' + escapeHtml(meta) + '</div>' +
+        '<div class="stats">' + stats.map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div></div></div></div>';
+    }
+
+    function renderStatus(rail) {
+      // v5: Last Pick first (top left), then On Clock, On Deck, In Hole (far right).
+      const cards = [
+        ['On Clock', rail.onClock || 'Draft complete', 'on-clock'],
+        ['On Deck', rail.onDeck, ''],
+        ['In Hole', rail.inHole, ''],
+      ];
+      document.getElementById('status-strip').innerHTML = lastPickCard(rail) + cards.map(([k, v, cls]) =>
+        '<div class="status-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + escapeHtml(v || '—') + '</div></div>').join('');
+    }
+
+    let mobileRound = null;
+    function renderBoard(blocks, drops) {
+      const board = document.getElementById('board');
+      if (!blocks.length) { board.innerHTML = '<p>No draft data yet.</p>'; return; }
+      board.innerHTML = blocks.map((b, i) => {
+        const filled = b.picks.filter(p => p.player).length;
+        const picks = b.picks.map(p => {
+          const dropped = isDropped(drops[p.no]);
+          const cls = ['pick', p.player ? '' : 'empty', dropped ? 'dropped' : '', p.player && p.player === lastPickName && p.no === lastPickNo ? 'is-last' : ''].filter(Boolean).join(' ');
+          const pl = p.player ? findByName(p.player) : null;
+          return '<div class="' + cls + '"><div class="no">' + escapeHtml(p.no) + '</div>' +
+            '<div class="mgr">' + escapeHtml(p.manager || '—') + '</div>' +
+            (p.team ? '<span class="pm">' + miniMedia(pl, p.team) + '</span>' : '<span></span>') +
+            '<div class="pl"><span class="pos pos-' + escapeHtml(toFdg(p.pos)) + '">' + escapeHtml(toFdg(p.pos)) + '</span>' +
+            '<span class="name" title="' + escapeHtml(p.player || '') + '">' + escapeHtml(p.player || 'Open') + '</span>' +
+            '</div></div>';
+        }).join('');
+        return '<section class="round' + (/^Extras/i.test(b.label) ? ' extras' : '') + '" data-idx="' + i + '"><h3><span>' + escapeHtml(b.label) + '</span><small>' + filled + '/' + b.picks.length + '</small></h3>' + picks + '</section>';
+      }).join('');
+      const tabs = document.getElementById('round-tabs');
+      tabs.innerHTML = '<button type="button" data-idx="all">All</button>' + blocks.map((b, i) => '<button type="button" data-idx="' + i + '">' + escapeHtml(b.label) + '</button>').join('');
+      applyMobileFilter();
+    }
+
+    function applyMobileFilter() {
+      const tabs = document.getElementById('round-tabs');
+      tabs.querySelectorAll('button').forEach(btn => {
+        const on = (mobileRound === null && btn.dataset.idx === 'all') || String(mobileRound) === btn.dataset.idx;
+        btn.style.borderColor = on ? 'var(--ice)' : '';
+        btn.style.background = on ? 'var(--ice)' : '';
+        btn.style.color = on ? '#05070a' : '';
+      });
+      document.querySelectorAll('#board .round').forEach(sec => {
+        sec.style.display = (mobileRound === null || String(mobileRound) === sec.dataset.idx) ? '' : 'none';
+      });
+    }
+
+    async function load() {
+      const board = document.getElementById('board');
+      try {
+        const [vwRes, cdRes] = await Promise.all([
+          fetch(VW_DRAFT_CSV + '&_=' + Date.now()),
+          fetch(C_DRAFT_CSV).catch(() => null),
+        ]);
+        if (!vwRes.ok) throw new Error('HTTP ' + vwRes.status);
+        const { blocks, rail } = parseBoard(parseCsv(await vwRes.text()));
+        let drops = {};
+        if (cdRes && cdRes.ok) { try { drops = parseDropDates(parseCsv(await cdRes.text())); } catch (e) { drops = {}; } }
+        lastPickName = rail.lastPick;
+        lastPickNo = '';
+        blocks.forEach(b => b.picks.forEach(p => { if (p.player && p.player === rail.lastPick) lastPickNo = p.no; }));
+        lastRail = rail; lastBlocks = blocks; lastDrops = drops;
+        demoSyncBoard(blocks, rail);
+        renderStatusWithClock(rail);
+        renderBoard(blocks, drops);
+        renderDesk();
+        document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      } catch (e) {
+        board.innerHTML = '<p>Could not load the draft board.</p>';
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // DEMO / PROTOTYPE ONLY.
+    // Manager sign-in (top navigation), draft clock, next pick desk (available players,
+    // compare up to 3, hide players, search) and the confirm pop-out.
+    // Nothing here calls the Apps Script or writes to the Google Sheet. Choices are kept in
+    // this browser (localStorage / sessionStorage) only.
+    // ---------------------------------------------------------------------
+    const DEMO_PASSPHRASES = {
+      'Philly': 'demo-philly',
+      'Black Hawk Down': 'demo-bhd',
+      'NET Results': 'demo-net',
+      '🥅🐷 Goal Pigs 2.0': 'demo-goalpigs',
+      'Altitude': 'demo-altitude',
+      'BSM': 'demo-bsm',
+      'AHS Allstars': 'demo-ahs',
+      'Pivots & Pirouettes': 'demo-pivots',
+      'Bald & Balding': 'demo-bald',
+      'Elias 🇸🇪': 'demo-elias',
+    };
+    const DEMO_SESSION_KEY = 'cupheadsDemoManager';
+    const PREFS_KEY = 'cupheadsDemoDeskPrefs:';
+    // Rule Book C 2.6 "Draft clock (minutes)" = "1 min".
+    const DRAFT_CLOCK_SECONDS = 60;
+    // Rule Book C 1.2-1.4: 5 forwards, 3 defensemen, 1 goalie tandem.
+    const ROSTER_NEED = { F: 5, D: 3, G: 1 };
+
+    const demo = {
+      session: null, clockTeam: '', liveClock: '', simTeam: '', simInit: false, picks: [], nextPick: null, log: [],
+      clockStart: 0, clockKey: null, drafted: new Set(), matches: [], activeIdx: -1,
+      prefs: { cmp: [], hidden: [] }, pos: '', sort: 'fy', dir: 'auto', showHidden: false, modalPlayer: null,
+    };
+
+    function demoMsg(id, text, kind) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = 'msg' + (kind ? ' ' + kind : '');
+    }
+    function demoToken() {
+      const a = new Uint8Array(8);
+      crypto.getRandomValues(a);
+      return 'demo-' + [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function loadSession() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(DEMO_SESSION_KEY) || 'null');
+        demo.session = s && DEMO_PASSPHRASES[s.team] && s.token ? s : null;
+      } catch (e) { demo.session = null; }
+    }
+    function saveSession() {
+      try {
+        if (demo.session) sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demo.session));
+        else sessionStorage.removeItem(DEMO_SESSION_KEY);
+      } catch (e) { /* ignore */ }
+    }
+    // Compare + hidden lists, per signed-in team (or "guest"), in localStorage.
+    const prefsKey = () => PREFS_KEY + (demo.session ? demo.session.team : 'guest');
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(prefsKey()) || 'null');
+        demo.prefs = { cmp: (p && Array.isArray(p.cmp) ? p.cmp : []).slice(0, 3), hidden: p && Array.isArray(p.hidden) ? p.hidden : [] };
+      } catch (e) { demo.prefs = { cmp: [], hidden: [] }; }
+    }
+    function savePrefs() { try { localStorage.setItem(prefsKey(), JSON.stringify(demo.prefs)); } catch (e) { /* ignore */ } }
+    // Drop compare picks that have been drafted since.
+    function prunePrefs() {
+      const before = demo.prefs.cmp.length;
+      demo.prefs.cmp = demo.prefs.cmp.filter(k => !demo.drafted.has(k));
+      if (demo.prefs.cmp.length !== before) savePrefs();
+    }
+
+    function demoInitTeams() {
+      const teams = Object.keys(DEMO_PASSPHRASES);
+      document.getElementById('demo-team').innerHTML = '<option value="">Choose your team</option>' +
+        teams.map(t => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join('');
+      document.getElementById('demo-pass-list').innerHTML = '<ul>' +
+        teams.map(t => '<li>' + escapeHtml(t) + ': <code>' + escapeHtml(DEMO_PASSPHRASES[t]) + '</code></li>').join('') + '</ul>';
+    }
+
+    // Called after every board load.
+    function demoSyncBoard(blocks, rail) {
+      const all = [];
+      blocks.forEach(b => b.picks.forEach(p => all.push(p)));
+      all.sort((a, b) => Number(a.no) - Number(b.no));
+      demo.picks = all;
+      demo.nextPick = all.find(p => !p.player && p.manager) || null;
+      demo.drafted = new Set(all.filter(p => p.player).map(p => nameKey(p.player)));
+      demo.log.forEach(x => demo.drafted.add(nameKey(x.player)));
+      demo.liveClock = rail.onClock;
+      if (!demo.simInit) {
+        demo.simInit = true;
+        // If the live sheet has nobody on the clock, start the demo with a simulated team on the clock.
+        if (!rail.onClock) demo.simTeam = (demo.nextPick && demo.nextPick.manager) || Object.keys(DEMO_PASSPHRASES)[0];
+      }
+      demo.clockTeam = demo.simTeam || rail.onClock || '';
+      syncClockStart();
+      prunePrefs();
+    }
+
+    // ---- Demo draft clock ----
+    function syncClockStart() {
+      const key = demo.clockTeam ? demoKey(demo.clockTeam) + '|' + (demo.nextPick ? demo.nextPick.no : '') : '';
+      if (key !== demo.clockKey) { demo.clockKey = key; demo.clockStart = Date.now(); }
+    }
+    const fmtClock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    function clockHtml() {
+      if (!demo.clockTeam || !demo.clockStart) return '';
+      const elapsed = (Date.now() - demo.clockStart) / 1000;
+      const left = DRAFT_CLOCK_SECONDS - elapsed;
+      const cls = left <= 0 ? 'over' : left <= 15 ? 'warn' : '';
+      const main = left > 0 ? fmtClock(Math.ceil(left)) : '+' + fmtClock(-left);
+      const lbl = left > 0 ? 'left on the clock' : 'over the draft clock';
+      return '<div class="clock ' + cls + '"><span class="t">' + main + '</span><span class="lbl">' + lbl + '</span>' +
+        '<span class="src">Elapsed ' + fmtClock(elapsed) + ' · 1:00 draft clock (Rule Book 2.6) · demo clock</span></div>';
+    }
+    function tickClock() {
+      const card = document.querySelector('#status-strip .status-card.on-clock');
+      if (!card) return;
+      const old = card.querySelector('.clock');
+      const html = clockHtml();
+      if (!html) { if (old) old.remove(); return; }
+      if (old) old.outerHTML = html; else card.insertAdjacentHTML('beforeend', html);
+    }
+    setInterval(tickClock, 500);
+    function renderStatusWithClock(rail) {
+      renderStatus(rail);
+      const card = document.querySelector('#status-strip .status-card.on-clock');
+      if (!card) return;
+      if (demo.clockTeam) {
+        const v = card.querySelector('.v');
+        if (v) v.textContent = demo.clockTeam;
+        if (demo.nextPick) card.insertAdjacentHTML('beforeend', '<div class="sub">Pick #' + escapeHtml(demo.nextPick.no) + (demo.simTeam ? ' (demo)' : '') + '</div>');
+      }
+      const teams = Object.keys(DEMO_PASSPHRASES);
+      const note = demo.simTeam ? 'Demo: the live sheet says ' + (demo.liveClock ? demo.liveClock + ' is on the clock.' : 'the draft is complete.') : 'Live sheet.';
+      card.insertAdjacentHTML('beforeend', '<div class="clock-ctl"><span class="demo-badge">Demo</span>' +
+        '<select id="demo-clock" aria-label="Demo control: put a team on the clock"><option value="">Live sheet (' + escapeHtml(demo.liveClock || 'draft complete') + ')</option>' +
+        teams.map(t => '<option value="' + escapeHtml(t) + '">Demo: ' + escapeHtml(t) + ' on the clock</option>').join('') + '</select>' +
+        '<button type="button" id="demo-clock-restart">Restart clock</button><span>' + escapeHtml(note) + '</span></div>');
+      document.getElementById('demo-clock').value = demo.simTeam || '';
+      tickClock();
+    }
+
+    // ---- Player preview card (same layout as the v3 preview) ----
+    function previewHtml(p, opts) {
+      opts = opts || {};
+      const taken = demo.drafted.has(p.key);
+      const meta = [p.fdg, p.num ? '#' + p.num : '', p.team, p.home].filter(Boolean).join(' · ');
+      const logo = p.logo && !p.teamEntry ? '<img loading="lazy" decoding="async" class="logo" src="' + p.logo + '" alt="' + escapeHtml(p.team) + ' logo"' + ONERR_HIDE + '>' : '';
+      const shot = p.img ? '<img loading="lazy" decoding="async" class="ph" src="' + escapeHtml(p.img) + '" alt="' + escapeHtml(p.name) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph ph-none\',textContent:\'No photo\'}))">' : '<div class="ph ph-none">No photo</div>';
+      return '<div class="pthumb" data-player="' + escapeHtml(p.name) + '">' +
+        '<div class="pmedia"><div class="shot">' + shot + '</div>' + logo + '</div>' +
+        '<div>' + (opts.label ? '<div class="k">' + escapeHtml(opts.label) + '</div>' : '') +
+        '<div class="nm">' + escapeHtml(p.name) + '</div>' +
+        '<div class="meta"><span class="pos pos-' + escapeHtml(p.fdg) + '">' + escapeHtml(meta) + '</span></div>' +
+        '<div class="stats">' + statPairs(p).map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div>' +
+        (taken ? '<div class="flag err">Already drafted.</div>' : (opts.tap ? '<div class="tap">Click to review and submit</div>' : '')) +
+        '</div></div>';
+    }
+
+    // ---- Who can submit ----
+    const isMyTurn = () => !!(demo.session && demo.clockTeam && demoKey(demo.session.team) === demoKey(demo.clockTeam));
+    function turnText() {
+      const pickLabel = demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick';
+      if (!demo.clockTeam) return 'No team is on the clock.';
+      if (!demo.session) return '<strong>' + escapeHtml(demo.clockTeam) + '</strong> is on the clock for ' + escapeHtml(pickLabel) + '. Sign in as that team (Manager sign-in, top bar) to submit.';
+      if (!isMyTurn()) return 'Waiting for <strong>' + escapeHtml(demo.clockTeam) + '</strong> to pick (' + escapeHtml(pickLabel) + '). You can research and compare now; Submit unlocks when you are on the clock.';
+      return '<strong>You are on the clock</strong> for ' + escapeHtml(pickLabel) + '. Search a player or click a compare card to confirm your pick.';
+    }
+
+    // ---- Next pick desk ----
+    function poolRows() {
+      const hidden = new Set(demo.prefs.hidden);
+      let list = players.list.filter(p => !demo.drafted.has(p.key));
+      if (demo.pos) list = list.filter(p => p.fdg === demo.pos);
+      if (!demo.showHidden) list = list.filter(p => !hidden.has(p.key));
+      const s = demo.sort;
+      const v = x => x === null ? -Infinity : x;
+      const dir = demo.dir === 'auto' ? ((s === 'name' || s === 'age') ? 'asc' : 'desc') : demo.dir;
+      list.sort((a, b) => {
+        if (s === 'name') return dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+        if (a[s] === null || a[s] === undefined) return (b[s] === null || b[s] === undefined) ? a.name.localeCompare(b.name) : 1;
+        if (b[s] === null || b[s] === undefined) return -1;
+        return (dir === 'asc' ? a[s] - b[s] : b[s] - a[s]) || a.name.localeCompare(b.name);
+      });
+      return list;
+    }
+    function renderPool() {
+      const body = document.getElementById('pool-body');
+      if (!players.loaded) { body.innerHTML = '<tr><td colspan="12" class="demo-note">Player list not loaded yet.</td></tr>'; return; }
+      const hidden = new Set(demo.prefs.hidden);
+      const cmp = new Set(demo.prefs.cmp);
+      const full = cmp.size >= 3;
+      const list = poolRows();
+      const avail = players.list.filter(p => !demo.drafted.has(p.key)).length;
+      document.getElementById('pool-count').textContent = list.length + ' shown · ' + avail + ' available';
+      document.getElementById('hidden-count').textContent = '(' + demo.prefs.hidden.filter(k => !demo.drafted.has(k)).length + ')';
+      const scroll = document.getElementById('pool-scroll');
+      const top = scroll.scrollTop;
+      body.innerHTML = list.length ? list.map(p => {
+        const isH = hidden.has(p.key), isC = cmp.has(p.key);
+        return '<tr data-key="' + escapeHtml(p.key) + '" class="' + (isH ? 'is-hidden ' : '') + (isC ? 'is-checked' : '') + '">' +
+          '<td><input type="checkbox" class="cmp" aria-label="Compare ' + escapeHtml(p.name) + '"' + (isC ? ' checked' : '') + (!isC && (full || isH) ? ' disabled' : '') + '></td>' +
+          '<td><div class="who"><div><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(p.fdg + ' · ' + p.team) + '</small></div></div></td>' +
+          '<td class="n">' + fmtN(p.gp) + '</td><td class="n">' + fmtN(p.g) + '</td><td class="n">' + fmtN(p.a) + '</td>' +
+          '<td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.pts)) + '</td><td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.ppg)) + '</td><td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.ot)) + '</td>' +
+          '<td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.sog)) + '</td><td class="n">' + (p.fdg === 'G' || p.ptsg === null ? '—' : fmtN(p.ptsg, 2)) + '</td><td class="n">' + fmtN(p.fy) + '</td>' +
+          '<td><button type="button" class="hide">' + (isH ? 'Unhide' : 'Hide') + '</button></td></tr>';
+      }).join('') : '<tr><td colspan="12" class="demo-note">No players match.</td></tr>';
+      scroll.scrollTop = top;
+      document.querySelectorAll('#pool .chip').forEach(b => b.classList.toggle('on', b.dataset.pos === demo.pos));
+    }
+    function renderCompare() {
+      const box = document.getElementById('cmp-cards');
+      const list = demo.prefs.cmp.map(k => players.byKey.get(k)).filter(Boolean);
+      document.getElementById('cmp-count').textContent = list.length + ' / 3';
+      box.innerHTML = list.length ? list.map(p => '<div class="cmp-card" role="button" tabindex="0" data-key="' + escapeHtml(p.key) + '" aria-label="Review ' + escapeHtml(p.name) + '">' +
+        '<button type="button" class="x" title="Remove from compare" aria-label="Remove ' + escapeHtml(p.name) + ' from compare">×</button>' + previewHtml(p, { tap: true }) + '</div>').join('')
+        : '<p class="demo-note">Check up to 3 players in the list to compare them here.</p>';
+    }
+    function renderBuild() {
+      const team = demo.session ? demo.session.team : demo.clockTeam;
+      document.getElementById('build-title').textContent = team ? team + ' team build' : 'Team build';
+      const el = document.getElementById('build');
+      if (!team) { el.innerHTML = '<p class="demo-note">Sign in to see your team build.</p>'; return; }
+      const mine = demo.picks.filter(p => p.player && demoKey(p.manager) === demoKey(team) && !isDropped(lastDrops[p.no]))
+        .map(p => ({ no: p.no, fdg: toFdg(p.pos), team: p.team, player: p.player }));
+      demo.log.filter(x => demoKey(x.team) === demoKey(team)).forEach(x => mine.push({ no: x.pick, fdg: x.pos, team: x.nhl, player: x.player + ' (demo)' }));
+      const n = { F: 0, D: 0, G: 0 };
+      mine.forEach(p => { if (n[p.fdg] !== undefined) n[p.fdg]++; });
+      el.innerHTML = '<div class="build-counts">' + ['F', 'D', 'G'].map(k => '<span class="' + (n[k] >= ROSTER_NEED[k] ? 'full' : 'need') + '">' + k + ' ' + n[k] + '/' + ROSTER_NEED[k] + '</span>').join('') +
+        '<span class="demo-note">Roster: 5 F, 3 D, 1 G (Rule Book C 1.2–1.4)</span></div>' +
+        (mine.length ? '<ul class="build-list">' + mine.map(b => '<li><span>#' + escapeHtml(b.no) + '</span><span>' + escapeHtml(b.fdg) + '</span><span>' + escapeHtml(b.team) + '</span><span>' + escapeHtml(b.player) + '</span></li>').join('') + '</ul>' : '<p class="demo-note">No picks yet.</p>');
+    }
+    function renderDesk() {
+      document.getElementById('desk-status').innerHTML = turnText();
+      renderPool();
+      renderCompare();
+      renderBuild();
+      document.getElementById('demo-log').innerHTML = demo.log.length
+        ? '<table><thead><tr><th>Pick</th><th>Team</th><th>Pos</th><th>Player</th><th>NHL</th><th>Time on clock</th></tr></thead><tbody>' +
+          demo.log.map(x => '<tr><td>' + escapeHtml(x.pick) + '</td><td>' + escapeHtml(x.team) + '</td><td>' + escapeHtml(x.pos) + '</td><td>' + escapeHtml(x.player) + '</td><td>' + escapeHtml(x.nhl) + '</td><td>' + escapeHtml(x.time) + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="demo-note">No demo picks yet.</p>';
+    }
+    function demoRender() {
+      const signed = !!demo.session;
+      document.getElementById('mgr-toggle-label').textContent = signed ? demo.session.team : 'Manager sign-in';
+      document.getElementById('mgr-toggle').classList.toggle('signed', signed);
+      document.getElementById('demo-signin').hidden = signed;
+      document.getElementById('demo-signed').hidden = !signed;
+      if (signed) {
+        document.getElementById('demo-who').textContent = demo.session.team;
+        document.getElementById('demo-token').textContent = 'Demo session token ' + demo.session.token;
+      }
+      renderDesk();
+    }
+
+    // ---- Confirm pop-out ----
+    const modal = document.getElementById('pick-modal');
+    function openModal(p) {
+      demo.modalPlayer = p;
+      document.getElementById('pick-modal-body').innerHTML = previewHtml(p, { label: 'Review before submitting' });
+      const btn = document.getElementById('pick-modal-submit');
+      let msg = '', kind = '';
+      const taken = demo.drafted.has(p.key);
+      if (taken) { msg = p.name + ' is already drafted. Choose another player.'; kind = 'err'; }
+      else if (!demo.clockTeam) { msg = 'No team is on the clock, so picks cannot be submitted.'; kind = 'err'; }
+      else if (!demo.session) { msg = demo.clockTeam + ' is on the clock. Sign in as ' + demo.clockTeam + ' to submit.'; kind = 'err'; }
+      else if (!isMyTurn()) { msg = 'Waiting for ' + demo.clockTeam + ' to pick. Only the team on the clock can submit.'; kind = 'err'; }
+      else { msg = 'Submit ' + p.name + ' for ' + (demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick') + '? Demo only: nothing is written to the sheet.'; }
+      btn.disabled = !!kind;
+      demoMsg('pick-modal-msg', msg, kind);
+      if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+    }
+    function closeModal() { if (modal.open) modal.close(); demo.modalPlayer = null; }
+    document.getElementById('pick-modal-cancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.getElementById('pick-modal-submit').addEventListener('click', () => {
+      const p = demo.modalPlayer;
+      // Real version: POST { action: 'submitPick', token, player } and the Apps Script takes the team from
+      // the token and re-checks that this team is on the clock.
+      if (!p || !isMyTurn() || demo.drafted.has(p.key)) return;
+      const elapsed = (Date.now() - demo.clockStart) / 1000;
+      demo.log.push({ pick: demo.nextPick ? demo.nextPick.no : '', team: demo.session.team, pos: p.fdg, player: p.name, nhl: p.team, time: fmtClock(elapsed) });
+      demo.drafted.add(p.key);
+      prunePrefs();
+      closeModal();
+      document.getElementById('demo-player').value = '';
+      demoMsg('demo-pick-msg', 'Demo pick recorded on this page only: ' + p.name + ' (' + p.fdg + ', ' + p.team + ') in ' + fmtClock(elapsed) + '. Nothing was written to the sheet.', 'ok');
+      renderDesk();
+    });
+
+    // ---- Search with autocomplete + validation ----
+    function suggestions(text) {
+      const k = nameKey(text);
+      if (!k) return [];
+      const starts = [], contains = [];
+      players.list.forEach(p => {
+        if (p.key.startsWith(k)) starts.push(p);
+        else if (p.key.split(' ').some(w => w.startsWith(k)) || p.key.includes(k)) contains.push(p);
+      });
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      return starts.sort(byName).concat(contains.sort(byName)).slice(0, 8);
+    }
+    function renderSuggestions() {
+      const list = document.getElementById('demo-ac-list');
+      const input = document.getElementById('demo-player');
+      demo.matches = suggestions(input.value);
+      if (!demo.matches.length) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+      list.innerHTML = demo.matches.map((p, i) => {
+        const t = demo.drafted.has(p.key);
+        return '<li role="option" data-i="' + i + '" aria-selected="' + (i === demo.activeIdx) + '" class="' + (t ? 'taken' : '') + '">' +
+          '<span>' + escapeHtml(p.name) + '</span><span class="m">' + escapeHtml(p.fdg + ' · ' + p.team) + (t ? ' · drafted' : '') + '</span></li>';
+      }).join('');
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+    function choose(p) {
+      document.getElementById('demo-player').value = p.name;
+      document.getElementById('demo-ac-list').hidden = true;
+      demo.activeIdx = -1;
+      demoMsg('demo-pick-msg', '', '');
+      openModal(p);
+    }
+    function resolveTyped() {
+      const input = document.getElementById('demo-player');
+      const exact = findByName(input.value);
+      if (exact) return choose(exact);
+      if (demo.activeIdx >= 0 && demo.matches[demo.activeIdx]) return choose(demo.matches[demo.activeIdx]);
+      const s = suggestions(input.value);
+      if (s.length === 1) return choose(s[0]);
+      if (clean(input.value)) demoMsg('demo-pick-msg', '"' + clean(input.value) + '" is not a valid player name. Choose a player from the list.', 'err');
+    }
+    const searchInput = document.getElementById('demo-player');
+    searchInput.addEventListener('input', () => { demo.activeIdx = -1; demoMsg('demo-pick-msg', '', ''); renderSuggestions(); });
+    searchInput.addEventListener('keydown', e => {
+      const list = document.getElementById('demo-ac-list');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!demo.matches.length) renderSuggestions();
+        if (!demo.matches.length) return;
+        demo.activeIdx = e.key === 'ArrowDown' ? Math.min(demo.matches.length - 1, demo.activeIdx + 1) : Math.max(0, demo.activeIdx - 1);
+        renderSuggestions();
+      } else if (e.key === 'Enter') { e.preventDefault(); resolveTyped(); }
+      else if (e.key === 'Escape') list.hidden = true;
+    });
+    searchInput.addEventListener('blur', () => setTimeout(() => { document.getElementById('demo-ac-list').hidden = true; }, 150));
+    document.getElementById('demo-ac-list').addEventListener('mousedown', e => {
+      const li = e.target.closest('li');
+      if (!li) return;
+      e.preventDefault();
+      choose(demo.matches[Number(li.dataset.i)]);
+    });
+    document.getElementById('demo-review').addEventListener('click', resolveTyped);
+
+    // ---- Pool interactions ----
+    document.getElementById('pool').addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (chip) { demo.pos = chip.dataset.pos; renderPool(); return; }
+      const hideBtn = e.target.closest('button.hide');
+      if (hideBtn) {
+        const key = hideBtn.closest('tr').dataset.key;
+        const h = new Set(demo.prefs.hidden);
+        if (h.has(key)) h.delete(key); else { h.add(key); demo.prefs.cmp = demo.prefs.cmp.filter(k => k !== key); }
+        demo.prefs.hidden = [...h];
+        savePrefs();
+        renderPool(); renderCompare();
+      }
+    });
+    document.getElementById('pool').addEventListener('change', e => {
+      if (e.target.id === 'pool-sort') { demo.sort = e.target.value; renderPool(); return; }
+      if (e.target.id === 'pool-dir') { demo.dir = e.target.value; renderPool(); return; }
+      if (e.target.id === 'pool-show-hidden') { demo.showHidden = e.target.checked; renderPool(); return; }
+      if (e.target.classList.contains('cmp')) {
+        const key = e.target.closest('tr').dataset.key;
+        let cmp = demo.prefs.cmp.filter(k => k !== key);
+        if (e.target.checked) {
+          if (cmp.length >= 3) { e.target.checked = false; demoMsg('demo-pick-msg', 'You can compare up to 3 players. Uncheck one first.', 'err'); return; }
+          cmp.push(key);
+        }
+        demo.prefs.cmp = cmp;
+        savePrefs();
+        renderPool(); renderCompare();
+      }
+    });
+    const cmpBox = document.getElementById('cmp-cards');
+    cmpBox.addEventListener('click', e => {
+      const card = e.target.closest('.cmp-card');
+      if (!card) return;
+      if (e.target.closest('.x')) {
+        demo.prefs.cmp = demo.prefs.cmp.filter(k => k !== card.dataset.key);
+        savePrefs(); renderPool(); renderCompare();
+        return;
+      }
+      const p = players.byKey.get(card.dataset.key);
+      if (p) openModal(p);
+    });
+    cmpBox.addEventListener('keydown', e => {
+      const card = e.target.closest('.cmp-card');
+      if (card && (e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); const p = players.byKey.get(card.dataset.key); if (p) openModal(p); }
+    });
+
+    // ---- Navigation sign-in panel ----
+    const mgrToggle = document.getElementById('mgr-toggle');
+    const mgrPanel = document.getElementById('mgr-panel');
+    mgrPanel.hidden = true;
+    function setPanel(open) { mgrPanel.hidden = !open; mgrToggle.setAttribute('aria-expanded', String(open)); }
+    mgrToggle.addEventListener('click', e => { e.stopPropagation(); setPanel(mgrPanel.hidden); });
+    mgrPanel.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => setPanel(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setPanel(false); });
+    document.getElementById('demo-signin').addEventListener('submit', e => {
+      e.preventDefault();
+      const team = document.getElementById('demo-team').value;
+      const pass = document.getElementById('demo-pass').value.trim();
+      if (!team) { demoMsg('demo-signin-msg', 'Choose your team.', 'err'); return; }
+      if (DEMO_PASSPHRASES[team] !== pass) { document.getElementById('demo-pass').value = ''; demoMsg('demo-signin-msg', 'Team or passphrase not recognized.', 'err'); return; }
+      demo.session = { team, token: demoToken() };
+      saveSession();
+      loadPrefs(); prunePrefs();
+      document.getElementById('demo-pass').value = '';
+      demoMsg('demo-signin-msg', 'Signed in (demo).', 'ok');
+      demoRender();
+      setPanel(false);
+    });
+    document.getElementById('demo-signout').addEventListener('click', () => {
+      demo.session = null;
+      saveSession();
+      loadPrefs();
+      demoMsg('demo-signin-msg', '', '');
+      demoRender();
+    });
+
+    // Demo clock control (inside the On Clock card, which is re-rendered).
+    document.getElementById('status-strip').addEventListener('change', e => {
+      if (e.target.id !== 'demo-clock') return;
+      demo.simTeam = e.target.value || '';
+      demo.clockTeam = demo.simTeam || demo.liveClock || '';
+      demo.clockKey = null;
+      syncClockStart();
+      if (lastRail) renderStatusWithClock(lastRail);
+      renderDesk();
+    });
+    document.getElementById('status-strip').addEventListener('click', e => {
+      if (e.target.id !== 'demo-clock-restart') return;
+      demo.clockStart = Date.now();
+      tickClock();
+    });
+
+    document.getElementById('refresh').addEventListener('click', load);
+    document.getElementById('round-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      mobileRound = btn.dataset.idx === 'all' ? null : btn.dataset.idx;
+      applyMobileFilter();
+    });
+    setInterval(() => { if (document.getElementById('auto').checked && !document.hidden) load(); }, REFRESH_MS);
+
+    loadSession();
+    loadPrefs();
+    demoInitTeams();
+    demoRender();
+    load();
+    loadPlayers();
+  </script>
+</body>
+</html>

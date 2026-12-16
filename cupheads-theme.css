@@ -443,3 +443,36 @@ body.cupheads-theme .game-away,
 body.cupheads-theme .game-home { font-weight: 700; color: var(--white); text-transform: uppercase; }
 body.cupheads-theme .game-at { color: var(--ice); font-weight: 600; }
 body.cupheads-theme .game-venue { color: var(--steel); font-size: 1rem; margin-left: auto; }
+
+/* League page navigation: links (Draft) styled like the tab buttons */
+body.cupheads-theme .portal-nav a {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.5rem 1.25rem 0.5rem 1rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--steel);
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+body.cupheads-theme .portal-nav a:hover,
+body.cupheads-theme .portal-nav a:focus-visible { color: var(--white); border-color: var(--steel); background: #161d27; }
+body.cupheads-theme .portal-nav a.active { background: var(--ice); color: #05070a; border-color: var(--ice); }
+@media (max-width: 860px) {
+  body.cupheads-theme .portal-nav a { padding: 0.45rem 1rem 0.45rem 0.8rem; font-size: 0.95rem; }
+}
+
+/* Home: My Team */
+body.cupheads-theme .my-team-card { max-width: 720px; }
+body.cupheads-theme .my-team-signin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+body.cupheads-theme .my-team-signin p { margin: 0; color: var(--ink-soft); }
+body.cupheads-theme .my-team-signin button {
+  background: var(--ice); color: #05070a; border: 1px solid var(--ice);
+  padding: 0.45rem 1rem; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+}

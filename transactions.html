@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cupheads Trades &amp; Free Agency — Stanley Cuphead Fantasy League</title>
+  <link rel="canonical" href="https://justinlochner.com/league-portal.html">
+  <link rel="icon" href="justin-lochner.png">
+  <!-- Trades &amp; Free Agency now lives in the league portal (Trades &amp; Free Agency tab). Old links land there. -->
+  <script>
+    // Same portal gate. The requested tab is remembered in sessionStorage so it survives the login,
+    // which returns to the portal without the hash.
+    try { sessionStorage.setItem('portalOpenSection', 'trades-fa'); } catch (e) { /* ignore */ }
+    location.replace('league-portal.html#trades-fa');
+  </script>
+</head>
+<body class="cupheads-theme">
+  <p>Trades &amp; Free Agency moved to the <a href="league-portal.html#trades-fa">league portal</a>.</p>
+</body>
+</html>

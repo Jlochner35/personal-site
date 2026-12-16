@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cupheads Portal — Stanley Cuphead Fantasy League</title>
-  <meta name="description" content="League portal: home with today's games and standings, plus transactions, rosters, rules, and dues.">
+  <meta name="description" content="League portal: home with today's games, standings and my team, plus draft, trades &amp; free agency, rosters, and rules.">
   <link rel="canonical" href="https://justinlochner.com/league-portal.html">
   <link rel="icon" href="justin-lochner.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,19 +26,144 @@
     th { font-weight: 600; color: var(--teal); }
     .status { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.5rem; }
     .loading { color: var(--teal); }
+
+    /* Rosters tab (built from the C. Draft tab) */
+    .roster-note { color: var(--ink-soft); font-size: 0.9rem; margin: 0.25rem 0 1rem; }
+    .roster-summary { width: 100%; margin: 0 0 1.25rem; }
+    .roster-summary th.num, .roster-summary td.num, .roster-table th.num, .roster-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .roster-summary a { color: var(--teal); text-decoration: none; }
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+    .roster-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; scroll-margin-top: 1rem; }
+    .roster-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--line); background: rgba(143, 211, 255, 0.06); }
+    .roster-card-head h3 { margin: 0; font-size: 1.15rem; }
+    .roster-card-head .roster-pts { font-family: var(--condensed, inherit); font-weight: 700; font-size: 1.25rem; color: var(--teal); white-space: nowrap; }
+    .roster-card-sub { padding: 0.35rem 0.9rem 0; color: var(--ink-soft); font-size: 0.82rem; }
+    .roster-table { width: 100%; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
+    .roster-table th, .roster-table td { padding: 0.4rem 0.5rem; }
+    .roster-table th:first-child, .roster-table td:first-child { padding-left: 0.9rem; }
+    .roster-table th:last-child, .roster-table td:last-child { padding-right: 0.9rem; }
+    .roster-pos { display: inline-block; min-width: 1.4rem; text-align: center; border: 1px solid var(--line); border-radius: 4px; font-size: 0.78rem; padding: 0 0.25rem; color: var(--ink-soft); }
+    .roster-dropped { border-top: 1px dashed var(--line); padding: 0.25rem 0 0.4rem; }
+    .roster-dropped summary { cursor: pointer; padding: 0.35rem 0.9rem; color: var(--ink-soft); font-size: 0.85rem; }
+    .roster-dropped .roster-table td { color: var(--ink-soft); }
+    .roster-league-dropped { margin-top: 1.5rem; }
+    @media (max-width: 600px) {
+      .roster-grid { grid-template-columns: 1fr; }
+      .roster-table { font-size: 0.82rem; }
+      .roster-table th, .roster-table td { padding: 0.35rem 0.3rem; }
+      .roster-table th:first-child, .roster-table td:first-child { padding-left: 0.6rem; }
+      .roster-table th:last-child, .roster-table td:last-child { padding-right: 0.6rem; }
+    }
+
+    /* t52u: Trades & Free Agency tab (demo) */
+    .mgr { position: relative; display: inline-flex; align-items: center; }
+    .mgr-toggle { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font: inherit; font-weight: 600; cursor: pointer; }
+    .mgr-toggle:hover, .mgr-toggle[aria-expanded="true"] { border-color: var(--ice); }
+    .mgr-toggle.signed { border-color: #8fe3a8; }
+    .demo-badge { display: inline-block; background: #f5c26b; color: #05070a; font-family: var(--condensed); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.68rem; padding: 0.02rem 0.4rem; border-radius: 3px; line-height: 1.5; }
+    .mgr-panel { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 40; width: min(20rem, calc(100vw - 2rem)); background: #0c1118; border: 1px dashed #f5c26b; border-radius: 10px; padding: 0.8rem 0.9rem; box-shadow: 0 12px 30px rgba(0,0,0,0.5); text-align: left; }
+    .mgr-panel[hidden] { display: none; }
+    .mgr-panel h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; margin: 0.3rem 0; }
+    .mgr-panel p { color: var(--ink-soft); font-size: 0.8rem; margin: 0.2rem 0 0.5rem; }
+    .mgr-panel label { display: block; font-size: 0.85rem; color: var(--ink-soft); margin: 0.35rem 0; }
+    .mgr-panel input, .mgr-panel select { display: block; width: 100%; box-sizing: border-box; margin-top: 0.2rem; padding: 0.45rem 0.55rem; background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+    .mgr-panel button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.4rem; }
+    .mgr-panel button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    .mgr-panel details { margin-top: 0.5rem; font-size: 0.82rem; color: var(--ink-soft); }
+    .mgr-panel code { color: var(--ice); }
+    .mgr-panel ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+    .mgr-panel .demo-who { font-family: var(--display); font-size: 1.25rem; }
+    @media (max-width: 600px) { .mgr-panel { position: fixed; left: 0.75rem; right: 0.75rem; top: 7.5rem; width: auto; } }
+    .msg { font-size: 0.85rem; margin-top: 0.4rem; min-height: 1.1em; }
+    .msg.err { color: #ff8a8a; }
+    .msg.ok { color: #8fe3a8; }
+
+    .tf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; }
+    .tf-head h2 { margin: 0; }
+    .tf-note { font-size: 0.85rem; color: var(--ink-soft); }
+    .tf-banner { position: sticky; top: 0.5rem; z-index: 20; margin: 0.8rem 0 1rem; background: #0c1118; border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.75rem 1rem; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .tf-banner.signin-needed { border-color: var(--line); border-style: solid; }
+    .tf-steps { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.9rem; margin: 0.3rem 0; }
+    .tf-steps span.done { color: #8fe3a8; }
+    .tf-steps span.now { color: var(--ice); font-weight: 600; }
+    .tf-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
+    .tf-slot { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.7rem; min-height: 3.2rem; }
+    .tf-slot .lbl { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--steel); }
+    .tf-slot .val { font-weight: 600; }
+    .tf-slot .sub { font-size: 0.8rem; color: var(--ink-soft); }
+    .tf-slot.filled { border-color: var(--ice); }
+    .tf-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+    .tf-actions button, .tf-form button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; }
+    .tf-actions button.primary, .tf-form button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    .tf-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tf-form { margin-top: 0.6rem; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+    .tf-form dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 0.8rem; margin: 0.3rem 0 0.5rem; font-size: 0.92rem; }
+    .tf-form dt { color: var(--steel); }
+    .tf-form dd { margin: 0; font-weight: 600; }
+    .tf-form label { display: block; font-size: 0.85rem; color: var(--ink-soft); }
+    .tf-form textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 0.2rem; padding: 0.45rem 0.55rem; background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+    .tf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.8rem; }
+    .tf-team { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .tf-team.mine { border-color: #8fe3a8; box-shadow: 0 0 0 1px #8fe3a8 inset; }
+    .tf-team h3 { margin: 0; padding: 0.45rem 0.7rem; background: #1a222d; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.95rem; display: flex; justify-content: space-between; gap: 0.4rem; }
+    .tf-team h3 { flex-direction: column; align-items: flex-start; }
+    .tf-team h3 small { color: var(--steel); font-weight: 500; white-space: nowrap; font-size: 0.8rem; }
+    .tf-team .mine-tag { color: #8fe3a8; font-family: var(--condensed); font-size: 0.75rem; letter-spacing: 0.08em; }
+    .tf-team ul { list-style: none; margin: 0; padding: 0; }
+    .tf-team li { border-top: 1px solid var(--line); }
+    .tf-pl { display: grid; grid-template-columns: 1.4rem 1.6rem minmax(0, 1fr) auto; gap: 0.4rem; align-items: center; width: 100%; text-align: left; background: none; border: 0; color: var(--ink); font: inherit; font-size: 0.9rem; padding: 0.32rem 0.7rem; cursor: default; }
+    button.tf-pl.can { cursor: pointer; }
+    button.tf-pl.can:hover, button.tf-pl.can:focus-visible { background: rgba(143, 211, 255, 0.1); }
+    button.tf-pl:disabled { color: var(--ink-soft); }
+    .tf-pl .pos { font-family: var(--condensed); font-weight: 700; color: var(--ice); }
+    .tf-pl .nhl { font-family: var(--condensed); color: var(--steel); font-size: 0.85rem; }
+    .tf-pl.sel-give { background: rgba(143, 227, 168, 0.18); box-shadow: 3px 0 0 #8fe3a8 inset; }
+    .tf-pl.sel-want { background: rgba(143, 211, 255, 0.18); box-shadow: 3px 0 0 var(--ice) inset; }
+    .tf-reqs { margin-top: 1.5rem; }
+    .tf-reqs table { font-size: 0.88rem; }
+    .tf-status { display: inline-block; border: 1px solid #f5c26b; color: #f5c26b; border-radius: 999px; padding: 0 0.5rem; font-size: 0.78rem; white-space: nowrap; }
   </style>
 </head>
 <body class="cupheads-theme">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="mark" href="index.html">Justin Lochner</a>
+      <a class="mark" href="index.html">Cupheads</a>
       <nav aria-label="Primary">
         <a href="index.html#work">Work</a>
         <a href="index.html#roles">Roles</a>
         <a href="index.html#experience">Experience</a>
         <a href="league.html">Cupheads Login</a>
         <a href="index.html#contact">Contact</a>
+        <div class="mgr" id="mgr">
+          <button type="button" class="mgr-toggle" id="mgr-toggle" aria-expanded="false" aria-controls="mgr-panel">
+            <span id="mgr-toggle-label">Manager sign-in</span> <span class="demo-badge">Demo</span>
+          </button>
+          <div class="mgr-panel" id="mgr-panel" role="dialog" aria-label="Manager sign-in (demo)">
+            <span class="demo-badge">Demo / prototype</span>
+            <h2>Manager sign-in</h2>
+            <p>Runs only in your browser. Nothing is sent to or written in the Google Sheet. The real version would check the passphrase in the Apps Script.</p>
+            <form id="demo-signin">
+              <label>Team
+                <select id="demo-team" required><option value="">Choose your team</option></select>
+              </label>
+              <label>Team passphrase
+                <input type="password" id="demo-pass" autocomplete="off" required>
+              </label>
+              <button type="submit" class="primary">Sign in</button>
+            </form>
+            <div id="demo-signed" hidden>
+              <div class="tf-note">Signed in as</div>
+              <div class="demo-who" id="demo-who"></div>
+              <button type="button" id="demo-signout">Sign out</button>
+            </div>
+            <div class="msg" id="demo-signin-msg" role="status"></div>
+            <details>
+              <summary>Demo passphrases (prototype only)</summary>
+              <div id="demo-pass-list"></div>
+            </details>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
@@ -48,17 +173,17 @@
       <div class="wrap">
         <p class="eyebrow">League Portal</p>
         <h1>Cupheads</h1>
-        <p class="lede">Today's games, standings, transactions, rosters, rules, and dues.</p>
+        <p class="lede">Today's games, standings, my team, draft, trades &amp; free agency, rosters, and rules.</p>
       </div>
     </section>
 
     <div class="wrap">
-      <nav class="portal-nav" id="portal-nav">
+      <nav class="portal-nav" id="portal-nav" aria-label="League pages">
         <button data-section="home" class="active">Home</button>
-        <button data-section="transactions">Transactions</button>
+        <a href="draft.html">Draft</a>
+        <button data-section="trades-fa">Trades &amp; Free Agency</button>
         <button data-section="rosters">Rosters</button>
         <button data-section="rules">Rules</button>
-        <button data-section="dues">Dues</button>
       </nav>
 
       <section id="home" class="section active band">
@@ -76,43 +201,37 @@
           <div id="standings-content"><p class="loading">Loading standings…</p></div>
           <p class="status" id="standings-status"></p>
         </div>
+
+        <!-- 3. My Team: the signed-in demo manager's team, current players from C. Draft -->
+        <div class="home-block" id="my-team">
+          <p class="section-kicker">Member</p>
+          <h2 id="my-team-title">My team.</h2>
+          <div id="my-team-content"><p class="loading">Loading my team…</p></div>
+        </div>
       </section>
 
-      <section id="transactions" class="section band">
+      <section id="trades-fa" class="section band">
+        <div class="tf-head">
+          <span class="demo-badge">Demo / prototype</span>
+          <h2>Trades &amp; Free Agency</h2>
+        </div>
+        <p class="tf-note">Every team and its current players, from the C. Draft tab. A signed-in manager clicks a player on their own team, then a player on another team, and those picks fill in a trade request. Demo only: it runs in your browser and <strong>nothing is written to the Google Sheet</strong>. Free agent picks are not offered here: the sheet has no list that marks which players are free agents, so this flow covers trades.</p>
+        <div class="tf-banner signin-needed" id="tf-banner" aria-live="polite"></div>
+        <div id="tf-teams"><p class="loading">Loading teams and players…</p></div>
+        <div class="tf-reqs">
+          <h3>Demo transaction requests</h3>
+          <p class="tf-note">Requests waiting for the Commissioner to review. Demo entries only, kept in this browser tab.</p>
+          <div id="tf-reqs"></div>
+        </div>
+      </section>
+
+      <section id="rosters" class="section band">
         <p class="section-kicker">Member</p>
-        <h2>Submit a transaction.</h2>
-        <form id="tx-form" style="max-width:480px;">
-          <label>Acting Team<br><input type="text" name="team" id="acting-team" required style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
-          <label>Team passphrase<br><input type="password" name="pass" required style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
-          <label>Action<br>
-            <select name="action" required style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;">
-              <option value="Draft">Draft</option>
-              <option value="Trade Request">Trade Request</option>
-              <option value="Counter-Offer">Counter-Offer</option>
-              <option value="Accept Trade">Accept Trade</option>
-              <option value="FA Swap">FA Swap</option>
-              <option value="Drop">Drop</option>
-              <option value="Other">Other</option>
-            </select>
-          </label>
-          <label>Acting Team Assets (giving)<br>
-            <select name="actingAssets" id="acting-assets" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;">
-              <option value="">Select team first</option>
-            </select>
-          </label>
-          <label>Receiving Team<br><input type="text" name="receivingTeam" placeholder="Team, Commissioner, or FA pool" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
-          <label>Receiving Team Assets (wanting)<br><input type="text" name="receivingAssets" placeholder="Players, cash, picks" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></label>
-          <label>Notes<br><textarea name="notes" rows="3" style="width:100%;padding:0.5rem;margin:0.25rem 0 1rem;border:1px solid var(--line);border-radius:6px;"></textarea></label>
-          <button type="submit" class="btn primary">Submit transaction</button>
-        </form>
-        <div id="tx-status" class="status"></div>
-        <h3 style="margin-top:2rem;">Recent transactions</h3>
-        <div id="tx-log"><p class="loading">Loading log…</p></div>
+        <h2>Current rosters.</h2>
+        <div id="rosters-content"><p class="loading">Loading rosters…</p></div>
+        <p class="status" id="rosters-status"></p>
       </section>
-
-      <section id="rosters" class="section band"><div id="rosters-content"><p class="loading">Loading…</p></div></section>
       <section id="rules" class="section band"><div id="rules-content"><p class="loading">Loading…</p></div></section>
-      <section id="dues" class="section band"><div id="dues-content"><p class="loading">Loading…</p></div></section>
     </div>
   </main>
 
@@ -125,6 +244,8 @@
   <script>
     // Hard gate — must have a valid session
     if (!sessionStorage.getItem('leagueUnlocked') || sessionStorage.getItem('leagueUnlocked') !== '1') {
+      // Keep the requested tab (e.g. #trades-fa) across the login.
+      try { if (location.hash) sessionStorage.setItem('portalOpenSection', location.hash.slice(1)); } catch (e) { /* ignore */ }
       window.location.replace('league.html');
     }
 
@@ -132,12 +253,11 @@
 
     function showSection(id) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.portal-nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.portal-nav button, .portal-nav a').forEach(b => b.classList.remove('active'));
       document.getElementById(id)?.classList.add('active');
       document.querySelector(`.portal-nav button[data-section="${id}"]`)?.classList.add('active');
-      if (id === 'transactions') loadTxLog();
       if (id === 'rules') loadRules(document.getElementById('rules-content'));
-      if (['rosters','dues'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
+      if (id === 'rosters') loadRosters(document.getElementById('rosters-content'));
     }
 
     document.querySelectorAll('.portal-nav button').forEach(btn => {
@@ -403,6 +523,150 @@
     loadTodayGames();
     loadStandings();
 
+    // Rosters: built from the "C. Draft" tab (gid 1054896196), the player transaction log.
+    // Plain CSV export keeps every column in place (A..AS) and every header readable.
+    // Columns: C Manager (fantasy team), D Effective Date (add), E Drop Date, F Pos (C/L/R/D/G),
+    //          G FDG (F/D/G), H NHL TM, I Player Name, AS Pts/Player. Data starts on row 3.
+    const CDRAFT_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/export?format=csv&gid=1054896196';
+    const CD = { team: 2, add: 3, drop: 4, pos: 5, fdg: 6, nhl: 7, player: 8, pts: 44 };
+
+    function parseSheetDate(v) {
+      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(v || '').trim());
+      return m ? Date.UTC(+m[3], +m[1] - 1, +m[2]) : null;
+    }
+
+    // Ownership rule, from the data: each stint of a player is one row. Undropped rows carry the
+    // sheet's default end date (the most common Drop Date, 12/31/2026 today); a replacement is
+    // recorded by changing the old player's Drop Date to an earlier date. A player belongs to the
+    // team on his latest stint (by add date, then row order) when that stint has no drop date or
+    // still has the default end date. Otherwise he has been dropped and is on no roster.
+    function buildRosters(rows) {
+      const clean = v => (v === null || v === undefined) ? '' : String(v).replace(/\r/g, '').trim();
+      const headerIdx = rows.findIndex(r => clean(r[CD.team]) === 'Manager' && clean(r[CD.player]) === 'Player Name');
+      const start = headerIdx >= 0 ? headerIdx + 1 : 2;
+      const stints = [];
+      for (let i = start; i < rows.length; i++) {
+        const r = rows[i];
+        const player = clean(r[CD.player]);
+        if (!player) continue;
+        stints.push({
+          row: i + 1,
+          team: clean(r[CD.team]),
+          add: clean(r[CD.add]),
+          drop: clean(r[CD.drop]),
+          pos: clean(r[CD.pos]),
+          fdg: clean(r[CD.fdg]),
+          nhl: clean(r[CD.nhl]),
+          player,
+          ptsRaw: clean(r[CD.pts]),
+        });
+      }
+      const dropCounts = {};
+      stints.forEach(s => { if (s.drop) dropCounts[s.drop] = (dropCounts[s.drop] || 0) + 1; });
+      let defaultEnd = '';
+      Object.keys(dropCounts).forEach(d => { if (!defaultEnd || dropCounts[d] > dropCounts[defaultEnd]) defaultEnd = d; });
+      const isOpen = s => !s.drop || s.drop === defaultEnd;
+
+      const byPlayer = new Map();
+      stints.forEach(s => {
+        const key = s.player.toLowerCase();
+        if (!byPlayer.has(key)) byPlayer.set(key, []);
+        byPlayer.get(key).push(s);
+      });
+      const teams = new Map();
+      const teamOf = name => {
+        const key = name || '(no team)';
+        if (!teams.has(key)) teams.set(key, { name: key, players: [], dropped: [], pts: 0 });
+        return teams.get(key);
+      };
+      const unassignedDropped = [];
+      byPlayer.forEach(list => {
+        list.sort((a, b) => {
+          const da = parseSheetDate(a.add), db = parseSheetDate(b.add);
+          if (da !== null && db !== null && da !== db) return da - db;
+          return a.row - b.row;
+        });
+        const latest = list[list.length - 1];
+        list.slice(0, -1).forEach(prev => { if (prev.team) teamOf(prev.team).dropped.push(prev); });
+        if (isOpen(latest)) {
+          const t = teamOf(latest.team);
+          t.players.push(latest);
+          const n = parseFloat(latest.ptsRaw);
+          if (!isNaN(n)) t.pts += n;
+        } else if (latest.team) {
+          teamOf(latest.team).dropped.push(latest);
+        } else {
+          unassignedDropped.push(latest);
+        }
+      });
+      const posOrder = { F: 0, D: 1, G: 2 };
+      const byPos = (a, b) => ((posOrder[a.fdg] ?? 3) - (posOrder[b.fdg] ?? 3)) || a.player.localeCompare(b.player);
+      const out = Array.from(teams.values());
+      out.forEach(t => { t.players.sort(byPos); t.dropped.sort(byPos); });
+      out.sort((a, b) => (b.pts - a.pts) || a.name.localeCompare(b.name));
+      return { teams: out, defaultEnd, stintCount: stints.length, unassignedDropped };
+    }
+
+    function fmtPts(v) {
+      if (v === '' || v === undefined || v === null) return '—';
+      const n = parseFloat(v);
+      return isNaN(n) ? escapeHtml(v) : String(n);
+    }
+
+    function rosterTable(list, dropped) {
+      let h = '<table class="roster-table"><thead><tr><th>Pos</th><th>Player</th><th>NHL</th><th class="num">Pts</th><th>Added</th>' +
+        (dropped ? '<th>Dropped</th>' : '') + '</tr></thead><tbody>';
+      list.forEach(p => {
+        const pos = p.fdg || p.pos;
+        const title = p.pos && p.pos !== pos ? ' title="' + escapeHtml(p.pos) + '"' : '';
+        h += '<tr><td><span class="roster-pos"' + title + '>' + escapeHtml(pos) + '</span></td><td>' + escapeHtml(p.player) +
+          '</td><td>' + escapeHtml(p.nhl) + '</td><td class="num">' + fmtPts(p.ptsRaw) + '</td><td>' + escapeHtml(p.add) + '</td>' +
+          (dropped ? '<td>' + escapeHtml(p.drop) + '</td>' : '') + '</tr>';
+      });
+      return h + '</tbody></table>';
+    }
+
+    function renderRosters(model) {
+      const teams = model.teams;
+      if (!teams.length) return '<p>No roster data yet.</p>';
+      const slug = i => 'roster-team-' + i;
+      let h = '<p class="roster-note">Each player is listed under the fantasy team on his latest row in the C. Draft tab, if that row has not been given a drop date. Points are the player’s Pts/Player total.</p>';
+      h += '<table class="roster-summary"><thead><tr><th>#</th><th>Team</th><th class="num">Players</th><th class="num">Pts</th></tr></thead><tbody>';
+      teams.forEach((t, i) => {
+        h += '<tr><td>' + (i + 1) + '</td><td><a href="#' + slug(i) + '">' + escapeHtml(t.name) + '</a></td><td class="num">' + t.players.length +
+          '</td><td class="num">' + fmtPts(t.pts) + '</td></tr>';
+      });
+      h += '</tbody></table><div class="roster-grid">';
+      teams.forEach((t, i) => {
+        const counts = { F: 0, D: 0, G: 0 };
+        t.players.forEach(p => { if (counts[p.fdg] !== undefined) counts[p.fdg]++; });
+        h += '<article class="roster-card" id="' + slug(i) + '"><div class="roster-card-head"><h3>' + escapeHtml(t.name) +
+          '</h3><span class="roster-pts">' + fmtPts(t.pts) + ' pts</span></div>' +
+          '<div class="roster-card-sub">' + t.players.length + ' players · F ' + counts.F + ' · D ' + counts.D + ' · G ' + counts.G + '</div>';
+        h += t.players.length ? rosterTable(t.players, false) : '<p class="roster-card-sub">No current players.</p>';
+        if (t.dropped.length) {
+          h += '<details class="roster-dropped"><summary>Dropped (' + t.dropped.length + ')</summary>' + rosterTable(t.dropped, true) + '</details>';
+        }
+        h += '</article>';
+      });
+      h += '</div>';
+      return h;
+    }
+
+    async function loadRosters(container) {
+      if (!container) return;
+      const status = document.getElementById('rosters-status');
+      try {
+        const res = await fetch(CDRAFT_CSV_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const model = buildRosters(parseCsv(await res.text()));
+        container.innerHTML = renderRosters(model);
+        if (status) status.textContent = 'Updated from the C. Draft tab · ' + model.teams.length + ' teams';
+      } catch (e) {
+        container.innerHTML = '<p>Could not load rosters.</p>';
+      }
+    }
+
     async function loadPrivate(view, container) {
       if (!container) return;
       try {
@@ -413,6 +677,334 @@
         container.innerHTML = '<p>Could not load this view.</p>';
       }
     }
+    // ---------------------------------------------------------------------
+    // t52u DEMO / PROTOTYPE ONLY. Trades & Free Agency inside the league portal.
+    // Rosters use the same ownership rule as the rosters preview: C. Draft column C is the
+    // fantasy team, column I the player; a player is on the team of his latest row unless that
+    // row's Drop Date is filled and is not the season end date (12/31/2026).
+    // Same demo manager session as the draft board and transactions page (sessionStorage).
+    // Nothing here calls the Apps Script or writes to the Google Sheet.
+    // ---------------------------------------------------------------------
+    const TF_CDRAFT_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/export?format=csv&gid=1054896196';
+    const TF_CD = { team: 2, add: 3, drop: 4, pos: 5, fdg: 6, nhl: 7, player: 8 };
+    const TF_SEASON_END = '12/31/2026';
+    const TF_PASSPHRASES = {
+      'Philly': 'demo-philly', 'Black Hawk Down': 'demo-bhd', 'NET Results': 'demo-net',
+      '🥅🐷 Goal Pigs 2.0': 'demo-goalpigs', 'Altitude': 'demo-altitude', 'BSM': 'demo-bsm',
+      'AHS Allstars': 'demo-ahs', 'Pivots & Pirouettes': 'demo-pivots', 'Bald & Balding': 'demo-bald',
+      'Elias 🇸🇪': 'demo-elias',
+    };
+    const TF_SESSION_KEY = 'cupheadsDemoManager';
+    const TF_REQS_KEY = 'cupheadsDemoRequests';
+    const tf = { session: null, reqs: [], teams: [], give: null, want: null, open: false, msg: '', msgKind: '' };
+    const tfClean = v => (v === null || v === undefined) ? '' : String(v).replace(/\r/g, '').trim();
+    const tfKey = s => tfClean(s).toLowerCase();
+    function tfDate(v) { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(tfClean(v)); return m ? Date.UTC(+m[3], +m[1] - 1, +m[2]) : null; }
+    function tfFdg(p) { const f = tfClean(p.fdg).toUpperCase(); if (['F', 'D', 'G'].includes(f)) return f; const q = tfClean(p.pos).toUpperCase(); return q === 'D' ? 'D' : q === 'G' ? 'G' : (q ? 'F' : ''); }
+
+    function tfBuildRosters(rows) {
+      const headerIdx = rows.findIndex(r => tfClean(r[TF_CD.team]) === 'Manager' && tfClean(r[TF_CD.player]) === 'Player Name');
+      const start = headerIdx >= 0 ? headerIdx + 1 : 2;
+      const stints = [];
+      for (let i = start; i < rows.length; i++) {
+        const r = rows[i];
+        const player = tfClean(r[TF_CD.player]);
+        if (!player) continue;
+        stints.push({ row: i + 1, team: tfClean(r[TF_CD.team]), add: tfClean(r[TF_CD.add]), drop: tfClean(r[TF_CD.drop]), pos: tfClean(r[TF_CD.pos]), fdg: tfClean(r[TF_CD.fdg]), nhl: tfClean(r[TF_CD.nhl]), player });
+      }
+      const counts = {};
+      stints.forEach(s => { if (s.drop) counts[s.drop] = (counts[s.drop] || 0) + 1; });
+      let defaultEnd = '';
+      Object.keys(counts).forEach(d => { if (!defaultEnd || counts[d] > counts[defaultEnd]) defaultEnd = d; });
+      if (!defaultEnd) defaultEnd = TF_SEASON_END;
+      const isCurrent = s => !s.drop || s.drop === defaultEnd || s.drop === TF_SEASON_END;
+      const byPlayer = new Map();
+      stints.forEach(s => { const k = tfKey(s.player); if (!byPlayer.has(k)) byPlayer.set(k, []); byPlayer.get(k).push(s); });
+      const teams = new Map();
+      byPlayer.forEach(list => {
+        list.sort((a, b) => { const da = tfDate(a.add), db = tfDate(b.add); if (da !== null && db !== null && da !== db) return da - db; return a.row - b.row; });
+        const latest = list[list.length - 1];
+        if (isCurrent(latest) && latest.team) {
+          if (!teams.has(latest.team)) teams.set(latest.team, { name: latest.team, players: [] });
+          teams.get(latest.team).players.push(latest);
+        }
+      });
+      const order = { F: 0, D: 1, G: 2 };
+      const out = Array.from(teams.values());
+      out.forEach(t => t.players.sort((a, b) => ((order[tfFdg(a)] ?? 3) - (order[tfFdg(b)] ?? 3)) || a.player.localeCompare(b.player)));
+      out.sort((a, b) => a.name.localeCompare(b.name));
+      return out;
+    }
+
+    function tfLoadState() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(TF_SESSION_KEY) || 'null');
+        tf.session = s && TF_PASSPHRASES[s.team] && s.token ? s : null;
+        const r = JSON.parse(sessionStorage.getItem(TF_REQS_KEY) || '[]');
+        tf.reqs = Array.isArray(r) ? r : [];
+      } catch (e) { tf.session = null; tf.reqs = []; }
+    }
+    function tfSave(key, val) { try { if (val) sessionStorage.setItem(key, JSON.stringify(val)); else sessionStorage.removeItem(key); } catch (e) { /* ignore */ } }
+    function tfMyTeamName() {
+      if (!tf.session) return '';
+      const t = tf.teams.find(x => tfKey(x.name) === tfKey(tf.session.team));
+      return t ? t.name : tf.session.team;
+    }
+    function tfMsg(text, kind) { tf.msg = text || ''; tf.msgKind = kind || ''; }
+
+    function tfRenderBanner() {
+      const b = document.getElementById('tf-banner');
+      const signed = !!tf.session;
+      b.classList.toggle('signin-needed', !signed);
+      let h = '<div class="tf-head"><span class="demo-badge">Demo</span><strong>Propose a trade</strong></div>';
+      if (!signed) {
+        h += '<p class="tf-note" id="tf-banner-text">You can view every team and its players. To propose a trade, sign in with <strong>Manager sign-in</strong> in the top bar, then click a player on your team.</p>';
+        b.innerHTML = h;
+        return;
+      }
+      const me = tfMyTeamName();
+      const step = !tf.give ? 1 : (!tf.want ? 2 : 3);
+      h += '<div class="tf-steps"><span>Signed in as <strong>' + escapeHtml(me) + '</strong></span>' +
+        '<span class="' + (step === 1 ? 'now' : 'done') + '">1. Click a player on your team (you give)</span>' +
+        '<span class="' + (step === 2 ? 'now' : (step > 2 ? 'done' : '')) + '">2. Click a player on another team (you want)</span>' +
+        '<span class="' + (step === 3 ? 'now' : '') + '">3. Add notes and submit</span></div>';
+      h += '<div class="tf-picks">' +
+        '<div class="tf-slot' + (tf.give ? ' filled' : '') + '"><div class="lbl">From ' + escapeHtml(me) + ' · you give</div>' +
+          (tf.give ? '<div class="val">' + escapeHtml(tf.give.player) + '</div><div class="sub">' + escapeHtml(tf.give.pos) + ' · ' + escapeHtml(tf.give.nhl) + '</div>' : '<div class="sub">No player selected yet</div>') + '</div>' +
+        '<div class="tf-slot' + (tf.want ? ' filled' : '') + '"><div class="lbl">You want' + (tf.want ? ' · from ' + escapeHtml(tf.want.team) : '') + '</div>' +
+          (tf.want ? '<div class="val">' + escapeHtml(tf.want.player) + '</div><div class="sub">' + escapeHtml(tf.want.pos) + ' · ' + escapeHtml(tf.want.nhl) + '</div>' : '<div class="sub">No player selected yet</div>') + '</div>' +
+        '</div>';
+      h += '<div class="tf-actions"><button type="button" class="primary" id="tf-open"' + (tf.give && tf.want ? '' : ' disabled') + '>Review trade request</button>' +
+        '<button type="button" id="tf-clear"' + (tf.give || tf.want ? '' : ' disabled') + '>Clear selection</button></div>';
+      if (tf.open && tf.give && tf.want) {
+        h += '<form class="tf-form" id="tf-form"><strong>Transaction request</strong>' +
+          '<dl><dt>From team</dt><dd>' + escapeHtml(me) + ' (from your sign-in)</dd>' +
+          '<dt>Request type</dt><dd>Trade Request</dd>' +
+          '<dt>You give</dt><dd>' + escapeHtml(tf.give.player) + ' (' + escapeHtml(tf.give.pos) + ', ' + escapeHtml(tf.give.nhl) + ')</dd>' +
+          '<dt>Other team</dt><dd>' + escapeHtml(tf.want.team) + '</dd>' +
+          '<dt>You want</dt><dd>' + escapeHtml(tf.want.player) + ' (' + escapeHtml(tf.want.pos) + ', ' + escapeHtml(tf.want.nhl) + ')</dd></dl>' +
+          '<label>Notes (optional)<textarea id="tf-notes" rows="3" maxlength="1000" placeholder="Anything the other manager or the Commissioner should know"></textarea></label>' +
+          '<div class="tf-actions"><button type="submit" class="primary">Submit request (demo)</button><button type="button" id="tf-cancel">Cancel</button></div>' +
+          '<p class="tf-note">Demo only: the request is kept in this browser tab and marked Pending review for the Commissioner. Nothing is written to the sheet.</p></form>';
+      }
+      h += '<div class="msg' + (tf.msgKind ? ' ' + tf.msgKind : '') + '" id="tf-msg" role="status">' + escapeHtml(tf.msg) + '</div>';
+      b.innerHTML = h;
+    }
+
+    function tfRenderTeams() {
+      const el = document.getElementById('tf-teams');
+      if (!tf.teams.length) { el.innerHTML = '<p>No roster data yet.</p>'; return; }
+      const signed = !!tf.session;
+      const me = tfMyTeamName();
+      el.innerHTML = '<div class="tf-grid">' + tf.teams.map(t => {
+        const mine = signed && tfKey(t.name) === tfKey(me);
+        const counts = { F: 0, D: 0, G: 0 };
+        t.players.forEach(p => { const f = tfFdg(p); if (counts[f] !== undefined) counts[f]++; });
+        let h = '<article class="tf-team' + (mine ? ' mine' : '') + '" data-team="' + escapeHtml(t.name) + '"><h3><span>' + escapeHtml(t.name) + (mine ? ' <span class="mine-tag">YOUR TEAM</span>' : '') + '</span><small>' + t.players.length + ' · F ' + counts.F + ' D ' + counts.D + ' G ' + counts.G + '</small></h3><ul>';
+        t.players.forEach(p => {
+          const f = tfFdg(p);
+          const isGive = tf.give && tfKey(tf.give.team) === tfKey(t.name) && tfKey(tf.give.player) === tfKey(p.player);
+          const isWant = tf.want && tfKey(tf.want.team) === tfKey(t.name) && tfKey(tf.want.player) === tfKey(p.player);
+          const can = signed && (mine || !!tf.give);
+          const cls = 'tf-pl' + (can ? ' can' : '') + (isGive ? ' sel-give' : '') + (isWant ? ' sel-want' : '');
+          const attrs = ' data-team="' + escapeHtml(t.name) + '" data-player="' + escapeHtml(p.player) + '" data-pos="' + escapeHtml(f) + '" data-nhl="' + escapeHtml(p.nhl) + '"';
+          const inner = '<span class="pos">' + escapeHtml(f) + '</span><span class="nhl">' + escapeHtml(p.nhl) + '</span><span class="nm">' + escapeHtml(p.player) + '</span><span>' + (isGive ? 'Giving' : (isWant ? 'Want' : '')) + '</span>';
+          h += '<li>' + (signed ? '<button type="button" class="' + cls + '"' + attrs + (can ? '' : ' disabled') + ' aria-pressed="' + (isGive || isWant ? 'true' : 'false') + '">' + inner + '</button>'
+            : '<div class="' + cls + '"' + attrs + '>' + inner + '</div>') + '</li>';
+        });
+        return h + '</ul></article>';
+      }).join('') + '</div>';
+    }
+
+    function tfRenderReqs() {
+      const el = document.getElementById('tf-reqs');
+      el.innerHTML = tf.reqs.length
+        ? '<table><thead><tr><th>From</th><th>Type</th><th>Details</th><th>Notes</th><th>Status</th></tr></thead><tbody>' +
+          tf.reqs.map(x => '<tr><td>' + escapeHtml(x.from || '') + '</td><td>' + escapeHtml(x.type || '') + '</td><td>' + escapeHtml(x.details || '') + '</td><td>' + escapeHtml(x.notes || '') + '</td><td><span class="tf-status">' + escapeHtml(x.status || 'Pending review') + '</span></td></tr>').join('') + '</tbody></table>'
+        : '<p class="tf-note">No demo requests yet.</p>';
+    }
+
+    function tfRenderMgr() {
+      const signed = !!tf.session;
+      document.getElementById('mgr-toggle-label').textContent = signed ? tf.session.team : 'Manager sign-in';
+      document.getElementById('mgr-toggle').classList.toggle('signed', signed);
+      document.getElementById('demo-signin').hidden = signed;
+      document.getElementById('demo-signed').hidden = !signed;
+      if (signed) document.getElementById('demo-who').textContent = tf.session.team;
+    }
+    function tfRenderAll() { tfRenderMgr(); tfRenderBanner(); tfRenderTeams(); tfRenderReqs(); }
+
+    function tfPick(btn) {
+      if (!tf.session) return;
+      const me = tfMyTeamName();
+      const sel = { team: btn.dataset.team, player: btn.dataset.player, pos: btn.dataset.pos, nhl: btn.dataset.nhl };
+      if (tfKey(sel.team) === tfKey(me)) {
+        if (tf.give && tfKey(tf.give.player) === tfKey(sel.player)) { tf.give = null; tf.want = null; tf.open = false; }
+        else { tf.give = sel; tf.open = false; }
+        tfMsg('', '');
+      } else if (!tf.give) {
+        tfMsg('Click a player on your own team (' + me + ') first.', 'err');
+      } else {
+        if (tf.want && tfKey(tf.want.player) === tfKey(sel.player)) { tf.want = null; tf.open = false; }
+        else tf.want = sel;
+        tfMsg('', '');
+      }
+      tfRenderAll();
+    }
+
+    function tfInitMgr() {
+      const teams = Object.keys(TF_PASSPHRASES);
+      document.getElementById('demo-team').innerHTML = '<option value="">Choose your team</option>' + teams.map(t => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join('');
+      document.getElementById('demo-pass-list').innerHTML = '<ul>' + teams.map(t => '<li>' + escapeHtml(t) + ': <code>' + escapeHtml(TF_PASSPHRASES[t]) + '</code></li>').join('') + '</ul>';
+      const panel = document.getElementById('mgr-panel');
+      const toggle = document.getElementById('mgr-toggle');
+      panel.hidden = true;
+      const setPanel = open => { panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
+      toggle.addEventListener('click', e => { e.stopPropagation(); setPanel(panel.hidden); });
+      panel.addEventListener('click', e => e.stopPropagation());
+      document.addEventListener('click', () => setPanel(false));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') setPanel(false); });
+      const msg = (text, kind) => { const m = document.getElementById('demo-signin-msg'); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); };
+      document.getElementById('demo-signin').addEventListener('submit', e => {
+        e.preventDefault();
+        const team = document.getElementById('demo-team').value;
+        const pass = document.getElementById('demo-pass').value.trim();
+        if (!team) { msg('Choose your team.', 'err'); return; }
+        if (TF_PASSPHRASES[team] !== pass) { document.getElementById('demo-pass').value = ''; msg('Team or passphrase not recognized.', 'err'); return; }
+        const a = new Uint8Array(8); crypto.getRandomValues(a);
+        tf.session = { team, token: 'demo-' + [...a].map(b => b.toString(16).padStart(2, '0')).join('') };
+        tfSave(TF_SESSION_KEY, tf.session);
+        document.getElementById('demo-pass').value = '';
+        msg('Signed in (demo).', 'ok');
+        tf.give = null; tf.want = null; tf.open = false; tfMsg('', '');
+        tfRenderAll();
+        setPanel(false);
+      });
+      document.getElementById('demo-signout').addEventListener('click', () => {
+        tf.session = null; tfSave(TF_SESSION_KEY, null);
+        tf.give = null; tf.want = null; tf.open = false; tfMsg('', '');
+        msg('', '');
+        tfRenderAll();
+      });
+    }
+
+    document.getElementById('tf-teams').addEventListener('click', e => {
+      const btn = e.target.closest('button.tf-pl');
+      if (btn && !btn.disabled) tfPick(btn);
+    });
+    document.getElementById('tf-banner').addEventListener('click', e => {
+      if (e.target.id === 'tf-open') { tf.open = true; tfRenderBanner(); const n = document.getElementById('tf-notes'); if (n) n.focus(); }
+      if (e.target.id === 'tf-clear') { tf.give = null; tf.want = null; tf.open = false; tfMsg('', ''); tfRenderAll(); }
+      if (e.target.id === 'tf-cancel') { tf.open = false; tfRenderBanner(); }
+    });
+    document.getElementById('tf-banner').addEventListener('submit', e => {
+      if (e.target.id !== 'tf-form') return;
+      e.preventDefault();
+      if (!tf.session || !tf.give || !tf.want) return;
+      const notes = (document.getElementById('tf-notes').value || '').trim();
+      const me = tfMyTeamName();
+      tf.reqs.push({
+        from: me, type: 'Trade Request',
+        details: 'give: ' + tf.give.player + '; with ' + tf.want.team + '; want: ' + tf.want.player,
+        notes, status: 'Pending review', at: new Date().toISOString(),
+      });
+      tfSave(TF_REQS_KEY, tf.reqs);
+      const summary = me + ' gives ' + tf.give.player + ' for ' + tf.want.player + ' (' + tf.want.team + ')';
+      tf.give = null; tf.want = null; tf.open = false;
+      tfMsg('Request submitted (demo): ' + summary + '. Status: Pending review for the Commissioner. Nothing was written to the sheet.', 'ok');
+      tfRenderAll();
+    });
+
+    async function tfLoadRosters() {
+      try {
+        const res = await fetch(TF_CDRAFT_CSV_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        tf.teams = tfBuildRosters(parseCsv(await res.text()));
+      } catch (e) {
+        document.getElementById('tf-teams').innerHTML = '<p>Could not load teams and players.</p>';
+        return;
+      }
+      tfRenderTeams(); tfRenderBanner();
+    }
+
+    // My Team (Home): the signed-in demo manager's team, pre-loaded. Current players come from the
+    // same C. Draft ownership rules as the rosters preview (buildRosters). No photos.
+    let myTeamModel = null;
+    let myTeamError = false;
+    function myTeamFdg(p) { const f = String(p.fdg || '').trim().toUpperCase(); if (['F', 'D', 'G'].includes(f)) return f; const q = String(p.pos || '').trim().toUpperCase(); return q === 'D' ? 'D' : q === 'G' ? 'G' : (q ? 'F' : ''); }
+    function renderMyTeam() {
+      const el = document.getElementById('my-team-content');
+      const title = document.getElementById('my-team-title');
+      if (!el) return;
+      if (!tf.session) {
+        title.textContent = 'My team.';
+        el.innerHTML = '<div class="my-team-signin"><p>Sign in as a manager to see your team here.</p>' +
+          '<button type="button" id="my-team-signin">Manager sign-in <span class="demo-badge">Demo</span></button></div>';
+        return;
+      }
+      const teamName = tf.session.team;
+      title.textContent = 'My team: ' + teamName;
+      if (myTeamError) { el.innerHTML = '<p>Could not load your team.</p>'; return; }
+      if (!myTeamModel) { el.innerHTML = '<p class="loading">Loading my team…</p>'; return; }
+      const key = teamName.trim().toLowerCase();
+      const t = myTeamModel.teams.find(x => x.name.trim().toLowerCase() === key);
+      if (!t || !t.players.length) { el.innerHTML = '<p>No current players found for ' + escapeHtml(teamName) + '.</p>'; return; }
+      const counts = { F: 0, D: 0, G: 0 };
+      t.players.forEach(p => { const f = myTeamFdg(p); if (counts[f] !== undefined) counts[f]++; });
+      let h = '<article class="roster-card my-team-card"><div class="roster-card-head"><h3>' + escapeHtml(t.name) + '</h3><span class="roster-pts">' + fmtPts(t.pts) + ' pts</span></div>' +
+        '<div class="roster-card-sub">' + t.players.length + ' players · F ' + counts.F + ' · D ' + counts.D + ' · G ' + counts.G + '</div>' +
+        '<table class="roster-table"><thead><tr><th>Pos</th><th>Player</th><th>NHL</th><th class="num">Pts</th><th>Added</th></tr></thead><tbody>';
+      t.players.forEach(p => {
+        h += '<tr><td><span class="roster-pos">' + escapeHtml(myTeamFdg(p)) + '</span></td><td>' + escapeHtml(p.player) + '</td><td>' + escapeHtml(p.nhl) +
+          '</td><td class="num">' + fmtPts(p.ptsRaw) + '</td><td>' + escapeHtml(p.add) + '</td></tr>';
+      });
+      h += '</tbody></table></article><p class="status">Current players from the C. Draft tab · <a href="#rosters" id="my-team-rosters">All rosters</a></p>';
+      el.innerHTML = h;
+    }
+    async function loadMyTeam() {
+      try {
+        const res = await fetch(CDRAFT_CSV_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        myTeamModel = buildRosters(parseCsv(await res.text()));
+      } catch (e) { myTeamError = true; }
+      renderMyTeam();
+    }
+    document.getElementById('my-team-content').addEventListener('click', e => {
+      if (e.target.closest('#my-team-signin')) {
+        e.stopPropagation(); // keep the document click handler from closing the panel again
+        const panel = document.getElementById('mgr-panel');
+        panel.hidden = false;
+        document.getElementById('mgr-toggle').setAttribute('aria-expanded', 'true');
+        const sel = document.getElementById('demo-team'); if (sel) sel.focus();
+      }
+      const link = e.target.closest('#my-team-rosters');
+      if (link) { e.preventDefault(); showSection('rosters'); }
+    });
+
+    // Trades & Free Agency + demo manager sign-in (copied from the draft-page preview).
+    const _tfRenderAll = tfRenderAll;
+    tfRenderAll = function () { _tfRenderAll(); renderMyTeam(); };
+    const _showSection = showSection;
+    showSection = function (id) {
+      _showSection(id);
+      if (id === 'trades-fa') { tfLoadState(); tfRenderAll(); }
+      try { history.replaceState(null, '', '#' + id); } catch (e) { /* ignore */ }
+    };
+    tfLoadState();
+    tfInitMgr();
+    tfRenderAll();
+    tfLoadRosters();
+    loadMyTeam();
+    window.addEventListener('hashchange', () => {
+      const id = decodeURIComponent((location.hash || '').slice(1));
+      if (id && document.querySelector('.portal-nav button[data-section="' + id + '"]')) showSection(id);
+    });
+    (function () {
+      let id = decodeURIComponent((location.hash || '').slice(1));
+      try { if (!id) id = sessionStorage.getItem('portalOpenSection') || ''; if (sessionStorage.getItem('leagueUnlocked') === '1') sessionStorage.removeItem('portalOpenSection'); } catch (e) { /* ignore */ }
+      if (id && document.getElementById(id) && document.querySelector('.portal-nav button[data-section="' + id + '"]')) showSection(id);
+    })();
+
   </script>
 </body>
 </html>
