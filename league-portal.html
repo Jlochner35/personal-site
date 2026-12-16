@@ -135,6 +135,21 @@
     .tf-pl .tag:empty { display: none; }
     .my-team-rank { margin: 0.2rem 0 0.6rem; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.05rem; }
     .my-team-rank strong { color: var(--ice); }
+    .fa-list { margin-top: 1.75rem; }
+    .fa-list h3 small { color: var(--steel); font-weight: 500; font-size: 0.85rem; margin-left: 0.4rem; }
+    .fa-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin: 0.6rem 0; font-size: 0.85rem; }
+    .fa-ctl label { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink-soft); }
+    .fa-ctl select { background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.4rem; font: inherit; max-width: 12rem; }
+    .fa-chip { margin: 0; padding: 0.15rem 0.6rem; font: inherit; font-size: 0.8rem; font-weight: 600; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+    .fa-chip.on { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    .fa-scroll { max-height: 26rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; -webkit-overflow-scrolling: touch; }
+    .fa-table { margin: 0; font-size: 0.88rem; }
+    .fa-table th { position: sticky; top: 0; background: #0c1118; z-index: 1; white-space: nowrap; }
+    .fa-table td.n, .fa-table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .fa-table td.n { font-family: var(--condensed); }
+    .fa-table .po { color: var(--ice); }
+    .fa-table td.po { font-weight: 700; }
+    .fa-table td, .fa-table th { padding: 0.35rem 0.5rem; white-space: nowrap; }
     .tf-status { display: inline-block; border: 1px solid #f5c26b; color: #f5c26b; border-radius: 999px; padding: 0 0.5rem; font-size: 0.78rem; white-space: nowrap; }
   </style>
 </head>
@@ -228,9 +243,49 @@
           <span class="demo-badge">Demo / prototype</span>
           <h2>Teams</h2>
         </div>
-        <p class="tf-note">Every team and its current players, from the C. Draft tab. A signed-in manager clicks a player on their own team, then a player on another team, and those picks fill in a trade request. Demo only: it runs in your browser and <strong>nothing is written to the Google Sheet</strong>. Each team card shows the team's rank from the standings (Vw: Team Stats), and each player shows his fantasy points (Pts/Player from the C. Draft tab). Free agent picks are not offered here: the sheet has no list that marks which players are free agents, so this flow covers trades.</p>
+        <p class="tf-note">Every team and its current players, from the C. Draft tab. A signed-in manager clicks a player on their own team, then a player on another team, and those picks fill in a trade request. Demo only: it runs in your browser and <strong>nothing is written to the Google Sheet</strong>. Each team card shows the team's rank from the standings (Vw: Team Stats), and each player shows his fantasy points (Pts/Player from the C. Draft tab). The free agent list below the team cards shows the players marked Available on the PlayerSummary tab. Trade requests are the only request offered here.</p>
         <div class="tf-banner signin-needed" id="tf-banner" aria-live="polite"></div>
         <div id="tf-teams"><p class="loading">Loading teams and players…</p></div>
+
+        <!-- free agent list below the team cards -->
+        <section class="fa-list" id="free-agents" aria-labelledby="fa-title">
+          <h3 id="fa-title">Free agents <small id="fa-count"></small></h3>
+          <p class="tf-note">Players whose Availability (PlayerSummary column AA) starts with "Available". Regular season stats come from PlayerSummary, the same columns as the draft page's available players list. Playoff G, A and fantasy points are summed from the Points tab for each player name (column H, fantasy points column L; goals and assists counted from the Goal/Assist column).</p>
+          <div class="fa-ctl">
+            <span>Position</span>
+            <button type="button" class="fa-chip on" data-pos="">All</button>
+            <button type="button" class="fa-chip" data-pos="F">F</button>
+            <button type="button" class="fa-chip" data-pos="D">D</button>
+            <button type="button" class="fa-chip" data-pos="G">G</button>
+            <label>Sort <select id="fa-sort">
+              <option value="pofp">Playoff fantasy pts</option>
+              <option value="pog">Playoff goals</option>
+              <option value="poa">Playoff assists</option>
+              <option value="fy">Fantasy pts (sheet)</option>
+              <option value="pts">Points</option>
+              <option value="g">Goals / Wins</option>
+              <option value="a">Assists / SO</option>
+              <option value="gp">Games played</option>
+              <option value="ptsg">Points per game</option>
+              <option value="ppg">Power-play goals</option>
+              <option value="ot">Overtime goals</option>
+              <option value="sog">Shots on goal</option>
+              <option value="name">Name</option>
+            </select></label>
+            <label>Order <select id="fa-dir">
+              <option value="auto">Default</option>
+              <option value="desc">High to low</option>
+              <option value="asc">Low to high</option>
+            </select></label>
+          </div>
+          <div class="fa-scroll"><table class="fa-table"><thead><tr>
+            <th>Player</th><th>NHL</th><th>Pos</th>
+            <th class="n" title="Games played (regular season)">GP</th><th class="n" title="Goals (goalies: wins), regular season">G/W</th><th class="n" title="Assists (goalies: shutouts), regular season">A/SO</th>
+            <th class="n" title="Points, regular season">P</th><th class="n" title="Power-play goals">PPG</th><th class="n" title="Overtime goals">OTG</th><th class="n" title="Shots on goal">SOG</th><th class="n" title="Points per game">P/GP</th><th class="n" title="PlayerSummary 26 FyPts">FyPts</th>
+            <th class="n po" title="Playoff goals, counted from the Points tab">PO G</th><th class="n po" title="Playoff assists, counted from the Points tab">PO A</th><th class="n po" title="Playoff fantasy points, summed from the Points tab">PO FyPts</th>
+          </tr></thead><tbody id="fa-body"><tr><td colspan="15" class="tf-note">Loading free agents…</td></tr></tbody></table></div>
+          <p class="status" id="fa-status"></p>
+        </section>
         <div class="tf-reqs">
           <h3>Demo transaction requests</h3>
           <p class="tf-note">Requests waiting for the Commissioner to review. Demo entries only, kept in this browser tab.</p>
@@ -970,6 +1025,92 @@
       }
       tfRenderTeams(); tfRenderBanner();
     }
+
+    // Free agents (Teams tab, below the team cards). Read-only.
+    // PlayerSummary full CSV export (gid 161856014); gviz returned only part of the rows.
+    // Free agents = rows whose Availability (column AA) starts with "Available".
+    // Playoff totals from the Points tab (gid 1889496881): one row per goal or assist; column H Full Name,
+    // column L fantasyPoints, column D Goal/Assist. Summed per player name, like SUMIF.
+    const FA_PLAYERS_CSV = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/export?format=csv&gid=161856014';
+    const FA_POINTS_CSV = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/export?format=csv&gid=1889496881';
+    const fa = { list: [], loaded: false, pos: '', sort: 'pofp', dir: 'auto' };
+    const faKey = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    function faNum(v) { const n = parseFloat(String(v ?? '').trim()); return isNaN(n) ? null : n; }
+    function faFmt(v, d) { if (v === null || v === undefined) return '—'; return d ? Number(v).toFixed(d) : String(v); }
+    async function loadFreeAgents() {
+      const body = document.getElementById('fa-body');
+      const status = document.getElementById('fa-status');
+      try {
+        const [rp, rq] = await Promise.all([fetch(FA_PLAYERS_CSV), fetch(FA_POINTS_CSV)]);
+        if (!rp.ok) throw new Error('PlayerSummary HTTP ' + rp.status);
+        if (!rq.ok) throw new Error('Points HTTP ' + rq.status);
+        const ps = parseCsv(await rp.text());
+        const pts = parseCsv(await rq.text());
+        const hdr = ps[0].map(h => String(h || '').trim());
+        const ix = n => hdr.indexOf(n);
+        const c = { team: ix('n'), name: ix('FullName'), pos: ix('Position'), fdg: ix('Pos FDG'), a: ix('SOs/Assists'), gp: ix('Games Played'),
+          g: ix('Ws/Goals'), ot: ix('OTGoals'), pts: ix('Points'), ppg: ix('PPGs'), sog: ix('Shots'), avail: ix('Availability'), ptsg: ix('Pts/G'), fy: ix('26 FyPts') };
+        if (c.avail !== 26) console.warn('PlayerSummary Availability is not column AA (index ' + c.avail + ')');
+        const ph = pts[0].map(h => String(h || '').trim());
+        const pc = { kind: ph.indexOf('Goal/Assist'), name: ph.indexOf('Full Name'), fp: ph.indexOf('fantasyPoints') };
+        if (pc.name !== 7 || pc.fp !== 11) console.warn('Points columns moved', pc);
+        const totals = new Map();
+        pts.slice(1).forEach(r => {
+          const k = faKey(r[pc.name]);
+          if (!k) return;
+          if (!totals.has(k)) totals.set(k, { pog: 0, poa: 0, pofp: 0 });
+          const t = totals.get(k);
+          const kind = String(r[pc.kind] || '').trim().toLowerCase();
+          if (kind === 'goal') t.pog++;
+          else if (kind === 'assist') t.poa++;
+          t.pofp += faNum(r[pc.fp]) || 0;
+        });
+        fa.list = ps.slice(1).filter(r => String(r[c.name] || '').trim() && String(r[c.avail] || '').trim().startsWith('Available')).map(r => {
+          const name = String(r[c.name]).trim();
+          const f = String(r[c.fdg] || '').trim().toUpperCase();
+          const t = totals.get(faKey(name)) || { pog: 0, poa: 0, pofp: 0 };
+          return { name, team: String(r[c.team] || '').trim().toUpperCase(), pos: String(r[c.pos] || '').trim(), fdg: f,
+            gp: faNum(r[c.gp]), g: faNum(r[c.g]), a: faNum(r[c.a]), pts: faNum(r[c.pts]), ppg: faNum(r[c.ppg]), ot: faNum(r[c.ot]),
+            sog: faNum(r[c.sog]), ptsg: faNum(r[c.ptsg]), fy: faNum(r[c.fy]), pog: t.pog, poa: t.poa, pofp: t.pofp };
+        });
+        fa.loaded = true;
+        status.textContent = 'Updated from the PlayerSummary and Points tabs · ' + fa.list.length + ' free agents';
+      } catch (e) {
+        body.innerHTML = '<tr><td colspan="15">Could not load free agents.</td></tr>';
+        status.textContent = '';
+        return;
+      }
+      renderFreeAgents();
+    }
+    function renderFreeAgents() {
+      const body = document.getElementById('fa-body');
+      if (!fa.loaded) return;
+      let list = fa.list.filter(p => !fa.pos || p.fdg === fa.pos);
+      const s = fa.sort;
+      const dir = fa.dir === 'auto' ? (s === 'name' ? 'asc' : 'desc') : fa.dir;
+      list.sort((a, b) => {
+        if (s === 'name') return dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+        if (a[s] === null || a[s] === undefined) return (b[s] === null || b[s] === undefined) ? a.name.localeCompare(b.name) : 1;
+        if (b[s] === null || b[s] === undefined) return -1;
+        return (dir === 'asc' ? a[s] - b[s] : b[s] - a[s]) || a.name.localeCompare(b.name);
+      });
+      document.getElementById('fa-count').textContent = list.length + ' shown · ' + fa.list.length + ' free agents';
+      document.querySelectorAll('.fa-chip').forEach(b => b.classList.toggle('on', b.dataset.pos === fa.pos));
+      const dash = (p, v, d) => p.fdg === 'G' ? '—' : faFmt(v, d);
+      body.innerHTML = list.length ? list.map(p => '<tr><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.team) + '</td><td>' + escapeHtml(p.fdg) + '</td>' +
+        '<td class="n">' + faFmt(p.gp) + '</td><td class="n">' + faFmt(p.g) + '</td><td class="n">' + faFmt(p.a) + '</td>' +
+        '<td class="n">' + dash(p, p.pts) + '</td><td class="n">' + dash(p, p.ppg) + '</td><td class="n">' + dash(p, p.ot) + '</td>' +
+        '<td class="n">' + dash(p, p.sog) + '</td><td class="n">' + dash(p, p.ptsg, 2) + '</td><td class="n">' + faFmt(p.fy) + '</td>' +
+        '<td class="n po">' + p.pog + '</td><td class="n po">' + p.poa + '</td><td class="n po">' + p.pofp + '</td></tr>').join('')
+        : '<tr><td colspan="15" class="tf-note">No free agents for this position.</td></tr>';
+    }
+    document.querySelector('.fa-ctl').addEventListener('click', e => {
+      const chip = e.target.closest('.fa-chip');
+      if (chip) { fa.pos = chip.dataset.pos; renderFreeAgents(); }
+    });
+    document.getElementById('fa-sort').addEventListener('change', e => { fa.sort = e.target.value; renderFreeAgents(); });
+    document.getElementById('fa-dir').addEventListener('change', e => { fa.dir = e.target.value; renderFreeAgents(); });
+    loadFreeAgents();
 
     // My Team (Home): the signed-in demo manager's team, pre-loaded. Current players come from the
     // same C. Draft ownership rules as the rosters preview (buildRosters). No photos.
