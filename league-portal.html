@@ -26,6 +26,33 @@
     th { font-weight: 600; color: var(--teal); }
     .status { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.5rem; }
     .loading { color: var(--teal); }
+    /* Rosters tab (built from the C. Draft tab) */
+    .roster-note { color: var(--ink-soft); font-size: 0.9rem; margin: 0.25rem 0 1rem; }
+    .roster-summary { width: 100%; margin: 0 0 1.25rem; }
+    .roster-summary th.num, .roster-summary td.num, .roster-table th.num, .roster-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .roster-summary a { color: var(--teal); text-decoration: none; }
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+    .roster-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; scroll-margin-top: 1rem; }
+    .roster-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--line); background: rgba(143, 211, 255, 0.06); }
+    .roster-card-head h3 { margin: 0; font-size: 1.15rem; }
+    .roster-card-head .roster-pts { font-family: var(--condensed, inherit); font-weight: 700; font-size: 1.25rem; color: var(--teal); white-space: nowrap; }
+    .roster-card-sub { padding: 0.35rem 0.9rem 0; color: var(--ink-soft); font-size: 0.82rem; }
+    .roster-table { width: 100%; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
+    .roster-table th, .roster-table td { padding: 0.4rem 0.5rem; }
+    .roster-table th:first-child, .roster-table td:first-child { padding-left: 0.9rem; }
+    .roster-table th:last-child, .roster-table td:last-child { padding-right: 0.9rem; }
+    .roster-pos { display: inline-block; min-width: 1.4rem; text-align: center; border: 1px solid var(--line); border-radius: 4px; font-size: 0.78rem; padding: 0 0.25rem; color: var(--ink-soft); }
+    .roster-dropped { border-top: 1px dashed var(--line); padding: 0.25rem 0 0.4rem; }
+    .roster-dropped summary { cursor: pointer; padding: 0.35rem 0.9rem; color: var(--ink-soft); font-size: 0.85rem; }
+    .roster-dropped .roster-table td { color: var(--ink-soft); }
+    .roster-league-dropped { margin-top: 1.5rem; }
+    @media (max-width: 600px) {
+      .roster-grid { grid-template-columns: 1fr; }
+      .roster-table { font-size: 0.82rem; }
+      .roster-table th, .roster-table td { padding: 0.35rem 0.3rem; }
+      .roster-table th:first-child, .roster-table td:first-child { padding-left: 0.6rem; }
+      .roster-table th:last-child, .roster-table td:last-child { padding-right: 0.6rem; }
+    }
   </style>
 </head>
 <body class="cupheads-theme">
@@ -109,7 +136,12 @@
         <div id="tx-log"><p class="loading">Loading log…</p></div>
       </section>
 
-      <section id="rosters" class="section band"><div id="rosters-content"><p class="loading">Loading…</p></div></section>
+      <section id="rosters" class="section band">
+        <p class="section-kicker">Member</p>
+        <h2>Current rosters.</h2>
+        <div id="rosters-content"><p class="loading">Loading rosters…</p></div>
+        <p class="status" id="rosters-status"></p>
+      </section>
       <section id="rules" class="section band"><div id="rules-content"><p class="loading">Loading…</p></div></section>
       <section id="schedule" class="section band"><div id="schedule-content"><p class="loading">Loading…</p></div></section>
       <section id="dues" class="section band"><div id="dues-content"><p class="loading">Loading…</p></div></section>
@@ -139,7 +171,8 @@
       if (id === 'standings') loadStandings();
       if (id === 'transactions') loadTxLog();
       if (id === 'rules') loadRules(document.getElementById('rules-content'));
-      if (['rosters','schedule','dues','graphs'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
+      if (id === 'rosters') loadRosters(document.getElementById('rosters-content'));
+      if (['schedule','dues','graphs'].includes(id)) loadPrivate(id, document.getElementById(id + '-content'));
     }
 
     document.querySelectorAll('.portal-nav button').forEach(btn => {
@@ -309,6 +342,151 @@
         container.innerHTML = renderRules(parseCsv(text));
       } catch (e) {
         container.innerHTML = '<p>Could not load the rules.</p>';
+      }
+    }
+
+
+    // Rosters: built from the "C. Draft" tab (gid 1054896196), the player transaction log.
+    // Plain CSV export keeps every column in place (A..AS) and every header readable.
+    // Columns: C Manager (fantasy team), D Effective Date (add), E Drop Date, F Pos (C/L/R/D/G),
+    //          G FDG (F/D/G), H NHL TM, I Player Name, AS Pts/Player. Data starts on row 3.
+    const CDRAFT_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng/export?format=csv&gid=1054896196';
+    const CD = { team: 2, add: 3, drop: 4, pos: 5, fdg: 6, nhl: 7, player: 8, pts: 44 };
+
+    function parseSheetDate(v) {
+      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(v || '').trim());
+      return m ? Date.UTC(+m[3], +m[1] - 1, +m[2]) : null;
+    }
+
+    // Ownership rule, from the data: each stint of a player is one row. Undropped rows carry the
+    // sheet's default end date (the most common Drop Date, 12/31/2026 today); a replacement is
+    // recorded by changing the old player's Drop Date to an earlier date. A player belongs to the
+    // team on his latest stint (by add date, then row order) when that stint has no drop date or
+    // still has the default end date. Otherwise he has been dropped and is on no roster.
+    function buildRosters(rows) {
+      const clean = v => (v === null || v === undefined) ? '' : String(v).replace(/\r/g, '').trim();
+      const headerIdx = rows.findIndex(r => clean(r[CD.team]) === 'Manager' && clean(r[CD.player]) === 'Player Name');
+      const start = headerIdx >= 0 ? headerIdx + 1 : 2;
+      const stints = [];
+      for (let i = start; i < rows.length; i++) {
+        const r = rows[i];
+        const player = clean(r[CD.player]);
+        if (!player) continue;
+        stints.push({
+          row: i + 1,
+          team: clean(r[CD.team]),
+          add: clean(r[CD.add]),
+          drop: clean(r[CD.drop]),
+          pos: clean(r[CD.pos]),
+          fdg: clean(r[CD.fdg]),
+          nhl: clean(r[CD.nhl]),
+          player,
+          ptsRaw: clean(r[CD.pts]),
+        });
+      }
+      const dropCounts = {};
+      stints.forEach(s => { if (s.drop) dropCounts[s.drop] = (dropCounts[s.drop] || 0) + 1; });
+      let defaultEnd = '';
+      Object.keys(dropCounts).forEach(d => { if (!defaultEnd || dropCounts[d] > dropCounts[defaultEnd]) defaultEnd = d; });
+      const isOpen = s => !s.drop || s.drop === defaultEnd;
+
+      const byPlayer = new Map();
+      stints.forEach(s => {
+        const key = s.player.toLowerCase();
+        if (!byPlayer.has(key)) byPlayer.set(key, []);
+        byPlayer.get(key).push(s);
+      });
+      const teams = new Map();
+      const teamOf = name => {
+        const key = name || '(no team)';
+        if (!teams.has(key)) teams.set(key, { name: key, players: [], dropped: [], pts: 0 });
+        return teams.get(key);
+      };
+      const unassignedDropped = [];
+      byPlayer.forEach(list => {
+        list.sort((a, b) => {
+          const da = parseSheetDate(a.add), db = parseSheetDate(b.add);
+          if (da !== null && db !== null && da !== db) return da - db;
+          return a.row - b.row;
+        });
+        const latest = list[list.length - 1];
+        list.slice(0, -1).forEach(prev => { if (prev.team) teamOf(prev.team).dropped.push(prev); });
+        if (isOpen(latest)) {
+          const t = teamOf(latest.team);
+          t.players.push(latest);
+          const n = parseFloat(latest.ptsRaw);
+          if (!isNaN(n)) t.pts += n;
+        } else if (latest.team) {
+          teamOf(latest.team).dropped.push(latest);
+        } else {
+          unassignedDropped.push(latest);
+        }
+      });
+      const posOrder = { F: 0, D: 1, G: 2 };
+      const byPos = (a, b) => ((posOrder[a.fdg] ?? 3) - (posOrder[b.fdg] ?? 3)) || a.player.localeCompare(b.player);
+      const out = Array.from(teams.values());
+      out.forEach(t => { t.players.sort(byPos); t.dropped.sort(byPos); });
+      out.sort((a, b) => (b.pts - a.pts) || a.name.localeCompare(b.name));
+      return { teams: out, defaultEnd, stintCount: stints.length, unassignedDropped };
+    }
+
+    function fmtPts(v) {
+      if (v === '' || v === undefined || v === null) return '—';
+      const n = parseFloat(v);
+      return isNaN(n) ? escapeHtml(v) : String(n);
+    }
+
+    function rosterTable(list, dropped) {
+      let h = '<table class="roster-table"><thead><tr><th>Pos</th><th>Player</th><th>NHL</th><th class="num">Pts</th><th>Added</th>' +
+        (dropped ? '<th>Dropped</th>' : '') + '</tr></thead><tbody>';
+      list.forEach(p => {
+        const pos = p.fdg || p.pos;
+        const title = p.pos && p.pos !== pos ? ' title="' + escapeHtml(p.pos) + '"' : '';
+        h += '<tr><td><span class="roster-pos"' + title + '>' + escapeHtml(pos) + '</span></td><td>' + escapeHtml(p.player) +
+          '</td><td>' + escapeHtml(p.nhl) + '</td><td class="num">' + fmtPts(p.ptsRaw) + '</td><td>' + escapeHtml(p.add) + '</td>' +
+          (dropped ? '<td>' + escapeHtml(p.drop) + '</td>' : '') + '</tr>';
+      });
+      return h + '</tbody></table>';
+    }
+
+    function renderRosters(model) {
+      const teams = model.teams;
+      if (!teams.length) return '<p>No roster data yet.</p>';
+      const slug = i => 'roster-team-' + i;
+      let h = '<p class="roster-note">Each player is listed under the fantasy team on his latest row in the C. Draft tab, if that row has not been given a drop date. Points are the player’s Pts/Player total.</p>';
+      h += '<table class="roster-summary"><thead><tr><th>#</th><th>Team</th><th class="num">Players</th><th class="num">Pts</th></tr></thead><tbody>';
+      teams.forEach((t, i) => {
+        h += '<tr><td>' + (i + 1) + '</td><td><a href="#' + slug(i) + '">' + escapeHtml(t.name) + '</a></td><td class="num">' + t.players.length +
+          '</td><td class="num">' + fmtPts(t.pts) + '</td></tr>';
+      });
+      h += '</tbody></table><div class="roster-grid">';
+      teams.forEach((t, i) => {
+        const counts = { F: 0, D: 0, G: 0 };
+        t.players.forEach(p => { if (counts[p.fdg] !== undefined) counts[p.fdg]++; });
+        h += '<article class="roster-card" id="' + slug(i) + '"><div class="roster-card-head"><h3>' + escapeHtml(t.name) +
+          '</h3><span class="roster-pts">' + fmtPts(t.pts) + ' pts</span></div>' +
+          '<div class="roster-card-sub">' + t.players.length + ' players · F ' + counts.F + ' · D ' + counts.D + ' · G ' + counts.G + '</div>';
+        h += t.players.length ? rosterTable(t.players, false) : '<p class="roster-card-sub">No current players.</p>';
+        if (t.dropped.length) {
+          h += '<details class="roster-dropped"><summary>Dropped (' + t.dropped.length + ')</summary>' + rosterTable(t.dropped, true) + '</details>';
+        }
+        h += '</article>';
+      });
+      h += '</div>';
+      return h;
+    }
+
+    async function loadRosters(container) {
+      if (!container) return;
+      const status = document.getElementById('rosters-status');
+      try {
+        const res = await fetch(CDRAFT_CSV_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const model = buildRosters(parseCsv(await res.text()));
+        container.innerHTML = renderRosters(model);
+        if (status) status.textContent = 'Updated from the C. Draft tab · ' + model.teams.length + ' teams';
+      } catch (e) {
+        container.innerHTML = '<p>Could not load rosters.</p>';
       }
     }
 
