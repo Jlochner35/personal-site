@@ -121,6 +121,12 @@
     .tf-pl.sel-want { background: rgba(143, 211, 255, 0.18); box-shadow: 3px 0 0 var(--ice) inset; }
     .tf-reqs { margin-top: 1.5rem; }
     .tf-reqs table { font-size: 0.88rem; }
+    .tf-reqs-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 600px) {
+      .tf-reqs table { font-size: 0.74rem; }
+      .tf-reqs th, .tf-reqs td { padding: 0.35rem 0.28rem; }
+      .tf-reqs .tf-status { padding: 0 0.3rem; font-size: 0.7rem; }
+    }
     .tf-status { display: inline-block; border: 1px solid #f5c26b; color: #f5c26b; border-radius: 999px; padding: 0 0.5rem; font-size: 0.78rem; white-space: nowrap; }
   </style>
 </head>
@@ -816,11 +822,19 @@
       }).join('') + '</div>';
     }
 
+    // Receiver = the other team in the request, the team whose player is wanted.
+    // Older demo requests kept in this tab have no receiver field; read it from the details text.
+    function tfReceiver(x) {
+      if (x.receiver) return x.receiver;
+      const m = /;\s*with (.+?);\s*want:/.exec(x.details || '');
+      return m ? m[1] : '';
+    }
+
     function tfRenderReqs() {
       const el = document.getElementById('tf-reqs');
       el.innerHTML = tf.reqs.length
-        ? '<table><thead><tr><th>From</th><th>Type</th><th>Details</th><th>Notes</th><th>Status</th></tr></thead><tbody>' +
-          tf.reqs.map(x => '<tr><td>' + escapeHtml(x.from || '') + '</td><td>' + escapeHtml(x.type || '') + '</td><td>' + escapeHtml(x.details || '') + '</td><td>' + escapeHtml(x.notes || '') + '</td><td><span class="tf-status">' + escapeHtml(x.status || 'Pending review') + '</span></td></tr>').join('') + '</tbody></table>'
+        ? '<div class="tf-reqs-scroll"><table><thead><tr><th>From</th><th>Receiver</th><th>Type</th><th>Details</th><th>Notes</th><th>Status</th></tr></thead><tbody>' +
+          tf.reqs.map(x => '<tr><td>' + escapeHtml(x.from || '') + '</td><td>' + escapeHtml(tfReceiver(x)) + '</td><td>' + escapeHtml(x.type || '') + '</td><td>' + escapeHtml(x.details || '') + '</td><td>' + escapeHtml(x.notes || '') + '</td><td><span class="tf-status">' + escapeHtml(x.status || 'Pending review') + '</span></td></tr>').join('') + '</tbody></table></div>'
         : '<p class="tf-note">No demo requests yet.</p>';
     }
 
@@ -904,7 +918,7 @@
       const notes = (document.getElementById('tf-notes').value || '').trim();
       const me = tfMyTeamName();
       tf.reqs.push({
-        from: me, type: 'Trade Request',
+        from: me, receiver: tf.want.team, type: 'Trade Request',
         details: 'give: ' + tf.give.player + '; with ' + tf.want.team + '; want: ' + tf.want.player,
         notes, status: 'Pending review', at: new Date().toISOString(),
       });
