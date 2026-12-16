@@ -45,7 +45,7 @@
     .round h3 { margin: 0; padding: 0.45rem 0.6rem; background: #1a222d; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; display: flex; justify-content: space-between; }
     .round h3 small { color: var(--steel); font-weight: 500; letter-spacing: 0.04em; }
     .round.extras h3 { background: #151b24; color: var(--steel); }
-    .pick { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.45rem; padding: 0.38rem 0.55rem; border-top: 1px solid var(--line); align-items: center; }
+    .pick { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: 0.45rem; padding: 0.38rem 0.55rem; border-top: 1px solid var(--line); align-items: center; }
     .pick .no { font-family: var(--condensed); color: var(--steel); font-size: 0.95rem; text-align: right; }
     .pick .mgr { font-size: 0.8rem; color: var(--steel); font-weight: 500; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pick .pl { display: flex; align-items: baseline; gap: 0.35rem; min-width: 0; }
@@ -164,7 +164,7 @@
     @media (max-width: 720px) { .demo-desk { grid-template-columns: 1fr; } }
     @media (max-width: 420px) { .pthumb { grid-template-columns: 8rem minmax(0, 1fr); } .pmedia .logo { width: 2.2rem; height: 2.2rem; } }
     /* v4: wider Last Pick card in the banner */
-    .status-strip { grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.15fr) minmax(0, 1.9fr); align-items: stretch; }
+    .status-strip { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.15fr) minmax(0, 0.75fr) minmax(0, 0.75fr); align-items: stretch; }
     .lp-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: start; }
     .lp-media { display: flex; align-items: center; gap: 0.3rem; }
     .lp-media .hs { width: 4.6rem; height: 4.6rem; object-fit: contain; background: #0a0e14; border-radius: 8px; }
@@ -173,13 +173,26 @@
     .lp-card .meta { color: var(--ink-soft); font-size: 0.82rem; margin-top: 0.1rem; }
     .lp-card .stats { display: flex; flex-wrap: wrap; gap: 0.1rem 0.7rem; margin-top: 0.3rem; font-family: var(--condensed); letter-spacing: 0.04em; font-size: 0.88rem; }
     @media (max-width: 1000px) { .status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .status-card.lp { grid-column: 1 / -1; } }
-    @media (max-width: 720px) { .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .status-card.on-clock { grid-column: 1 / -1; } }
+    @media (max-width: 720px) { .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .status-card.on-clock, .status-card.lp { grid-column: 1 / -1; } }
 
     /* Board: logo + mini headshot instead of the team code */
     .pick .pl { align-items: center; }
-    .pick .pm { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
-    .pick .pm .hs { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; object-position: center top; background: #1d2733; }
-    .pick .pm .lg { width: 18px; height: 18px; object-fit: contain; }
+    /* v5: media sits on the manager line so the player name gets the full width below. */
+    .pick .no { grid-row: 1 / span 2; }
+    .pick .mgr { grid-column: 2; grid-row: 1; }
+    .pick .pm { grid-column: 3; grid-row: 1; }
+    .pick .pl { grid-column: 2 / span 2; grid-row: 2; }
+    .pick { row-gap: 0.1rem; }
+    .pick .tx { min-width: 0; }
+    .pick .pm { margin-left: 0; display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+    /* v5: larger thumbnails with a tighter crop. Headshots are 336x336 with empty space above the head,
+       so the image is scaled up inside a clipped circle and shifted to put the face in the middle.
+       Logo SVGs sit on a 960x640 canvas with transparent padding, so they are scaled up inside a clipped box. */
+    .pick .pm .hs { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: center top; background: #1d2733; transform: scale(1.75); transform-origin: 50% 24%; }
+    .pick .pm .hsw { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: inline-block; flex: 0 0 auto; background: #1d2733; }
+    .pick .pm .lgw { width: 30px; height: 30px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .pick .pm .lg { width: 44px; height: 44px; max-width: none; object-fit: contain; flex: 0 0 auto; }
+    .pick .pm .tm { margin-left: 0; }
 
     /* Next pick desk (demo) */
     .desk-search { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin-top: 0.5rem; }
@@ -236,14 +249,14 @@
     dialog.pick-modal button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
     dialog.pick-modal button:disabled { opacity: 0.45; cursor: not-allowed; }
     @media (max-width: 900px) { .desk-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 480px) { .pool-scroll { max-height: 20rem; } .pick .pm .hs { width: 20px; height: 20px; } .pick .pm .lg { width: 18px; height: 18px; } }
+    @media (max-width: 480px) { .pool-scroll { max-height: 20rem; } }
   </style>
 </head>
 <body class="cupheads-theme">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="mark" href="index.html">Justin Lochner</a>
+      <a class="mark" href="index.html">Cupheads</a>
       <nav aria-label="Primary">
         <a href="league-portal.html">League Portal</a>
         <a href="league.html">Cupheads Login</a>
@@ -323,7 +336,17 @@
               <option value="g">Goals / Wins</option>
               <option value="a">Assists / SO</option>
               <option value="gp">Games played</option>
+              <option value="ptsg">Points per game</option>
+              <option value="ppg">Power-play goals</option>
+              <option value="ot">Overtime goals</option>
+              <option value="sog">Shots on goal</option>
+              <option value="age">Age</option>
               <option value="name">Name</option>
+            </select></label>
+            <label>Order <select id="pool-dir">
+              <option value="auto">Default</option>
+              <option value="desc">High to low</option>
+              <option value="asc">Low to high</option>
             </select></label>
             <label><input type="checkbox" id="pool-show-hidden"> Show hidden <span id="hidden-count"></span></label>
           </div>
@@ -514,7 +537,7 @@
         const ix = n => hdr.indexOf(n);
         const c = { name: ix('FullName'), team: ix('n'), num: ix('SweaterNumber'), pos: ix('Position'), fdg: ix('Pos FDG'), ht: ix('HeightIN'), wt: ix('WeightLB'),
           city: ix('City'), st: ix('State/Province'), ctry: ix('Country'), a: ix('SOs/Assists'), gp: ix('Games Played'), g: ix('Ws/Goals'), ot: ix('OTGoals'),
-          pts: ix('Points'), ppg: ix('PPGs'), sog: ix('Shots'), ptsg: ix('Pts/G'), fy: ix('26 FyPts') };
+          pts: ix('Points'), ppg: ix('PPGs'), sog: ix('Shots'), ptsg: ix('Pts/G'), fy: ix('26 FyPts'), bd: ix('Birthdate') };
         const IMG = 18; // PlayerSummary column S ("Headshot"): profile shot URL
         const num = v => { const n = parseFloat(clean(v)); return isNaN(n) ? null : n; };
         players.list = rows.slice(1).filter(r => clean(r[c.name])).map(r => {
@@ -526,7 +549,7 @@
             home: [clean(r[c.city]), clean(r[c.st]) || clean(r[c.ctry])].filter(Boolean).join(', '),
             img, logo: logoUrl(team), teamEntry: !!img && img === logoUrl(team),
             gp: num(r[c.gp]), g: num(r[c.g]), a: num(r[c.a]), ot: num(r[c.ot]), pts: num(r[c.pts]), ppg: num(r[c.ppg]),
-            sog: num(r[c.sog]), ptsg: num(r[c.ptsg]), fy: num(r[c.fy]),
+            sog: num(r[c.sog]), ptsg: num(r[c.ptsg]), fy: num(r[c.fy]), age: ageFrom(r[c.bd]),
           };
         });
         players.byKey = new Map(players.list.map(p => [p.key, p]));
@@ -546,10 +569,22 @@
     function miniMedia(p, team) {
       const t = (p && p.team) || clean(team).toUpperCase();
       const logo = logoUrl(t);
-      const hs = p && p.img && !p.teamEntry ? '<img loading="lazy" decoding="async" class="hs" src="' + escapeHtml(p.img) + '" alt=""' + ONERR_HIDE + '>' : '';
-      const lg = logo ? '<img loading="lazy" decoding="async" class="lg" src="' + logo + '" alt="' + escapeHtml(t) + '" title="' + escapeHtml(t) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'tm\',textContent:\'' + escapeHtml(t) + '\'}))">'
+      const hs = p && p.img && !p.teamEntry ? '<span class="hsw"><img loading="lazy" decoding="async" class="hs" src="' + escapeHtml(p.img) + '" alt=""' + ONERR_HIDE.replace('this.remove()', "this.parentNode.remove()") + '></span>' : '';
+      const lg = logo ? '<span class="lgw"><img loading="lazy" decoding="async" class="lg" src="' + logo + '" alt="' + escapeHtml(t) + '" title="' + escapeHtml(t) + '" onerror="this.parentNode.outerHTML=\'<span class=&quot;tm&quot;>' + escapeHtml(t) + '</span>\'"></span>'
         : (t ? '<span class="tm">' + escapeHtml(t) + '</span>' : '');
       return hs + lg;
+    }
+    // Age from PlayerSummary Birthdate (column O), as of today in the browser.
+    function ageFrom(bd) {
+      bd = clean(bd);
+      let y, mo, d;
+      let m = bd.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+      else { m = bd.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return null; mo = +m[1]; d = +m[2]; y = +m[3]; }
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+      return age > 0 && age < 80 ? age : null;
     }
     const fmtN = (v, d) => v === null || v === undefined ? '—' : (d ? Number(v).toFixed(d) : String(Math.round(v * 100) / 100));
     function statPairs(p) {
@@ -557,6 +592,7 @@
       const out = [];
       if (h) out.push("H: " + Math.floor(h / 12) + "' " + (h % 12) + '"');
       if (p.weight) out.push('W: ' + p.weight);
+      if (p.age !== null && p.age !== undefined) out.push('Age: ' + p.age);
       if (p.gp !== null) out.push('GP: ' + fmtN(p.gp));
       if (p.fdg === 'G') { out.push('Wins: ' + fmtN(p.g)); out.push('SO: ' + fmtN(p.a)); }
       else { out.push('G: ' + fmtN(p.g)); out.push('A: ' + fmtN(p.a)); out.push('P: ' + fmtN(p.pts)); out.push('PPG: ' + fmtN(p.ppg)); out.push('OTG: ' + fmtN(p.ot)); out.push('SOG: ' + fmtN(p.sog)); }
@@ -589,13 +625,14 @@
     }
 
     function renderStatus(rail) {
+      // v5: Last Pick first (top left), then On Clock, On Deck, In Hole (far right).
       const cards = [
-        ['In Hole', rail.inHole, ''],
-        ['On Deck', rail.onDeck, ''],
         ['On Clock', rail.onClock || 'Draft complete', 'on-clock'],
+        ['On Deck', rail.onDeck, ''],
+        ['In Hole', rail.inHole, ''],
       ];
-      document.getElementById('status-strip').innerHTML = cards.map(([k, v, cls]) =>
-        '<div class="status-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + escapeHtml(v || '—') + '</div></div>').join('') + lastPickCard(rail);
+      document.getElementById('status-strip').innerHTML = lastPickCard(rail) + cards.map(([k, v, cls]) =>
+        '<div class="status-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + escapeHtml(v || '—') + '</div></div>').join('');
     }
 
     let mobileRound = null;
@@ -608,11 +645,12 @@
           const dropped = isDropped(drops[p.no]);
           const cls = ['pick', p.player ? '' : 'empty', dropped ? 'dropped' : '', p.player && p.player === lastPickName && p.no === lastPickNo ? 'is-last' : ''].filter(Boolean).join(' ');
           const pl = p.player ? findByName(p.player) : null;
-          return '<div class="' + cls + '"><div class="no">' + escapeHtml(p.no) + '</div><div>' +
+          return '<div class="' + cls + '"><div class="no">' + escapeHtml(p.no) + '</div>' +
             '<div class="mgr">' + escapeHtml(p.manager || '—') + '</div>' +
+            (p.team ? '<span class="pm">' + miniMedia(pl, p.team) + '</span>' : '<span></span>') +
             '<div class="pl"><span class="pos pos-' + escapeHtml(toFdg(p.pos)) + '">' + escapeHtml(toFdg(p.pos)) + '</span>' +
             '<span class="name" title="' + escapeHtml(p.player || '') + '">' + escapeHtml(p.player || 'Open') + '</span>' +
-            (p.team ? '<span class="pm">' + miniMedia(pl, p.team) + '</span>' : '') + '</div></div></div>';
+            '</div></div>';
         }).join('');
         return '<section class="round' + (/^Extras/i.test(b.label) ? ' extras' : '') + '" data-idx="' + i + '"><h3><span>' + escapeHtml(b.label) + '</span><small>' + filled + '/' + b.picks.length + '</small></h3>' + picks + '</section>';
       }).join('');
@@ -688,7 +726,7 @@
     const demo = {
       session: null, clockTeam: '', liveClock: '', simTeam: '', simInit: false, picks: [], nextPick: null, log: [],
       clockStart: 0, clockKey: null, drafted: new Set(), matches: [], activeIdx: -1,
-      prefs: { cmp: [], hidden: [] }, pos: '', sort: 'fy', showHidden: false, modalPlayer: null,
+      prefs: { cmp: [], hidden: [] }, pos: '', sort: 'fy', dir: 'auto', showHidden: false, modalPlayer: null,
     };
 
     function demoMsg(id, text, kind) {
@@ -837,7 +875,13 @@
       if (!demo.showHidden) list = list.filter(p => !hidden.has(p.key));
       const s = demo.sort;
       const v = x => x === null ? -Infinity : x;
-      list.sort((a, b) => s === 'name' ? a.name.localeCompare(b.name) : (v(b[s]) - v(a[s])) || a.name.localeCompare(b.name));
+      const dir = demo.dir === 'auto' ? ((s === 'name' || s === 'age') ? 'asc' : 'desc') : demo.dir;
+      list.sort((a, b) => {
+        if (s === 'name') return dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+        if (a[s] === null || a[s] === undefined) return (b[s] === null || b[s] === undefined) ? a.name.localeCompare(b.name) : 1;
+        if (b[s] === null || b[s] === undefined) return -1;
+        return (dir === 'asc' ? a[s] - b[s] : b[s] - a[s]) || a.name.localeCompare(b.name);
+      });
       return list;
     }
     function renderPool() {
@@ -1024,6 +1068,7 @@
     });
     document.getElementById('pool').addEventListener('change', e => {
       if (e.target.id === 'pool-sort') { demo.sort = e.target.value; renderPool(); return; }
+      if (e.target.id === 'pool-dir') { demo.dir = e.target.value; renderPool(); return; }
       if (e.target.id === 'pool-show-hidden') { demo.showHidden = e.target.checked; renderPool(); return; }
       if (e.target.classList.contains('cmp')) {
         const key = e.target.closest('tr').dataset.key;
