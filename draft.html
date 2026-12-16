@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cupheads Draft — Stanley Cuphead Fantasy League</title>
+  <meta name="description" content="Cupheads draft board: every pick by round, the manager, the player, and the player's NHL team.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="justin-lochner.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cupheads-theme.css">
+  <style>
+    .draft-wrap { width: min(100% - 1.5rem, 1800px); margin-inline: auto; }
+    .draft-hero { padding-block: 1.4rem 0.6rem; }
+    .draft-hero h1 { margin: 0.2rem 0; }
+    .draft-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.6rem 0 1rem; color: var(--ink-soft); font-size: 0.9rem; }
+    .draft-toolbar button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; }
+    .draft-toolbar button:hover { border-color: var(--ice); }
+    .draft-toolbar a { color: var(--ice); }
+
+    /* Status strip: In Hole / On Deck / On Clock / Last Pick */
+    .status-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.8rem; }
+    .status-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; min-width: 0; }
+    .status-card .k { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; color: var(--steel); }
+    .status-card .v { font-family: var(--display); font-size: 1.25rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .status-card.on-clock { border-color: #e5484d; box-shadow: inset 3px 0 0 #e5484d; }
+    .status-card .sub { color: var(--ink-soft); font-size: 0.85rem; }
+
+    .last-pick { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.6rem; margin-bottom: 1.2rem; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; min-width: 0; }
+    .panel h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.06em; font-size: 1rem; margin: 0 0 0.4rem; color: var(--ice); }
+    .lp-name { font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+    .lp-meta { color: var(--ink-soft); font-size: 0.9rem; margin-top: 0.2rem; }
+    .lp-stats { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-top: 0.4rem; font-family: var(--condensed); letter-spacing: 0.04em; }
+    .build-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+    .build-list li { display: grid; grid-template-columns: 2.4rem 1.6rem 3rem minmax(0, 1fr); gap: 0.4rem; font-size: 0.92rem; }
+    .build-list li span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Board */
+    .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.7rem; align-items: start; }
+    .round { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+    .round h3 { margin: 0; padding: 0.45rem 0.6rem; background: #1a222d; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; display: flex; justify-content: space-between; }
+    .round h3 small { color: var(--steel); font-weight: 500; letter-spacing: 0.04em; }
+    .round.extras h3 { background: #151b24; color: var(--steel); }
+    .pick { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.45rem; padding: 0.38rem 0.55rem; border-top: 1px solid var(--line); align-items: center; }
+    .pick .no { font-family: var(--condensed); color: var(--steel); font-size: 0.95rem; text-align: right; }
+    .pick .mgr { font-size: 0.8rem; color: var(--steel); font-weight: 500; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick .pl { display: flex; align-items: baseline; gap: 0.35rem; min-width: 0; }
+    .pick .pos { font-family: var(--condensed); font-weight: 700; font-size: 0.8rem; min-width: 0.9rem; color: var(--copper); }
+    .pick .name { font-weight: 600; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick .tm { margin-left: auto; font-family: var(--condensed); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.05em; padding: 0.05rem 0.35rem; border-radius: 4px; background: #1d2733; color: var(--ice); }
+    .pick.empty .name { color: var(--steel); font-weight: 400; }
+    .pick.dropped { opacity: 0.55; }
+    .pick.dropped .name { text-decoration: line-through; }
+    .pick.is-last { background: rgba(143, 211, 255, 0.08); box-shadow: inset 3px 0 0 var(--ice); }
+    .pos-F, .pos-C, .pos-L, .pos-R { color: #f4f7fa !important; }
+    .pos-D { color: #8fd3ff !important; }
+    .pos-G { color: #f5c26b !important; }
+    @media (max-width: 600px) {
+      .site-header .header-inner { flex-wrap: wrap; gap: 0.3rem 1rem; }
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; color: var(--ink-soft); font-size: 0.85rem; margin: 0.8rem 0 2rem; }
+    .legend .sw { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; vertical-align: -1px; margin-right: 0.3rem; }
+
+    .round-tabs { display: none; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.4rem; margin-bottom: 0.6rem; }
+    .round-tabs button { flex: 0 0 auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.8rem; font-weight: 600; }
+
+    @media (max-width: 1400px) { .board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) { .board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px) {
+      .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .last-pick { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .board { grid-template-columns: 1fr; }
+      .round-tabs { display: flex; }
+      .pick .name { white-space: normal; }
+      .status-card .v { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body class="cupheads-theme">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="mark" href="index.html">Justin Lochner</a>
+      <nav aria-label="Primary">
+        <a href="league-portal.html">League Portal</a>
+        <a href="league.html">Cupheads Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="draft-wrap">
+    <div class="draft-hero">
+      <p class="eyebrow">Stanley Cuphead Fantasy League</p>
+      <h1>Draft Board</h1>
+    </div>
+
+    <div class="status-strip" id="status-strip" aria-live="polite"></div>
+    <div class="last-pick" id="last-pick"></div>
+
+    <div class="draft-toolbar">
+      <button type="button" id="refresh">Refresh</button>
+      <label><input type="checkbox" id="auto" checked> Auto-refresh every 30s</label>
+      <span id="updated"></span>
+      <a href="league-portal.html">Back to portal</a>
+    </div>
+
+    <div class="round-tabs" id="round-tabs" role="tablist" aria-label="Rounds"></div>
+    <div class="board" id="board"><p class="loading">Loading draft board…</p></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--ice)"></span>Highlighted = last pick</span>
+      <span><span class="sw" style="background:#555"></span>Struck through = dropped (Drop Date before 12/31)</span>
+      <span>Position: C / L / R forward, D defense, G goalies</span>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Justin Lochner | <a href="league.html">Cupheads Login</a> | <a href="index.html">Work</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Same gate as the league portal.
+    if (!sessionStorage.getItem('leagueUnlocked') || sessionStorage.getItem('leagueUnlocked') !== '1') {
+      window.location.replace('league.html');
+    }
+
+    const SHEET_ID = '1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng';
+    // "Vw: Draft" (gid 1120627371): the board layout, read with the plain CSV export so every row and label is kept.
+    const VW_DRAFT_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=1120627371';
+    // "C. Draft" A2:L135: the flat pick list behind the board. Only used for each pick's Drop Date,
+    // to mark players who were later replaced. The board itself comes from Vw: Draft.
+    const C_DRAFT_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('C. Draft') + '&range=A2:L135';
+    const REFRESH_MS = 30000;
+
+    function escapeHtml(v) {
+      return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    const clean = v => (v === null || v === undefined) ? '' : String(v).replace(/\r/g, '').trim();
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
+          else field += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(field); field = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); rows.push(row); row = []; field = '';
+        } else field += ch;
+      }
+      if (field !== '' || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+
+    const col = letters => letters.split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+    const cell = (rows, r, c) => clean(rows[r - 1] && rows[r - 1][c]);
+
+    // Vw: Draft layout: left rail in B:E; round blocks start at H, N, T, Z, AF, AL (6 columns apart).
+    // Each block is 5 columns: pick #, manager, pos, NHL team, player.
+    // Top band: labels on row 2, picks on rows 3-12. Bottom band: labels on row 15, picks on rows 16-25.
+    function parseBoard(rows) {
+      const starts = ['H', 'N', 'T', 'Z', 'AF', 'AL'].map(col);
+      const blocks = [];
+      [[2, 3], [15, 16]].forEach(([labelRow, firstRow]) => {
+        starts.forEach(c => {
+          const label = cell(rows, labelRow, c);
+          if (!label) return;
+          const picks = [];
+          for (let r = firstRow; r < firstRow + 10; r++) {
+            const no = cell(rows, r, c);
+            if (!no) continue;
+            picks.push({ no, manager: cell(rows, r, c + 1), pos: cell(rows, r, c + 2), team: cell(rows, r, c + 3), player: cell(rows, r, c + 4) });
+          }
+          blocks.push({ label, picks });
+        });
+      });
+      // Order: Round 1..n by number, then Extras blocks in sheet order.
+      const rounds = blocks.filter(b => /^Round\s+\d+/i.test(b.label)).sort((a, b) => parseInt(a.label.replace(/\D/g, ''), 10) - parseInt(b.label.replace(/\D/g, ''), 10));
+      let extraNo = 0;
+      const extras = blocks.filter(b => !/^Round\s+\d+/i.test(b.label))
+        .sort((a, b) => (parseInt(a.picks[0] && a.picks[0].no, 10) || 1e9) - (parseInt(b.picks[0] && b.picks[0].no, 10) || 1e9))
+        .map(b => ({ ...b, label: b.label + ' ' + (++extraNo) }));
+      const rail = {
+        inHole: cell(rows, 2, col('C')),
+        onDeck: cell(rows, 3, col('C')),
+        onClock: cell(rows, 5, col('C')),
+        lastPick: cell(rows, 7, col('C')),
+        lastPos: cell(rows, 7, col('D')),
+        lastNum: cell(rows, 7, col('E')),
+        lastTeam: cell(rows, 8, col('B')),
+        lastHome: cell(rows, 8, col('C')),
+        lastHeight: cell(rows, 8, col('D')),
+        weight: cell(rows, 9, col('D')),
+        goals: cell(rows, 10, col('D')),
+        assists: cell(rows, 11, col('D')),
+        otgwg: cell(rows, 13, col('D')),
+        buildTitle: cell(rows, 15, col('B')),
+        build: [],
+        avgClock: cell(rows, 25, col('D')),
+      };
+      for (let r = 17; r <= 24; r++) {
+        const no = cell(rows, r, col('B'));
+        if (!no) continue;
+        rail.build.push({ no, player: cell(rows, r, col('C')), fdg: cell(rows, r, col('D')), team: cell(rows, r, col('E')) });
+      }
+      return { blocks: rounds.concat(extras), rail };
+    }
+
+    // Map pick # -> { drop, effective } from C. Draft.
+    function parseDropDates(rows) {
+      const map = {};
+      rows.slice(1).forEach(r => {
+        const no = clean(r[0]).replace(/\.0$/, '');
+        if (no) map[no] = { effective: clean(r[3]), drop: clean(r[4]) };
+      });
+      return map;
+    }
+    function isDropped(d) {
+      if (!d || !d.drop) return false;
+      const t = Date.parse(d.drop);
+      return !isNaN(t) && t < Date.parse('12/31/2026');
+    }
+
+    let lastPickNo = '';
+    function renderStatus(rail) {
+      const cards = [
+        ['In Hole', rail.inHole, ''],
+        ['On Deck', rail.onDeck, ''],
+        ['On Clock', rail.onClock || 'Draft complete', 'on-clock'],
+        ['Last Pick', rail.lastPick, ''],
+      ];
+      document.getElementById('status-strip').innerHTML = cards.map(([k, v, cls]) =>
+        '<div class="status-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + escapeHtml(v || '—') + '</div></div>').join('');
+    }
+
+    function renderLastPick(rail) {
+      const stats = [rail.lastHeight, rail.weight, rail.goals, rail.assists, rail.otgwg].filter(Boolean);
+      const meta = [rail.lastPos, rail.lastNum, rail.lastTeam, rail.lastHome].filter(Boolean).join(' · ');
+      const build = !rail.onClock
+        ? '<p class="lp-meta">Draft complete.</p>'
+        : rail.build.length
+        ? '<ul class="build-list">' + rail.build.map(b => '<li><span>#' + escapeHtml(b.no) + '</span><span>' + escapeHtml(b.fdg) + '</span><span>' + escapeHtml(b.team) + '</span><span>' + escapeHtml(b.player || '—') + '</span></li>').join('') + '</ul>'
+        : '<p class="lp-meta">No upcoming picks for this team.</p>';
+      document.getElementById('last-pick').innerHTML =
+        '<div class="panel"><h2>Last Pick</h2><div class="lp-name">' + escapeHtml(rail.lastPick || '—') + '</div>' +
+        '<div class="lp-meta">' + escapeHtml(meta) + '</div>' +
+        (stats.length ? '<div class="lp-stats">' + stats.map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div>' : '') + '</div>' +
+        '<div class="panel"><h2>' + escapeHtml((rail.buildTitle || '').trim() || 'Team Build') + '</h2>' + build +
+        (rail.avgClock ? '<div class="lp-meta">Average time on the clock: ' + escapeHtml(rail.avgClock) + '</div>' : '') + '</div>';
+    }
+
+    let mobileRound = null;
+    function renderBoard(blocks, drops) {
+      const board = document.getElementById('board');
+      if (!blocks.length) { board.innerHTML = '<p>No draft data yet.</p>'; return; }
+      board.innerHTML = blocks.map((b, i) => {
+        const filled = b.picks.filter(p => p.player).length;
+        const picks = b.picks.map(p => {
+          const dropped = isDropped(drops[p.no]);
+          const cls = ['pick', p.player ? '' : 'empty', dropped ? 'dropped' : '', p.player && p.player === lastPickName && p.no === lastPickNo ? 'is-last' : ''].filter(Boolean).join(' ');
+          return '<div class="' + cls + '"><div class="no">' + escapeHtml(p.no) + '</div><div>' +
+            '<div class="mgr">' + escapeHtml(p.manager || '—') + '</div>' +
+            '<div class="pl"><span class="pos pos-' + escapeHtml(p.pos) + '">' + escapeHtml(p.pos) + '</span>' +
+            '<span class="name">' + escapeHtml(p.player || 'Open') + '</span>' +
+            (p.team ? '<span class="tm">' + escapeHtml(p.team) + '</span>' : '') + '</div></div></div>';
+        }).join('');
+        return '<section class="round' + (/^Extras/i.test(b.label) ? ' extras' : '') + '" data-idx="' + i + '"><h3><span>' + escapeHtml(b.label) + '</span><small>' + filled + '/' + b.picks.length + '</small></h3>' + picks + '</section>';
+      }).join('');
+
+      const tabs = document.getElementById('round-tabs');
+      tabs.innerHTML = '<button type="button" data-idx="all">All</button>' + blocks.map((b, i) => '<button type="button" data-idx="' + i + '">' + escapeHtml(b.label) + '</button>').join('');
+      applyMobileFilter();
+    }
+
+    function applyMobileFilter() {
+      const tabs = document.getElementById('round-tabs');
+      tabs.querySelectorAll('button').forEach(btn => {
+        const on = (mobileRound === null && btn.dataset.idx === 'all') || String(mobileRound) === btn.dataset.idx;
+        btn.style.borderColor = on ? 'var(--ice)' : '';
+        btn.style.background = on ? 'var(--ice)' : '';
+        btn.style.color = on ? '#05070a' : '';
+      });
+      document.querySelectorAll('#board .round').forEach(sec => {
+        sec.style.display = (mobileRound === null || String(mobileRound) === sec.dataset.idx) ? '' : 'none';
+      });
+    }
+
+    let lastPickName = '';
+    async function load() {
+      const board = document.getElementById('board');
+      try {
+        const [vwRes, cdRes] = await Promise.all([
+          fetch(VW_DRAFT_CSV + '&_=' + Date.now()),
+          fetch(C_DRAFT_CSV).catch(() => null),
+        ]);
+        if (!vwRes.ok) throw new Error('HTTP ' + vwRes.status);
+        const { blocks, rail } = parseBoard(parseCsv(await vwRes.text()));
+        let drops = {};
+        if (cdRes && cdRes.ok) { try { drops = parseDropDates(parseCsv(await cdRes.text())); } catch (e) { drops = {}; } }
+        lastPickName = rail.lastPick;
+        // Find the pick number of the last pick (highest filled pick whose player matches).
+        lastPickNo = '';
+        blocks.forEach(b => b.picks.forEach(p => { if (p.player && p.player === rail.lastPick) lastPickNo = p.no; }));
+        renderStatus(rail);
+        renderLastPick(rail);
+        renderBoard(blocks, drops);
+        document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      } catch (e) {
+        board.innerHTML = '<p>Could not load the draft board.</p>';
+      }
+    }
+
+    document.getElementById('refresh').addEventListener('click', load);
+    document.getElementById('round-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      mobileRound = btn.dataset.idx === 'all' ? null : btn.dataset.idx;
+      applyMobileFilter();
+    });
+    setInterval(() => { if (document.getElementById('auto').checked && !document.hidden) load(); }, REFRESH_MS);
+    load();
+  </script>
+</body>
+</html>
