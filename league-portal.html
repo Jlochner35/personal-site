@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cupheads Portal — Stanley Cuphead Fantasy League</title>
-  <meta name="description" content="League portal: home with today's games, standings and schedule, plus transactions, rosters, rules, and dues.">
+  <meta name="description" content="League portal: home with today's games and standings, plus transactions, rosters, rules, and dues.">
   <link rel="canonical" href="https://justinlochner.com/league-portal.html">
   <link rel="icon" href="justin-lochner.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,7 @@
       <div class="wrap">
         <p class="eyebrow">League Portal</p>
         <h1>Cupheads</h1>
-        <p class="lede">Today's games, standings, schedule, transactions, rosters, rules, and dues.</p>
+        <p class="lede">Today's games, standings, transactions, rosters, rules, and dues.</p>
       </div>
     </section>
 
@@ -75,13 +75,6 @@
           <h2>Current standings.</h2>
           <div id="standings-content"><p class="loading">Loading standings…</p></div>
           <p class="status" id="standings-status"></p>
-        </div>
-
-        <!-- 3. Schedule (Vw: Team Stats C15:C29) -->
-        <div class="home-block" id="schedule">
-          <p class="section-kicker">Schedule</p>
-          <h2>Schedule.</h2>
-          <div id="schedule-content"><p class="loading">Loading schedule…</p></div>
         </div>
       </section>
 
@@ -348,7 +341,7 @@
       }
     }
 
-    // Today's games + schedule: 'Vw: Team Stats' C15:C29.
+    // Today's games: 'Vw: Team Stats' C15:C29.
     // C15 is the heading, e.g. "Today's Games(Wednesday, 12/16)", built by the sheet from today().
     // C16 (and the rows below it, down to C29) hold one line per game of the current day, formatted by the
     // sheet as "AWAY @ HOME | Venue" from the hidden Today tab. They are blank when no games are listed.
@@ -395,30 +388,18 @@
       el.innerHTML = html;
     }
 
-    function renderSchedule(info) {
-      const el = document.getElementById('schedule-content');
-      const label = info.sheetWeekday && info.sheetMd ? info.sheetWeekday + ', ' + info.sheetMd : '';
-      if (info.games.length) {
-        el.innerHTML = (label ? '<p class="intro">Games listed for ' + escapeHtml(label) + '.</p>' : '') + gamesListHtml(info.games);
-      } else {
-        el.innerHTML = '<p class="no-games">No games are listed on the schedule' + (label ? ' for ' + escapeHtml(label) : '') + '.</p>';
-      }
-    }
-
     async function loadTodayGames() {
       try {
         const res = await fetch(TODAY_GAMES_CSV_URL);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const info = parseTodayGames(parseCsv(await res.text()));
         renderTodayHeader(info);
-        renderSchedule(info);
       } catch (e) {
         document.getElementById('today-games-content').innerHTML = '<p>Could not load today\'s games.</p>';
-        document.getElementById('schedule-content').innerHTML = '<p>Could not load the schedule.</p>';
       }
     }
 
-    // Home tab: today's games, standings, schedule.
+    // Home tab: today's games, then standings.
     loadTodayGames();
     loadStandings();
 
