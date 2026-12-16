@@ -94,7 +94,10 @@
       const val = document.getElementById('pass').value.trim().toLowerCase();
       if (val === PASSPHRASE) {
         sessionStorage.setItem('leagueUnlocked', '1');
-        window.location.href = 'league-portal.html';
+        // Return to the page that sent the visitor here (e.g. /draft), same site only.
+        const next = new URLSearchParams(location.search).get('next') || '';
+        const safe = /^\/(?!\/)[A-Za-z0-9._\/-]*$/.test(next) && !next.startsWith('/league');
+        window.location.href = safe ? next : 'league-portal.html';
       } else {
         document.getElementById('error').textContent = 'Incorrect passphrase';
         document.getElementById('pass').value = '';

@@ -208,7 +208,7 @@
   <script>
     // Same gate as the league portal.
     if (!sessionStorage.getItem('leagueUnlocked') || sessionStorage.getItem('leagueUnlocked') !== '1') {
-      window.location.replace('league.html');
+      window.location.replace('league.html?next=' + encodeURIComponent(location.pathname + location.search));
     }
 
     const SHEET_ID = '1kOfULhuJYzYnWMTpsyBxOg9FsUlhFcfgQA243Y1oqng';
