@@ -144,6 +144,10 @@
     /* Player preview, laid out like the Vw: Draft Last Pick info card */
     .pthumb { display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 0.7rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.8rem; min-width: 0; align-items: start; }
     .pthumb.empty { grid-template-columns: 1fr; color: var(--steel); font-size: 0.88rem; }
+    .pthumb { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); }
+    .pmedia { display: flex; align-items: center; gap: 0.35rem; }
+    .pmedia .shot { flex: 1 1 auto; min-width: 0; }
+    .pmedia .logo { flex: 0 0 auto; width: 3rem; height: 3rem; object-fit: contain; }
     .pthumb .ph { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #0a0e14; border-radius: 8px; }
     .pthumb .ph-none { display: flex; align-items: center; justify-content: center; color: var(--steel); font-size: 0.75rem; text-align: center; }
     .pthumb .k { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; color: var(--steel); }
@@ -158,7 +162,7 @@
     .demo th { color: var(--ice); font-weight: 600; }
     .demo details.log { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
     @media (max-width: 720px) { .demo-desk { grid-template-columns: 1fr; } }
-    @media (max-width: 420px) { .pthumb { grid-template-columns: 5rem minmax(0, 1fr); } }
+    @media (max-width: 420px) { .pthumb { grid-template-columns: 8rem minmax(0, 1fr); } .pmedia .logo { width: 2.2rem; height: 2.2rem; } }
   </style>
 </head>
 <body class="cupheads-theme">
@@ -537,7 +541,8 @@
         const ix = n => hdr.indexOf(n);
         const iName = ix('FullName'), iTeam = ix('n'), iNum = ix('SweaterNumber'), iPos = ix('Position'), iFdg = ix('Pos FDG');
         const iHt = ix('HeightIN'), iWt = ix('WeightLB'), iCity = ix('City'), iSt = ix('State/Province'), iCtry = ix('Country');
-        const iImg = ix('Headshot'), iA = ix('SOs/Assists'), iG = ix('Ws/Goals'), iOt = ix('OTGoals'), iAvail = ix('Availability');
+        const iImg = 18; // PlayerSummary column S (header "Headshot"): profile shot URL
+        const iA = ix('SOs/Assists'), iG = ix('Ws/Goals'), iOt = ix('OTGoals'), iAvail = ix('Availability');
         demo.players = rows.slice(1).filter(r => clean(r[iName])).map(r => ({
           name: clean(r[iName]), key: nameKey(r[iName]), team: clean(r[iTeam]), num: clean(r[iNum]).replace(/\.0$/, ''),
           pos: clean(r[iPos]), fdg: toFdg(clean(r[iFdg]) || r[iPos]), height: clean(r[iHt]), weight: clean(r[iWt]),
@@ -665,6 +670,16 @@
       return starts.sort(byName).concat(contains.sort(byName)).slice(0, 8);
     }
 
+    // NHL team logo from Justin's template. Team-goalie entries (e.g. "COL Goalies") already use the
+    // team logo as their column S image, so the logo is not repeated beside it.
+    function logoHtml(p) {
+      const t = clean(p.team).toUpperCase();
+      if (!/^[A-Z]{3}$/.test(t)) return '';
+      const url = 'https://assets.nhle.com/logos/nhl/svg/' + t + '_light.svg';
+      if (clean(p.img) === url) return '';
+      return '<img class="logo" src="' + url + '" alt="' + escapeHtml(t) + ' logo" title="' + escapeHtml(t) + '" onerror="this.remove()">';
+    }
+
     function previewHtml() {
       const p = demo.selected;
       if (!p) {
@@ -678,7 +693,7 @@
       const meta = [p.fdg, p.num ? '#' + p.num : '', p.team, p.home].filter(Boolean).join(' · ');
       const stats = [height, p.weight ? 'W: ' + p.weight : '', p.goals !== '' ? 'G: ' + p.goals : '', p.assists !== '' ? 'A: ' + p.assists : '', p.ot !== '' ? 'OTGWG: ' + p.ot : ''].filter(Boolean);
       return '<div class="pthumb" id="demo-preview" data-player="' + escapeHtml(p.name) + '">' +
-        '<div>' + (p.img ? '<img class="ph" src="' + escapeHtml(p.img) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph ph-none\',textContent:\'No photo\'}))">' : '<div class="ph ph-none">No photo</div>') + '</div>' +
+        '<div class="pmedia"><div class="shot">' + (p.img ? '<img class="ph" src="' + escapeHtml(p.img) + '" alt="' + escapeHtml(p.name) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph ph-none\',textContent:\'No photo\'}))">' : '<div class="ph ph-none">No photo</div>') + '</div>' + logoHtml(p) + '</div>' +
         '<div><div class="k">Player preview · review before submitting</div>' +
         '<div class="nm">' + escapeHtml(p.name) + '</div>' +
         '<div class="meta"><span class="pos pos-' + escapeHtml(p.fdg) + '">' + escapeHtml(meta) + '</span></div>' +
