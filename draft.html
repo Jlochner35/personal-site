@@ -82,31 +82,83 @@
       .status-card .v { font-size: 1.1rem; }
     }
 
-    /* Demo interaction panel */
-    .demo { border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.9rem 1rem 1rem; margin: 0.4rem 0 1.2rem; background: rgba(245, 194, 107, 0.05); }
-    .demo-badge { display: inline-block; background: #f5c26b; color: #05070a; font-family: var(--condensed); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; padding: 0.1rem 0.55rem; border-radius: 4px; }
-    .demo h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.2rem; margin: 0.4rem 0 0.3rem; }
-    .demo p { color: var(--ink-soft); margin: 0.2rem 0 0.6rem; font-size: 0.92rem; }
-    .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
-    .demo-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem; min-width: 0; }
-    .demo-card h3 { margin: 0 0 0.5rem; font-family: var(--display); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ice); }
-    .demo label { display: block; font-size: 0.85rem; color: var(--ink-soft); margin: 0.35rem 0; }
-    .demo input, .demo select, .demo textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 0.2rem; padding: 0.45rem 0.55rem; background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
-    .demo button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.4rem; }
-    .demo button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    /* Manager sign-in tucked into the top navigation (demo) */
+    .mgr { position: relative; display: inline-flex; align-items: center; }
+    .mgr-toggle { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font: inherit; font-weight: 600; cursor: pointer; }
+    .mgr-toggle:hover, .mgr-toggle[aria-expanded="true"] { border-color: var(--ice); }
+    .mgr-toggle.signed { border-color: #8fe3a8; }
+    .demo-badge { display: inline-block; background: #f5c26b; color: #05070a; font-family: var(--condensed); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.68rem; padding: 0.02rem 0.4rem; border-radius: 3px; line-height: 1.5; }
+    .mgr-panel { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 30; width: min(20rem, calc(100vw - 2rem)); background: #0c1118; border: 1px dashed #f5c26b; border-radius: 10px; padding: 0.8rem 0.9rem; box-shadow: 0 12px 30px rgba(0,0,0,0.5); text-align: left; }
+    .mgr-panel[hidden] { display: none; }
+    .mgr-panel h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; margin: 0.3rem 0 0.3rem; }
+    .mgr-panel p { color: var(--ink-soft); font-size: 0.8rem; margin: 0.2rem 0 0.5rem; }
+    .mgr-panel label, .demo label { display: block; font-size: 0.85rem; color: var(--ink-soft); margin: 0.35rem 0; }
+    .mgr-panel input, .mgr-panel select, .demo input, .demo select { display: block; width: 100%; box-sizing: border-box; margin-top: 0.2rem; padding: 0.45rem 0.55rem; background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+    .mgr-panel button, .demo button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.4rem; }
+    .mgr-panel button.primary, .demo button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
     .demo button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .demo .msg { font-size: 0.85rem; margin-top: 0.4rem; min-height: 1.1em; }
-    .demo .msg.err { color: #ff8a8a; }
-    .demo .msg.ok { color: #8fe3a8; }
+    .msg { font-size: 0.85rem; margin-top: 0.4rem; min-height: 1.1em; }
+    .msg.err { color: #ff8a8a; }
+    .msg.ok { color: #8fe3a8; }
     .demo-who { font-family: var(--display); font-size: 1.25rem; }
     .demo-note { font-size: 0.82rem; color: var(--steel); }
+    .mgr-panel details { margin-top: 0.5rem; font-size: 0.82rem; color: var(--ink-soft); }
+    .mgr-panel code { color: var(--ice); }
+    .mgr-panel ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+    @media (max-width: 600px) {
+      .mgr-panel { position: fixed; left: 0.75rem; right: 0.75rem; top: 7.5rem; width: auto; }
+    }
+
+    /* Draft clock (in the On Clock card) */
+    .clock { margin-top: 0.35rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
+    .clock .t { font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; line-height: 1; color: var(--ink); }
+    .clock.warn .t { color: #f5c26b; }
+    .clock.over .t { color: #ff8a8a; }
+    .clock .lbl { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--steel); }
+    .clock .src { flex-basis: 100%; font-size: 0.75rem; color: var(--steel); }
+    .clock { order: 1; }
+    .clock-ctl { order: 2; }
+    .status-card.on-clock { display: flex; flex-direction: column; align-items: stretch; }
+    .clock-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin-top: 0.4rem; font-size: 0.78rem; color: var(--steel); }
+    .clock-ctl select { background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.35rem; font: inherit; max-width: 100%; }
+    .clock-ctl button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.6rem; font: inherit; cursor: pointer; }
+
+    /* Demo draft desk: submit pick + player preview */
+    .demo { border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.7rem 0.9rem 0.8rem; margin: 0 0 1rem; background: rgba(245, 194, 107, 0.05); }
+    .demo-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; }
+    .demo-head h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1rem; margin: 0; }
+    .demo-head .demo-note { flex: 1 1 16rem; }
+    .demo-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0.8rem; margin-top: 0.5rem; }
+    .demo-desk.single { grid-template-columns: 1fr; }
+    .pick-box { min-width: 0; }
+    .ac { position: relative; }
+    .ac-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 15; margin: 2px 0 0; padding: 0; list-style: none; background: #0c1118; border: 1px solid var(--line); border-radius: 6px; max-height: 15rem; overflow-y: auto; }
+    .ac-list[hidden] { display: none; }
+    .ac-list li { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.35rem 0.55rem; cursor: pointer; font-size: 0.92rem; }
+    .ac-list li[aria-selected="true"], .ac-list li:hover { background: #1a2431; }
+    .ac-list li .m { margin-left: auto; font-family: var(--condensed); color: var(--steel); font-size: 0.82rem; letter-spacing: 0.04em; }
+    .ac-list li.taken { opacity: 0.55; }
+    .ac-list li.taken .m { color: #ff8a8a; }
+    .pick-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    /* Player preview, laid out like the Vw: Draft Last Pick info card */
+    .pthumb { display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 0.7rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.8rem; min-width: 0; align-items: start; }
+    .pthumb.empty { grid-template-columns: 1fr; color: var(--steel); font-size: 0.88rem; }
+    .pthumb .ph { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #0a0e14; border-radius: 8px; }
+    .pthumb .ph-none { display: flex; align-items: center; justify-content: center; color: var(--steel); font-size: 0.75rem; text-align: center; }
+    .pthumb .k { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; color: var(--steel); }
+    .pthumb .nm { font-family: var(--display); font-size: 1.35rem; line-height: 1.1; }
+    .pthumb .meta { color: var(--ink-soft); font-size: 0.88rem; margin-top: 0.15rem; }
+    .pthumb .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 0.8rem; margin-top: 0.35rem; font-family: var(--condensed); letter-spacing: 0.04em; font-size: 0.95rem; }
+    .pthumb .flag { margin-top: 0.4rem; font-size: 0.85rem; }
+    .pthumb .flag.ok { color: #8fe3a8; }
+    .pthumb .flag.err { color: #ff8a8a; }
     .demo table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; }
     .demo th, .demo td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
     .demo th { color: var(--ice); font-weight: 600; }
-    .demo details { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
-    .demo code { color: var(--ice); }
-    @media (max-width: 1000px) { .demo-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 640px) { .demo-grid { grid-template-columns: 1fr; } }
+    .demo details.log { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+    @media (max-width: 720px) { .demo-desk { grid-template-columns: 1fr; } }
+    @media (max-width: 420px) { .pthumb { grid-template-columns: 5rem minmax(0, 1fr); } }
   </style>
 </head>
 <body class="cupheads-theme">
@@ -117,6 +169,37 @@
       <nav aria-label="Primary">
         <a href="league-portal.html">League Portal</a>
         <a href="league.html">Cupheads Login</a>
+        <a href="transactions.html">Trades &amp; Free Agency</a>
+        <div class="mgr" id="mgr">
+          <button type="button" class="mgr-toggle" id="mgr-toggle" aria-expanded="false" aria-controls="mgr-panel">
+            <span id="mgr-toggle-label">Manager sign-in</span> <span class="demo-badge">Demo</span>
+          </button>
+          <div class="mgr-panel" id="mgr-panel" role="dialog" aria-label="Manager sign-in (demo)">
+            <span class="demo-badge">Demo / prototype</span>
+            <h2>Manager sign-in</h2>
+            <p>Runs only in your browser. Nothing is sent to or written in the Google Sheet. The real version would check the passphrase in the Apps Script.</p>
+            <form id="demo-signin">
+              <label>Team
+                <select id="demo-team" required><option value="">Choose your team</option></select>
+              </label>
+              <label>Team passphrase
+                <input type="password" id="demo-pass" autocomplete="off" required>
+              </label>
+              <button type="submit" class="primary">Sign in</button>
+            </form>
+            <div id="demo-signed" hidden>
+              <div class="demo-note">Signed in as</div>
+              <div class="demo-who" id="demo-who"></div>
+              <div class="demo-note" id="demo-token"></div>
+              <button type="button" id="demo-signout">Sign out</button>
+            </div>
+            <div class="msg" id="demo-signin-msg" role="status"></div>
+            <details>
+              <summary>Demo passphrases (prototype only)</summary>
+              <div id="demo-pass-list"></div>
+            </details>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
@@ -127,60 +210,22 @@
       <h1>Draft Board</h1>
     </div>
 
+    <div class="status-strip" id="status-strip" aria-live="polite"></div>
+
     <section class="demo" id="demo" aria-labelledby="demo-title">
-      <span class="demo-badge">Demo / prototype</span>
-      <h2 id="demo-title">Manager sign-in and pick submission (demo)</h2>
-      <p>This shows how managers would sign in and submit picks or transaction requests. It runs only in your browser: <strong>nothing is sent to or written in the Google Sheet</strong>, and the Apps Script is unchanged. The sign-in check here uses a demo passphrase list inside this page. In the real version the check happens in the Apps Script against a private list kept in the sheet, and the page never sees the passphrases.</p>
-      <div class="demo-grid">
-        <div class="demo-card" id="demo-signin-card">
-          <h3>1. Manager sign-in</h3>
-          <form id="demo-signin">
-            <label>Team
-              <select id="demo-team" required><option value="">Choose your team</option></select>
-            </label>
-            <label>Team passphrase
-              <input type="password" id="demo-pass" autocomplete="off" required>
-            </label>
-            <button type="submit" class="primary">Sign in</button>
-          </form>
-          <div id="demo-signed" hidden>
-            <div class="demo-note">Signed in as</div>
-            <div class="demo-who" id="demo-who"></div>
-            <div class="demo-note" id="demo-token"></div>
-            <button type="button" id="demo-signout">Sign out</button>
-          </div>
-          <div class="msg" id="demo-signin-msg" role="status"></div>
-          <details>
-            <summary>Demo passphrases (prototype only)</summary>
-            <div id="demo-pass-list"></div>
-          </details>
-        </div>
-
-        <div class="demo-card">
-          <h3>2. Submit pick</h3>
-          <label>Demo control: put a team on the clock
-            <select id="demo-clock"></select>
-          </label>
-          <div class="demo-note" id="demo-clock-note"></div>
-          <div id="demo-pick-area" style="margin-top:0.5rem;"></div>
-          <div class="msg" id="demo-pick-msg" role="status"></div>
-          <h3 style="margin-top:0.9rem;">Demo transaction log</h3>
-          <div class="demo-note">Draft picks would go straight into the log. Demo entries only.</div>
-          <div id="demo-log"></div>
-        </div>
-
-        <div class="demo-card">
-          <h3>3. Transaction request</h3>
-          <div id="demo-req-area"></div>
-          <div class="msg" id="demo-req-msg" role="status"></div>
-          <h3 style="margin-top:0.9rem;">Demo Transaction Requests</h3>
-          <div class="demo-note">Messages for the Commissioner to review. Demo entries only.</div>
-          <div id="demo-reqs"></div>
-        </div>
+      <div class="demo-head">
+        <span class="demo-badge">Demo / prototype</span>
+        <h2 id="demo-title">Submit pick</h2>
+        <span class="demo-note">Browser only: nothing is written to the Google Sheet. Manager sign-in is in the top bar.</span>
       </div>
+      <div id="demo-pick-area"></div>
+      <div class="msg" id="demo-pick-msg" role="status"></div>
+      <details class="log">
+        <summary>Demo transaction log (draft picks would go straight into the log)</summary>
+        <div id="demo-log"></div>
+      </details>
     </section>
 
-    <div class="status-strip" id="status-strip" aria-live="polite"></div>
     <div class="last-pick" id="last-pick"></div>
 
     <div class="draft-toolbar">
@@ -188,6 +233,7 @@
       <label><input type="checkbox" id="auto" checked> Auto-refresh every 30s</label>
       <span id="updated"></span>
       <a href="league-portal.html">Back to portal</a>
+      <a href="transactions.html">Trades &amp; Free Agency</a>
     </div>
 
     <div class="round-tabs" id="round-tabs" role="tablist" aria-label="Rounds"></div>
@@ -195,7 +241,7 @@
     <div class="legend">
       <span><span class="sw" style="background:var(--ice)"></span>Highlighted = last pick</span>
       <span><span class="sw" style="background:#555"></span>Struck through = dropped (Drop Date before 12/31)</span>
-      <span>Position: C / L / R forward, D defense, G goalies</span>
+      <span>Position: F forward, D defense, G goalie</span>
     </div>
   </main>
 
@@ -326,7 +372,7 @@
 
     function renderLastPick(rail) {
       const stats = [rail.lastHeight, rail.weight, rail.goals, rail.assists, rail.otgwg].filter(Boolean);
-      const meta = [rail.lastPos, rail.lastNum, rail.lastTeam, rail.lastHome].filter(Boolean).join(' · ');
+      const meta = [toFdg(rail.lastPos), rail.lastNum, rail.lastTeam, rail.lastHome].filter(Boolean).join(' · ');
       const build = !rail.onClock
         ? '<p class="lp-meta">Draft complete.</p>'
         : rail.build.length
@@ -351,7 +397,7 @@
           const cls = ['pick', p.player ? '' : 'empty', dropped ? 'dropped' : '', p.player && p.player === lastPickName && p.no === lastPickNo ? 'is-last' : ''].filter(Boolean).join(' ');
           return '<div class="' + cls + '"><div class="no">' + escapeHtml(p.no) + '</div><div>' +
             '<div class="mgr">' + escapeHtml(p.manager || '—') + '</div>' +
-            '<div class="pl"><span class="pos pos-' + escapeHtml(p.pos) + '">' + escapeHtml(p.pos) + '</span>' +
+            '<div class="pl"><span class="pos pos-' + escapeHtml(toFdg(p.pos)) + '">' + escapeHtml(toFdg(p.pos)) + '</span>' +
             '<span class="name">' + escapeHtml(p.player || 'Open') + '</span>' +
             (p.team ? '<span class="tm">' + escapeHtml(p.team) + '</span>' : '') + '</div></div></div>';
         }).join('');
@@ -392,10 +438,10 @@
         // Find the pick number of the last pick (highest filled pick whose player matches).
         lastPickNo = '';
         blocks.forEach(b => b.picks.forEach(p => { if (p.player && p.player === rail.lastPick) lastPickNo = p.no; }));
-        renderStatus(rail);
+        demoSyncBoard(blocks, rail);
+        renderStatusWithClock(rail);
         renderLastPick(rail);
         renderBoard(blocks, drops);
-        demoSyncBoard(blocks, rail);
         document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       } catch (e) {
         board.innerHTML = '<p>Could not load the draft board.</p>';
@@ -414,8 +460,8 @@
 
     // ---------------------------------------------------------------------
     // DEMO / PROTOTYPE ONLY.
-    // Shows the planned interaction: team + passphrase sign-in, a session token,
-    // the Submit pick box only for the team on the clock, and transaction requests.
+    // Manager sign-in (tucked into the top navigation), draft clock, and the
+    // Submit pick box with player autocomplete, validation and a player preview.
     // Nothing here calls the Apps Script or writes to the Google Sheet.
     // The demo passphrase list lives in this page only for the prototype. In the
     // real version the Apps Script checks passphrases against a private sheet tab
@@ -433,10 +479,20 @@
       'Bald & Balding': 'demo-bald',
       'Elias 🇸🇪': 'demo-elias',
     };
-    const demo = { session: null, clockTeam: '', clockPick: null, picks: [], nextPick: null, boardTeams: [], log: [], reqs: [] };
+    const DEMO_SESSION_KEY = 'cupheadsDemoManager';
+    // Rule Book C 2.6 "Draft clock (minutes)" = "1 min" (every league year, 2022-2027).
+    const DRAFT_CLOCK_SECONDS = 60;
+    const PLAYERS_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=161856014'; // PlayerSummary, full export (gviz returns only 59 rows)
+
+    const demo = {
+      session: null, clockTeam: '', liveClock: '', picks: [], nextPick: null, log: [],
+      clockStart: 0, clockKey: null, players: [], playersLoaded: false, drafted: new Set(),
+      typed: '', selected: null, activeIdx: -1, matches: [],
+    };
 
     function demoMsg(id, text, kind) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.textContent = text || '';
       el.className = 'msg' + (kind ? ' ' + kind : '');
     }
@@ -446,6 +502,22 @@
       return 'demo-' + [...a].map(b => b.toString(16).padStart(2, '0')).join('');
     }
     const demoKey = s => clean(s).replace(/\s+/g, ' ');
+    const nameKey = s => clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
+    const toFdg = p => { const v = clean(p).toUpperCase(); return !v ? '' : (v === 'D' || v === 'G') ? v : 'F'; };
+
+    // Demo manager session shared with the Trades & Free Agency page (same browser tab only).
+    function loadSession() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(DEMO_SESSION_KEY) || 'null');
+        demo.session = s && DEMO_PASSPHRASES[s.team] && s.token ? s : null;
+      } catch (e) { demo.session = null; }
+    }
+    function saveSession() {
+      try {
+        if (demo.session) sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demo.session));
+        else sessionStorage.removeItem(DEMO_SESSION_KEY);
+      } catch (e) { /* ignore */ }
+    }
 
     function demoInitTeams() {
       const teams = Object.keys(DEMO_PASSPHRASES);
@@ -455,134 +527,391 @@
         teams.map(t => '<li>' + escapeHtml(t) + ': <code>' + escapeHtml(DEMO_PASSPHRASES[t]) + '</code></li>').join('') + '</ul>';
     }
 
-    // Called after every board load. Works out the next open pick and fills the demo clock control.
+    // Player list from PlayerSummary (read-only public CSV).
+    async function loadPlayers() {
+      try {
+        const res = await fetch(PLAYERS_CSV);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = parseCsv(await res.text());
+        const hdr = rows[0].map(h => clean(h));
+        const ix = n => hdr.indexOf(n);
+        const iName = ix('FullName'), iTeam = ix('n'), iNum = ix('SweaterNumber'), iPos = ix('Position'), iFdg = ix('Pos FDG');
+        const iHt = ix('HeightIN'), iWt = ix('WeightLB'), iCity = ix('City'), iSt = ix('State/Province'), iCtry = ix('Country');
+        const iImg = ix('Headshot'), iA = ix('SOs/Assists'), iG = ix('Ws/Goals'), iOt = ix('OTGoals'), iAvail = ix('Availability');
+        demo.players = rows.slice(1).filter(r => clean(r[iName])).map(r => ({
+          name: clean(r[iName]), key: nameKey(r[iName]), team: clean(r[iTeam]), num: clean(r[iNum]).replace(/\.0$/, ''),
+          pos: clean(r[iPos]), fdg: toFdg(clean(r[iFdg]) || r[iPos]), height: clean(r[iHt]), weight: clean(r[iWt]),
+          home: [clean(r[iCity]), clean(r[iSt]) || clean(r[iCtry])].filter(Boolean).join(', '),
+          img: clean(r[iImg]), assists: clean(r[iA]), goals: clean(r[iG]), ot: clean(r[iOt]), avail: clean(r[iAvail]),
+        }));
+        demo.playersLoaded = true;
+      } catch (e) {
+        demo.playersLoaded = false;
+      }
+      demoRender();
+    }
+
+    // Called after every board load. Works out the next open pick and the drafted players.
     function demoSyncBoard(blocks, rail) {
       const all = [];
       blocks.forEach(b => b.picks.forEach(p => all.push(p)));
       all.sort((a, b) => Number(a.no) - Number(b.no));
       demo.picks = all;
       demo.nextPick = all.find(p => !p.player && p.manager) || null;
-      const teams = Object.keys(DEMO_PASSPHRASES);
+      demo.drafted = new Set(all.filter(p => p.player).map(p => nameKey(p.player)));
+      demo.log.forEach(x => demo.drafted.add(nameKey(x.player)));
       const sel = document.getElementById('demo-clock');
-      const prev = sel.value;
-      sel.innerHTML = '<option value="">Live sheet (currently: ' + escapeHtml(rail.onClock || 'draft complete') + ')</option>' +
-        teams.map(t => '<option value="' + escapeHtml(t) + '">Simulate: ' + escapeHtml(t) + ' on the clock</option>').join('');
-      if (prev) sel.value = prev;
-      if (!sel.dataset.init) {
-        sel.dataset.init = '1';
-        // The 2026 draft is finished, so start the demo with a simulated team on the clock.
-        if (!rail.onClock) sel.value = (demo.nextPick && demo.nextPick.manager) || teams[0];
+      const teams = Object.keys(DEMO_PASSPHRASES);
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Live sheet (' + escapeHtml(rail.onClock || 'draft complete') + ')</option>' +
+          teams.map(t => '<option value="' + escapeHtml(t) + '">Demo: ' + escapeHtml(t) + ' on the clock</option>').join('');
+        if (prev) sel.value = prev;
+        if (!sel.dataset.init) {
+          sel.dataset.init = '1';
+          // The 2026 draft is finished, so start the demo with a simulated team on the clock.
+          if (!rail.onClock) sel.value = (demo.nextPick && demo.nextPick.manager) || teams[0];
+        }
       }
       demo.liveClock = rail.onClock;
-      demo.clockTeam = sel.value || rail.onClock || '';
+      if (!demo.simInit) {
+        demo.simInit = true;
+        // The 2026 draft is finished, so start the demo with a simulated team on the clock.
+        if (!rail.onClock) demo.simTeam = (demo.nextPick && demo.nextPick.manager) || Object.keys(DEMO_PASSPHRASES)[0];
+      }
+      demo.clockTeam = demo.simTeam || rail.onClock || '';
+      syncClockStart();
       demoRender();
+    }
+
+    // The demo clock starts when a team is put on the clock (page load, or the demo control changes).
+    function syncClockStart() {
+      const key = demo.clockTeam ? demoKey(demo.clockTeam) + '|' + (demo.nextPick ? demo.nextPick.no : '') : '';
+      if (key !== demo.clockKey) { demo.clockKey = key; demo.clockStart = Date.now(); }
+    }
+
+    const fmtClock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    function clockHtml() {
+      if (!demo.clockTeam || !demo.clockStart) return '';
+      const elapsed = (Date.now() - demo.clockStart) / 1000;
+      const left = DRAFT_CLOCK_SECONDS - elapsed;
+      const cls = left <= 0 ? 'over' : left <= 15 ? 'warn' : '';
+      const main = left > 0 ? fmtClock(Math.ceil(left)) : '+' + fmtClock(-left);
+      const lbl = left > 0 ? 'left on the clock' : 'over the draft clock';
+      return '<div class="clock ' + cls + '" id="demo-clock-timer"><span class="t">' + main + '</span><span class="lbl">' + lbl + '</span>' +
+        '<span class="src">Elapsed ' + fmtClock(elapsed) + ' · 1:00 draft clock (Rule Book 2.6)' + ' · demo clock' + '</span></div>';
+    }
+    function tickClock() {
+      const card = document.querySelector('#status-strip .status-card.on-clock');
+      if (!card) return;
+      const old = card.querySelector('.clock');
+      const html = clockHtml();
+      if (!html) { if (old) old.remove(); return; }
+      if (old) old.outerHTML = html; else card.insertAdjacentHTML('beforeend', html);
+    }
+    setInterval(tickClock, 500);
+
+    function clockControlHtml() {
+      const simulated = !!demo.simTeam;
+      const note = demo.clockTeam
+        ? (simulated ? 'Demo: the live sheet says the draft is ' + (demo.liveClock ? 'in progress' : 'complete') + '.' : 'Live sheet.')
+        : 'Live sheet: no team is on the clock (draft complete).';
+      return '<div class="clock-ctl"><span class="demo-badge">Demo</span>' +
+        '<select id="demo-clock" aria-label="Demo control: put a team on the clock"></select>' +
+        '<button type="button" id="demo-clock-restart" title="Restart the demo clock">Restart clock</button>' +
+        '<span>' + escapeHtml(note) + '</span></div>';
+    }
+
+    function renderStatusWithClock(rail) {
+      renderStatus(rail);
+      const card = document.querySelector('#status-strip .status-card.on-clock');
+      if (!card) return;
+      if (demo.clockTeam) {
+        const v = card.querySelector('.v');
+        if (v && !rail.onClock) v.textContent = demo.clockTeam;
+        const sub = document.createElement('div');
+        sub.className = 'sub';
+        sub.textContent = demo.nextPick ? 'Pick #' + demo.nextPick.no + (!rail.onClock ? ' (demo)' : '') : '';
+        if (sub.textContent) card.appendChild(sub);
+      }
+      card.insertAdjacentHTML('beforeend', clockControlHtml());
+      // Re-fill the control after it was re-created.
+      const sel = document.getElementById('demo-clock');
+      const teams = Object.keys(DEMO_PASSPHRASES);
+      sel.innerHTML = '<option value="">Live sheet (' + escapeHtml(demo.liveClock || 'draft complete') + ')</option>' +
+        teams.map(t => '<option value="' + escapeHtml(t) + '">Demo: ' + escapeHtml(t) + ' on the clock</option>').join('');
+      const want = demo.clockTeam && demoKey(demo.clockTeam) !== demoKey(demo.liveClock) ? teams.find(t => demoKey(t) === demoKey(demo.clockTeam)) : '';
+      sel.value = want || '';
+      sel.dataset.init = '1';
+      tickClock();
+    }
+
+    // ---- Player autocomplete, validation and preview ----
+    function findPlayer(text) {
+      const k = nameKey(text);
+      return demo.players.find(p => p.key === k) || null;
+    }
+    function isDrafted(p) { return demo.drafted.has(p.key); }
+
+    function suggestions(text) {
+      const k = nameKey(text);
+      if (!k) return [];
+      const starts = [], contains = [];
+      demo.players.forEach(p => {
+        if (p.key.startsWith(k)) starts.push(p);
+        else if (p.key.split(' ').some(w => w.startsWith(k)) || p.key.includes(k)) contains.push(p);
+      });
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      return starts.sort(byName).concat(contains.sort(byName)).slice(0, 8);
+    }
+
+    function previewHtml() {
+      const p = demo.selected;
+      if (!p) {
+        const typed = clean(demo.typed);
+        if (typed) return '<div class="pthumb empty" id="demo-preview"><div class="k">Player preview</div>No player named "' + escapeHtml(typed) + '" in the player list. Pick a name from the suggestions.</div>';
+        return '<div class="pthumb empty" id="demo-preview"><div class="k">Player preview</div>Start typing a player name. The preview loads once a player is chosen, like the Last Pick card on Vw: Draft.</div>';
+      }
+      const taken = isDrafted(p);
+      const h = Number(p.height);
+      const height = h ? 'H: ' + Math.floor(h / 12) + "' " + (h % 12) + '"' : '';
+      const meta = [p.fdg, p.num ? '#' + p.num : '', p.team, p.home].filter(Boolean).join(' · ');
+      const stats = [height, p.weight ? 'W: ' + p.weight : '', p.goals !== '' ? 'G: ' + p.goals : '', p.assists !== '' ? 'A: ' + p.assists : '', p.ot !== '' ? 'OTGWG: ' + p.ot : ''].filter(Boolean);
+      return '<div class="pthumb" id="demo-preview" data-player="' + escapeHtml(p.name) + '">' +
+        '<div>' + (p.img ? '<img class="ph" src="' + escapeHtml(p.img) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph ph-none\',textContent:\'No photo\'}))">' : '<div class="ph ph-none">No photo</div>') + '</div>' +
+        '<div><div class="k">Player preview · review before submitting</div>' +
+        '<div class="nm">' + escapeHtml(p.name) + '</div>' +
+        '<div class="meta"><span class="pos pos-' + escapeHtml(p.fdg) + '">' + escapeHtml(meta) + '</span></div>' +
+        '<div class="stats">' + stats.map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div>' +
+        (taken
+          ? '<div class="flag err">Already drafted. Choose another player.</div>'
+          : '<div class="flag ok">Available. Check the details, then Submit pick.</div>') +
+        '</div></div>';
+    }
+
+    function renderPreview() {
+      const holder = document.getElementById('demo-preview-holder');
+      if (holder) holder.innerHTML = previewHtml();
+      const btn = document.getElementById('demo-submit');
+      if (btn) btn.disabled = !(demo.selected && !isDrafted(demo.selected));
+    }
+
+    function renderSuggestions() {
+      const list = document.getElementById('demo-ac-list');
+      const input = document.getElementById('demo-player');
+      if (!list || !input) return;
+      demo.matches = suggestions(input.value);
+      if (!demo.matches.length || demo.selected) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+      list.innerHTML = demo.matches.map((p, i) => '<li role="option" data-i="' + i + '" aria-selected="' + (i === demo.activeIdx) + '" class="' + (isDrafted(p) ? 'taken' : '') + '">' +
+        '<span>' + escapeHtml(p.name) + '</span><span class="m">' + escapeHtml([p.fdg, p.team].filter(Boolean).join(' · ')) + (isDrafted(p) ? ' · drafted' : '') + '</span></li>').join('');
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function choosePlayer(p) {
+      demo.selected = p;
+      demo.typed = p ? p.name : demo.typed;
+      demo.activeIdx = -1;
+      const input = document.getElementById('demo-player');
+      if (input && p) input.value = p.name;
+      const list = document.getElementById('demo-ac-list');
+      if (list) list.hidden = true;
+      renderPreview();
+    }
+
+    // Resolve whatever is typed: exact name, or a single suggestion.
+    function resolveTyped() {
+      const input = document.getElementById('demo-player');
+      if (!input) return;
+      const exact = findPlayer(input.value);
+      if (exact) { choosePlayer(exact); return; }
+      const s = suggestions(input.value);
+      if (s.length === 1) { choosePlayer(s[0]); return; }
+      if (demo.activeIdx >= 0 && demo.matches[demo.activeIdx]) { choosePlayer(demo.matches[demo.activeIdx]); return; }
+      demo.selected = null;
+      demo.typed = input.value;
+      renderPreview();
+      if (clean(input.value)) demoMsg('demo-pick-msg', '"' + clean(input.value) + '" is not a valid player name. Choose a player from the list.', 'err');
     }
 
     function demoRender() {
       const signed = !!demo.session;
+      const toggle = document.getElementById('mgr-toggle');
+      document.getElementById('mgr-toggle-label').textContent = signed ? demo.session.team : 'Manager sign-in';
+      toggle.classList.toggle('signed', signed);
       document.getElementById('demo-signin').hidden = signed;
       document.getElementById('demo-signed').hidden = !signed;
       if (signed) {
         document.getElementById('demo-who').textContent = demo.session.team;
-        document.getElementById('demo-token').textContent = 'Demo session token ' + demo.session.token + ' (in the real version the Apps Script issues this, and every pick or request carries it)';
+        document.getElementById('demo-token').textContent = 'Demo session token ' + demo.session.token;
       }
-
-      const simulated = !!document.getElementById('demo-clock').value;
-      const pickLabel = demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick';
-      document.getElementById('demo-clock-note').textContent = simulated
-        ? 'Demo simulation: ' + demo.clockTeam + ' is on the clock for ' + pickLabel + '. The live sheet says the draft is ' + (demo.liveClock ? 'in progress' : 'complete') + '.'
-        : (demo.clockTeam ? 'Live sheet: ' + demo.clockTeam + ' is on the clock.' : 'Live sheet: no team is on the clock (draft complete).');
 
       const area = document.getElementById('demo-pick-area');
+      const pickLabel = demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick';
+      let html = '';
+      let form = false;
       if (!demo.clockTeam) {
-        area.innerHTML = '<p class="demo-note">No team is on the clock, so no Submit pick box is shown.</p>';
+        html = '<p class="demo-note">No team is on the clock, so no Submit pick box is shown.</p>';
       } else if (!signed) {
-        area.innerHTML = '<p class="demo-note"><strong>' + escapeHtml(demo.clockTeam) + '</strong> is on the clock. Sign in as that team to see the Submit pick box.</p>';
+        html = '<p class="demo-note"><strong>' + escapeHtml(demo.clockTeam) + '</strong> is on the clock for ' + escapeHtml(pickLabel) + '. Use <strong>Manager sign-in</strong> in the top bar to sign in as that team.</p>';
       } else if (demoKey(demo.session.team) !== demoKey(demo.clockTeam)) {
-        area.innerHTML = '<p class="demo-note">Waiting for <strong>' + escapeHtml(demo.clockTeam) + '</strong> to pick. The Submit pick box only appears for the team on the clock.</p>';
+        html = '<p class="demo-note">Waiting for <strong>' + escapeHtml(demo.clockTeam) + '</strong> to pick. The Submit pick box only appears for the team on the clock.</p>';
       } else {
-        area.innerHTML = '<form id="demo-pick-form">' +
+        form = true;
+        html = '<div class="demo-desk">' +
+          '<form id="demo-pick-form" class="pick-box" autocomplete="off">' +
           '<div class="demo-note">You are on the clock for ' + escapeHtml(pickLabel) + '.</div>' +
-          '<label>Player name<input type="text" id="demo-player" required placeholder="Player name, as listed in PlayerSummary"></label>' +
-          '<label>NHL team (optional)<input type="text" id="demo-nhl" maxlength="3" placeholder="e.g. COL"></label>' +
-          '<button type="submit" class="primary">Submit pick (demo)</button></form>';
+          '<label>Player name<div class="ac">' +
+          '<input type="text" id="demo-player" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="demo-ac-list" placeholder="Start typing a player name" value="' + escapeHtml(demo.selected ? demo.selected.name : demo.typed) + '">' +
+          '<ul class="ac-list" id="demo-ac-list" role="listbox" hidden></ul></div></label>' +
+          (demo.playersLoaded ? '' : '<div class="demo-note">Player list not loaded yet.</div>') +
+          '<div class="pick-actions"><button type="button" id="demo-review">Review player</button>' +
+          '<button type="submit" class="primary" id="demo-submit" disabled>Submit pick (demo)</button></div>' +
+          '</form>' +
+          '<div id="demo-preview-holder">' + previewHtml() + '</div></div>';
       }
-
-      const reqArea = document.getElementById('demo-req-area');
-      if (!signed) {
-        reqArea.innerHTML = '<p class="demo-note">Sign in to send a transaction request.</p>';
-      } else {
-        const teams = Object.keys(DEMO_PASSPHRASES).filter(t => t !== demo.session.team);
-        reqArea.innerHTML = '<form id="demo-req-form">' +
-          '<div class="demo-note">From: <strong>' + escapeHtml(demo.session.team) + '</strong> (taken from your sign-in)</div>' +
-          '<label>Request type<select id="demo-req-type"><option>Trade</option><option>Free Agent Add/Drop</option><option>Counter-Offer</option></select></label>' +
-          '<label>Other team<select id="demo-req-other"><option value="">FA pool / none</option>' + teams.map(t => '<option>' + escapeHtml(t) + '</option>').join('') + '</select></label>' +
-          '<label>Players you give<input type="text" id="demo-req-give"></label>' +
-          '<label>Players you want<input type="text" id="demo-req-want"></label>' +
-          '<label>Message<textarea id="demo-req-note" rows="2"></textarea></label>' +
-          '<button type="submit" class="primary">Send request (demo)</button></form>';
-      }
+      // Keep what the manager typed across the 30-second board refresh.
+      const sig = form ? 'form' : html;
+      if (area.dataset.sig !== sig) { area.innerHTML = html; area.dataset.sig = sig; }
+      if (form) renderPreview();
 
       document.getElementById('demo-log').innerHTML = demo.log.length
-        ? '<table><thead><tr><th>Pick</th><th>Team</th><th>Player</th><th>NHL</th></tr></thead><tbody>' +
-          demo.log.map(x => '<tr><td>' + escapeHtml(x.pick) + '</td><td>' + escapeHtml(x.team) + '</td><td>' + escapeHtml(x.player) + '</td><td>' + escapeHtml(x.nhl) + '</td></tr>').join('') + '</tbody></table>'
+        ? '<table><thead><tr><th>Pick</th><th>Team</th><th>Pos</th><th>Player</th><th>NHL</th><th>Time on clock</th></tr></thead><tbody>' +
+          demo.log.map(x => '<tr><td>' + escapeHtml(x.pick) + '</td><td>' + escapeHtml(x.team) + '</td><td>' + escapeHtml(x.pos) + '</td><td>' + escapeHtml(x.player) + '</td><td>' + escapeHtml(x.nhl) + '</td><td>' + escapeHtml(x.time) + '</td></tr>').join('') + '</tbody></table>'
         : '<p class="demo-note">No demo picks yet.</p>';
-      document.getElementById('demo-reqs').innerHTML = demo.reqs.length
-        ? '<table><thead><tr><th>From</th><th>Type</th><th>Details</th><th>Status</th></tr></thead><tbody>' +
-          demo.reqs.map(x => '<tr><td>' + escapeHtml(x.from) + '</td><td>' + escapeHtml(x.type) + '</td><td>' + escapeHtml(x.details) + '</td><td>Pending review</td></tr>').join('') + '</tbody></table>'
-        : '<p class="demo-note">No demo requests yet.</p>';
     }
+
+    // Status strip is re-rendered on every board load; add the clock and demo control after it.
+
+    // ---- Navigation sign-in panel ----
+    const mgrToggle = document.getElementById('mgr-toggle');
+    const mgrPanel = document.getElementById('mgr-panel');
+    mgrPanel.hidden = true;
+    function setPanel(open) {
+      mgrPanel.hidden = !open;
+      mgrToggle.setAttribute('aria-expanded', String(open));
+    }
+    mgrToggle.addEventListener('click', e => { e.stopPropagation(); setPanel(mgrPanel.hidden); });
+    mgrPanel.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => setPanel(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setPanel(false); });
 
     document.getElementById('demo-signin').addEventListener('submit', e => {
       e.preventDefault();
       const team = document.getElementById('demo-team').value;
       const pass = document.getElementById('demo-pass').value.trim();
       if (!team) { demoMsg('demo-signin-msg', 'Choose your team.', 'err'); return; }
-      if (DEMO_PASSPHRASES[team] !== pass) { demoMsg('demo-signin-msg', 'Team or passphrase not recognized.', 'err'); return; }
+      if (DEMO_PASSPHRASES[team] !== pass) { document.getElementById('demo-pass').value = ''; demoMsg('demo-signin-msg', 'Team or passphrase not recognized.', 'err'); return; }
       demo.session = { team, token: demoToken() };
+      saveSession();
       document.getElementById('demo-pass').value = '';
       demoMsg('demo-signin-msg', 'Signed in (demo).', 'ok');
       demoRender();
+      setPanel(false);
     });
     document.getElementById('demo-signout').addEventListener('click', () => {
       demo.session = null;
-      demoMsg('demo-signin-msg', 'Signed out.', '');
-      demoMsg('demo-pick-msg', '', '');
+      saveSession();
+      demo.selected = null; demo.typed = '';
+      demoMsg('demo-signin-msg', '', '');
       demoRender();
     });
-    document.getElementById('demo-clock').addEventListener('change', e => {
-      demo.clockTeam = e.target.value || demo.liveClock || '';
+
+    // Demo clock control lives inside the On Clock card, which is re-rendered, so listen on the strip.
+    document.getElementById('status-strip').addEventListener('change', e => {
+      if (e.target.id !== 'demo-clock') return;
+      demo.simTeam = e.target.value || '';
+      demo.clockTeam = demo.simTeam || demo.liveClock || '';
+      demo.clockKey = null;
+      syncClockStart();
+      demo.selected = null; demo.typed = '';
       demoMsg('demo-pick-msg', '', '');
+      const area = document.getElementById('demo-pick-area');
+      area.dataset.sig = '';
+      const card = document.querySelector('#status-strip .status-card.on-clock .v');
+      if (card) card.textContent = demo.clockTeam || demo.liveClock || 'Draft complete';
       demoRender();
+      tickClock();
     });
-    document.getElementById('demo-pick-area').addEventListener('submit', e => {
+    document.getElementById('status-strip').addEventListener('click', e => {
+      if (e.target.id !== 'demo-clock-restart') return;
+      demo.clockStart = Date.now();
+      tickClock();
+    });
+
+    const pickArea = document.getElementById('demo-pick-area');
+    pickArea.addEventListener('input', e => {
+      if (e.target.id !== 'demo-player') return;
+      demo.typed = e.target.value;
+      demo.selected = null;
+      demo.activeIdx = -1;
+      demoMsg('demo-pick-msg', '', '');
+      // Auto-finish preview when the typed text is exactly a player name.
+      const exact = findPlayer(e.target.value);
+      if (exact) { choosePlayer(exact); return; }
+      renderSuggestions();
+      renderPreview();
+    });
+    pickArea.addEventListener('keydown', e => {
+      if (e.target.id !== 'demo-player') return;
+      const list = document.getElementById('demo-ac-list');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!demo.matches.length) renderSuggestions();
+        if (!demo.matches.length) return;
+        demo.activeIdx = e.key === 'ArrowDown' ? Math.min(demo.matches.length - 1, demo.activeIdx + 1) : Math.max(0, demo.activeIdx - 1);
+        renderSuggestions();
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); // Enter reviews the player; it does not submit the pick.
+        resolveTyped();
+      } else if (e.key === 'Escape' && list) {
+        list.hidden = true;
+      } else if (e.key === 'Tab' && list && !list.hidden && demo.matches.length) {
+        choosePlayer(demo.matches[Math.max(0, demo.activeIdx)]);
+      }
+    });
+    pickArea.addEventListener('focusout', e => {
+      if (e.target.id !== 'demo-player') return;
+      setTimeout(() => {
+        const list = document.getElementById('demo-ac-list');
+        if (list) list.hidden = true;
+        const input = document.getElementById('demo-player');
+        if (input && clean(input.value) && !demo.selected) resolveTyped();
+      }, 150);
+    });
+    pickArea.addEventListener('mousedown', e => {
+      const li = e.target.closest('#demo-ac-list li');
+      if (!li) return;
+      e.preventDefault();
+      choosePlayer(demo.matches[Number(li.dataset.i)]);
+    });
+    pickArea.addEventListener('click', e => {
+      if (e.target.id === 'demo-review') resolveTyped();
+    });
+    pickArea.addEventListener('submit', e => {
       if (e.target.id !== 'demo-pick-form') return;
       e.preventDefault();
       // Real version: POST { action: 'submitPick', token, player } and the script takes the team from the token
       // and re-checks that this team is on the clock.
       if (!demo.session || demoKey(demo.session.team) !== demoKey(demo.clockTeam)) { demoMsg('demo-pick-msg', 'Only the team on the clock can submit.', 'err'); return; }
-      const player = document.getElementById('demo-player').value.trim();
-      if (!player) return;
-      demo.log.push({ pick: demo.nextPick ? demo.nextPick.no : '', team: demo.session.team, player, nhl: document.getElementById('demo-nhl').value.trim().toUpperCase() });
-      demoMsg('demo-pick-msg', 'Demo pick recorded on this page only: ' + player + '. Nothing was written to the sheet.', 'ok');
+      const input = document.getElementById('demo-player');
+      if (!demo.selected && input) resolveTyped();
+      const p = demo.selected;
+      if (!p) { demoMsg('demo-pick-msg', 'Choose a valid player from the list before submitting.', 'err'); return; }
+      if (isDrafted(p)) { demoMsg('demo-pick-msg', p.name + ' is already drafted. Choose another player.', 'err'); return; }
+      const elapsed = (Date.now() - demo.clockStart) / 1000;
+      demo.log.push({ pick: demo.nextPick ? demo.nextPick.no : '', team: demo.session.team, pos: p.fdg, player: p.name, nhl: p.team, time: fmtClock(elapsed) });
+      demo.drafted.add(p.key);
+      demo.selected = null; demo.typed = '';
+      pickArea.dataset.sig = '';
+      demoMsg('demo-pick-msg', 'Demo pick recorded on this page only: ' + p.name + ' (' + p.fdg + ', ' + p.team + ') in ' + fmtClock(elapsed) + '. Nothing was written to the sheet.', 'ok');
       demoRender();
     });
-    document.getElementById('demo-req-area').addEventListener('submit', e => {
-      if (e.target.id !== 'demo-req-form') return;
-      e.preventDefault();
-      if (!demo.session) return;
-      const type = document.getElementById('demo-req-type').value;
-      const other = document.getElementById('demo-req-other').value;
-      const give = document.getElementById('demo-req-give').value.trim();
-      const want = document.getElementById('demo-req-want').value.trim();
-      const note = document.getElementById('demo-req-note').value.trim();
-      const details = [other ? 'with ' + other : '', give ? 'give: ' + give : '', want ? 'want: ' + want : '', note].filter(Boolean).join('; ');
-      demo.reqs.push({ from: demo.session.team, type, details });
-      demoMsg('demo-req-msg', 'Demo request added below for review. Nothing was written to the sheet.', 'ok');
-      demoRender();
-    });
+
+    loadSession();
     demoInitTeams();
     demoRender();
+    loadPlayers();
   </script>
 </body>
 </html>
