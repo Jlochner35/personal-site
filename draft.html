@@ -83,7 +83,7 @@
     }
 
     /* Manager sign-in tucked into the top navigation (demo) */
-    .mgr { position: relative; display: inline-flex; align-items: center; }
+    #mgr { position: relative; display: inline-flex; align-items: center; }
     .mgr-toggle { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font: inherit; font-weight: 600; cursor: pointer; }
     .mgr-toggle:hover, .mgr-toggle[aria-expanded="true"] { border-color: var(--ice); }
     .mgr-toggle.signed { border-color: #8fe3a8; }
@@ -163,6 +163,80 @@
     .demo details.log { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
     @media (max-width: 720px) { .demo-desk { grid-template-columns: 1fr; } }
     @media (max-width: 420px) { .pthumb { grid-template-columns: 8rem minmax(0, 1fr); } .pmedia .logo { width: 2.2rem; height: 2.2rem; } }
+    /* v4: wider Last Pick card in the banner */
+    .status-strip { grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.15fr) minmax(0, 1.9fr); align-items: stretch; }
+    .lp-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: start; }
+    .lp-media { display: flex; align-items: center; gap: 0.3rem; }
+    .lp-media .hs { width: 4.6rem; height: 4.6rem; object-fit: contain; background: #0a0e14; border-radius: 8px; }
+    .lp-media .lg { width: 2.2rem; height: 2.2rem; object-fit: contain; }
+    .lp-card .v { font-size: 1.2rem; }
+    .lp-card .meta { color: var(--ink-soft); font-size: 0.82rem; margin-top: 0.1rem; }
+    .lp-card .stats { display: flex; flex-wrap: wrap; gap: 0.1rem 0.7rem; margin-top: 0.3rem; font-family: var(--condensed); letter-spacing: 0.04em; font-size: 0.88rem; }
+    @media (max-width: 1000px) { .status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .status-card.lp { grid-column: 1 / -1; } }
+    @media (max-width: 720px) { .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .status-card.on-clock { grid-column: 1 / -1; } }
+
+    /* Board: logo + mini headshot instead of the team code */
+    .pick .pl { align-items: center; }
+    .pick .pm { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+    .pick .pm .hs { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; object-position: center top; background: #1d2733; }
+    .pick .pm .lg { width: 18px; height: 18px; object-fit: contain; }
+
+    /* Next pick desk (demo) */
+    .desk-search { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin-top: 0.5rem; }
+    .desk-search label { flex: 1 1 18rem; margin: 0; }
+    .desk-search button { margin-top: 0; }
+    .desk-status { font-size: 0.9rem; color: var(--ink-soft); }
+    .desk-status strong { color: var(--ink); }
+    .desk-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0.8rem; margin-top: 0.6rem; }
+    .desk-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.7rem; min-width: 0; }
+    .desk-box h3 { margin: 0 0 0.35rem; font-family: var(--display); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ice); display: flex; align-items: baseline; gap: 0.5rem; }
+    .desk-box h3 small { color: var(--steel); font-family: var(--condensed); letter-spacing: 0.04em; font-weight: 500; }
+    .pool-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-bottom: 0.4rem; font-size: 0.82rem; color: var(--steel); }
+    .pool-ctl .chip { margin: 0; padding: 0.15rem 0.6rem; font-size: 0.8rem; }
+    .pool-ctl .chip.on { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    .pool-ctl select { display: inline-block; width: auto; margin: 0; padding: 0.15rem 0.35rem; font-size: 0.82rem; }
+    .pool-ctl label { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; font-size: 0.82rem; }
+    .pool-ctl label input { display: inline-block; width: auto; margin: 0; }
+    .pool-scroll { max-height: 22rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .pool table { margin: 0; font-size: 0.82rem; }
+    .pool thead th { position: sticky; top: 0; background: #151c26; z-index: 1; font-family: var(--condensed); letter-spacing: 0.05em; white-space: nowrap; }
+    .pool td, .pool th { padding: 0.25rem 0.35rem; vertical-align: middle; }
+    .pool td.n { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--condensed); }
+    .pool th.n { text-align: right; }
+    .pool input[type=checkbox] { display: inline-block; width: auto; margin: 0; accent-color: var(--ice); }
+    .pool .who { display: flex; align-items: center; gap: 0.35rem; min-width: 11rem; }
+    .pool .who .hs { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: center top; background: #1d2733; flex: 0 0 auto; }
+    .pool .who .lg { width: 20px; height: 20px; object-fit: contain; flex: 0 0 auto; }
+    .pool .who b { font-weight: 600; white-space: nowrap; }
+    .pool .who small { display: block; color: var(--steel); font-family: var(--condensed); letter-spacing: 0.04em; }
+    .pool tr.is-hidden td { opacity: 0.45; }
+    .pool tr.is-checked td { background: rgba(143, 211, 255, 0.07); }
+    .pool .hide { margin: 0; padding: 0.1rem 0.5rem; font-size: 0.75rem; }
+    .cmp-box { margin-top: 0.8rem; }
+    .cmp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+    .cmp-cards > p { grid-column: 1 / -1; margin: 0; }
+    .cmp-card .pthumb .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 0.85rem; }
+    @media (max-width: 1000px) { .cmp-cards { grid-template-columns: 1fr; } }
+    .cmp-card { position: relative; cursor: pointer; border-radius: 10px; }
+    .cmp-card:hover .pthumb, .cmp-card:focus-visible .pthumb { border-color: var(--ice); }
+    .cmp-card .x { position: absolute; top: 0.3rem; right: 0.3rem; margin: 0; padding: 0 0.45rem; font-size: 0.8rem; line-height: 1.4; z-index: 2; }
+    .cmp-card .pthumb { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); padding: 0.5rem 0.6rem; }
+    .cmp-card .pthumb .nm { font-size: 1.1rem; }
+    .cmp-card .pmedia .logo { width: 2rem; height: 2rem; }
+    .cmp-card .tap { font-size: 0.75rem; color: var(--ice); margin-top: 0.25rem; }
+    .build-counts { display: flex; gap: 0.6rem; font-family: var(--condensed); letter-spacing: 0.04em; margin-bottom: 0.3rem; font-size: 0.9rem; }
+    .build-counts .need { color: #f5c26b; }
+    .build-counts .full { color: #8fe3a8; }
+    .build-list li { grid-template-columns: 2.4rem 1.2rem 2.6rem minmax(0, 1fr); font-size: 0.85rem; }
+    dialog.pick-modal { width: min(34rem, calc(100vw - 1.5rem)); background: #0c1118; color: var(--ink); border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.9rem 1rem; }
+    dialog.pick-modal::backdrop { background: rgba(0, 0, 0, 0.65); }
+    dialog.pick-modal h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.05rem; margin: 0.3rem 0 0.5rem; }
+    dialog.pick-modal .actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.6rem; }
+    dialog.pick-modal button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; }
+    dialog.pick-modal button.primary { background: var(--ice); color: #05070a; border-color: var(--ice); }
+    dialog.pick-modal button:disabled { opacity: 0.45; cursor: not-allowed; }
+    @media (max-width: 900px) { .desk-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .pool-scroll { max-height: 20rem; } .pick .pm .hs { width: 20px; height: 20px; } .pick .pm .lg { width: 18px; height: 18px; } }
   </style>
 </head>
 <body class="cupheads-theme">
@@ -219,18 +293,74 @@
     <section class="demo" id="demo" aria-labelledby="demo-title">
       <div class="demo-head">
         <span class="demo-badge">Demo / prototype</span>
-        <h2 id="demo-title">Submit pick</h2>
+        <h2 id="demo-title">Next pick desk</h2>
         <span class="demo-note">Browser only: nothing is written to the Google Sheet. Manager sign-in is in the top bar.</span>
       </div>
-      <div id="demo-pick-area"></div>
+      <div class="desk-status" id="desk-status"></div>
+      <div class="desk-search">
+        <label>Search a player to draft
+          <div class="ac">
+            <input type="text" id="demo-player" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="demo-ac-list" autocomplete="off" placeholder="Start typing a player name">
+            <ul class="ac-list" id="demo-ac-list" role="listbox" hidden></ul>
+          </div>
+        </label>
+        <button type="button" id="demo-review">Review pick</button>
+      </div>
       <div class="msg" id="demo-pick-msg" role="status"></div>
+
+      <div class="desk-grid">
+        <div class="desk-box pool" id="pool">
+          <h3>Available players <small id="pool-count"></small></h3>
+          <div class="pool-ctl">
+            <span>Position</span>
+            <button type="button" class="chip on" data-pos="">All</button>
+            <button type="button" class="chip" data-pos="F">F</button>
+            <button type="button" class="chip" data-pos="D">D</button>
+            <button type="button" class="chip" data-pos="G">G</button>
+            <label>Sort <select id="pool-sort">
+              <option value="fy">Fantasy pts (sheet)</option>
+              <option value="pts">Points</option>
+              <option value="g">Goals / Wins</option>
+              <option value="a">Assists / SO</option>
+              <option value="gp">Games played</option>
+              <option value="name">Name</option>
+            </select></label>
+            <label><input type="checkbox" id="pool-show-hidden"> Show hidden <span id="hidden-count"></span></label>
+          </div>
+          <div class="pool-scroll" id="pool-scroll"><table><thead><tr>
+            <th title="Compare (up to 3)">Cmp</th><th>Player</th>
+            <th class="n" title="Games played">GP</th><th class="n" title="Goals (goalies: wins)">G/W</th><th class="n" title="Assists (goalies: shutouts)">A/SO</th>
+            <th class="n">P</th><th class="n" title="Power-play goals">PPG</th><th class="n" title="Overtime goals">OTG</th><th class="n" title="Shots on goal">SOG</th><th class="n" title="Points per game">P/GP</th><th class="n" title="PlayerSummary 26 FyPts">FyPts</th><th></th>
+          </tr></thead><tbody id="pool-body"><tr><td colspan="12" class="demo-note">Loading players…</td></tr></tbody></table></div>
+          <div class="demo-note" style="margin-top:0.35rem;">Regular season stats from PlayerSummary. Check up to 3 players to compare them. Hide removes a player from this list (Show hidden brings them back). Saved in this browser only.</div>
+        </div>
+        <div class="desk-box">
+          <h3 id="build-title">Team build</h3>
+          <div id="build"></div>
+        </div>
+      </div>
+      <div class="desk-box cmp-box">
+        <h3>Compare <small id="cmp-count">0 / 3</small> <small>Click a card to review and submit</small></h3>
+        <div class="cmp-cards" id="cmp-cards"></div>
+      </div>
+
       <details class="log">
         <summary>Demo transaction log (draft picks would go straight into the log)</summary>
         <div id="demo-log"></div>
       </details>
     </section>
 
-    <div class="last-pick" id="last-pick"></div>
+    <dialog class="pick-modal" id="pick-modal" aria-labelledby="pick-modal-title">
+      <span class="demo-badge">Demo / prototype</span>
+      <h2 id="pick-modal-title">Confirm pick</h2>
+      <div id="pick-modal-body"></div>
+      <div class="msg" id="pick-modal-msg" role="status"></div>
+      <div class="actions">
+        <button type="button" id="pick-modal-cancel">Cancel</button>
+        <button type="button" class="primary" id="pick-modal-submit">Confirm &amp; submit pick (demo)</button>
+      </div>
+    </dialog>
+
 
     <div class="draft-toolbar">
       <button type="button" id="refresh">Refresh</button>
@@ -362,32 +492,110 @@
       return !isNaN(t) && t < Date.parse('12/31/2026');
     }
 
-    let lastPickNo = '';
+    // ---------------------------------------------------------------------
+    // Players (PlayerSummary, read-only public CSV) and NHL logos.
+    // ---------------------------------------------------------------------
+    // PlayerSummary, full export (gviz returns only 59 rows).
+    const PLAYERS_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=161856014';
+    const logoUrl = t => /^[A-Z]{3}$/.test(t) ? 'https://assets.nhle.com/logos/nhl/svg/' + t + '_light.svg' : '';
+    const nameKey = s => clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
+    const toFdg = p => { const v = clean(p).toUpperCase(); return !v ? '' : (v === 'D' || v === 'G') ? v : 'F'; };
+    const demoKey = s => clean(s).replace(/\s+/g, ' ');
+    const players = { list: [], byKey: new Map(), loaded: false };
+    const findByName = n => players.byKey.get(nameKey(n)) || null;
+    const ONERR_HIDE = ' onerror="this.remove()"';
+
+    async function loadPlayers() {
+      try {
+        const res = await fetch(PLAYERS_CSV);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = parseCsv(await res.text());
+        const hdr = rows[0].map(h => clean(h));
+        const ix = n => hdr.indexOf(n);
+        const c = { name: ix('FullName'), team: ix('n'), num: ix('SweaterNumber'), pos: ix('Position'), fdg: ix('Pos FDG'), ht: ix('HeightIN'), wt: ix('WeightLB'),
+          city: ix('City'), st: ix('State/Province'), ctry: ix('Country'), a: ix('SOs/Assists'), gp: ix('Games Played'), g: ix('Ws/Goals'), ot: ix('OTGoals'),
+          pts: ix('Points'), ppg: ix('PPGs'), sog: ix('Shots'), ptsg: ix('Pts/G'), fy: ix('26 FyPts') };
+        const IMG = 18; // PlayerSummary column S ("Headshot"): profile shot URL
+        const num = v => { const n = parseFloat(clean(v)); return isNaN(n) ? null : n; };
+        players.list = rows.slice(1).filter(r => clean(r[c.name])).map(r => {
+          const team = clean(r[c.team]).toUpperCase();
+          const img = clean(r[IMG]);
+          return {
+            name: clean(r[c.name]), key: nameKey(r[c.name]), team, num: clean(r[c.num]).replace(/\.0$/, ''),
+            fdg: toFdg(clean(r[c.fdg]) || r[c.pos]), height: clean(r[c.ht]), weight: clean(r[c.wt]),
+            home: [clean(r[c.city]), clean(r[c.st]) || clean(r[c.ctry])].filter(Boolean).join(', '),
+            img, logo: logoUrl(team), teamEntry: !!img && img === logoUrl(team),
+            gp: num(r[c.gp]), g: num(r[c.g]), a: num(r[c.a]), ot: num(r[c.ot]), pts: num(r[c.pts]), ppg: num(r[c.ppg]),
+            sog: num(r[c.sog]), ptsg: num(r[c.ptsg]), fy: num(r[c.fy]),
+          };
+        });
+        players.byKey = new Map(players.list.map(p => [p.key, p]));
+        players.loaded = true;
+      } catch (e) {
+        players.loaded = false;
+      }
+      if (lastRail) renderStatusWithClock(lastRail);
+      if (lastBlocks) renderBoard(lastBlocks, lastDrops);
+      prunePrefs();
+      renderDesk();
+    }
+
+    // The available-players list deliberately loads no images (text only), per Justin.
+    // Mini headshot + logo (board picks only). Team-goalie entries ("COL Goalies") use the team logo as their column S image,
+    // so only the logo is shown for them.
+    function miniMedia(p, team) {
+      const t = (p && p.team) || clean(team).toUpperCase();
+      const logo = logoUrl(t);
+      const hs = p && p.img && !p.teamEntry ? '<img loading="lazy" decoding="async" class="hs" src="' + escapeHtml(p.img) + '" alt=""' + ONERR_HIDE + '>' : '';
+      const lg = logo ? '<img loading="lazy" decoding="async" class="lg" src="' + logo + '" alt="' + escapeHtml(t) + '" title="' + escapeHtml(t) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'tm\',textContent:\'' + escapeHtml(t) + '\'}))">'
+        : (t ? '<span class="tm">' + escapeHtml(t) + '</span>' : '');
+      return hs + lg;
+    }
+    const fmtN = (v, d) => v === null || v === undefined ? '—' : (d ? Number(v).toFixed(d) : String(Math.round(v * 100) / 100));
+    function statPairs(p) {
+      const h = Number(p.height);
+      const out = [];
+      if (h) out.push("H: " + Math.floor(h / 12) + "' " + (h % 12) + '"');
+      if (p.weight) out.push('W: ' + p.weight);
+      if (p.gp !== null) out.push('GP: ' + fmtN(p.gp));
+      if (p.fdg === 'G') { out.push('Wins: ' + fmtN(p.g)); out.push('SO: ' + fmtN(p.a)); }
+      else { out.push('G: ' + fmtN(p.g)); out.push('A: ' + fmtN(p.a)); out.push('P: ' + fmtN(p.pts)); out.push('PPG: ' + fmtN(p.ppg)); out.push('OTG: ' + fmtN(p.ot)); out.push('SOG: ' + fmtN(p.sog)); }
+      if (p.fy !== null) out.push('FyPts: ' + fmtN(p.fy));
+      return out;
+    }
+
+    // ---------------------------------------------------------------------
+    // Status strip (In Hole / On Deck / On Clock / Last Pick) and board.
+    // ---------------------------------------------------------------------
+    let lastPickNo = '', lastPickName = '', lastRail = null, lastBlocks = null, lastDrops = {};
+
+    // Last Pick card: name, F/D/G, number, team and hometown from Vw: Draft; profile shot (column S),
+    // logo and stats from PlayerSummary.
+    function lastPickCard(rail) {
+      if (!rail.lastPick) return '<div class="status-card lp"><div class="k">Last Pick</div><div class="v">—</div></div>';
+      const p = findByName(rail.lastPick);
+      const team = (p && p.team) || clean(rail.lastTeam).toUpperCase();
+      const logo = logoUrl(team);
+      const shot = p && p.img ? p.img : '';
+      const media = '<div class="lp-media">' +
+        (shot ? '<img loading="lazy" decoding="async" class="hs" src="' + escapeHtml(shot) + '" alt="' + escapeHtml(rail.lastPick) + '"' + ONERR_HIDE + '>' : '') +
+        (logo && shot !== logo ? '<img loading="lazy" decoding="async" class="lg" src="' + logo + '" alt="' + escapeHtml(team) + ' logo"' + ONERR_HIDE + '>' : '') + '</div>';
+      const meta = [toFdg((p && p.fdg) || rail.lastPos), rail.lastNum || (p && p.num ? '#' + p.num : ''), team, rail.lastHome || (p && p.home)].filter(Boolean).join(' · ');
+      const stats = p ? statPairs(p).filter(s => !/^(PPG|SOG|OTG)/.test(s)) : [rail.lastHeight, rail.weight, rail.assists, rail.otgwg].filter(Boolean);
+      return '<div class="status-card lp"><div class="k">Last Pick' + (lastPickNo ? ' · #' + escapeHtml(lastPickNo) : '') + '</div>' +
+        '<div class="lp-card">' + media + '<div><div class="v">' + escapeHtml(rail.lastPick) + '</div>' +
+        '<div class="meta">' + escapeHtml(meta) + '</div>' +
+        '<div class="stats">' + stats.map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div></div></div></div>';
+    }
+
     function renderStatus(rail) {
       const cards = [
         ['In Hole', rail.inHole, ''],
         ['On Deck', rail.onDeck, ''],
         ['On Clock', rail.onClock || 'Draft complete', 'on-clock'],
-        ['Last Pick', rail.lastPick, ''],
       ];
       document.getElementById('status-strip').innerHTML = cards.map(([k, v, cls]) =>
-        '<div class="status-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + escapeHtml(v || '—') + '</div></div>').join('');
-    }
-
-    function renderLastPick(rail) {
-      const stats = [rail.lastHeight, rail.weight, rail.goals, rail.assists, rail.otgwg].filter(Boolean);
-      const meta = [toFdg(rail.lastPos), rail.lastNum, rail.lastTeam, rail.lastHome].filter(Boolean).join(' · ');
-      const build = !rail.onClock
-        ? '<p class="lp-meta">Draft complete.</p>'
-        : rail.build.length
-        ? '<ul class="build-list">' + rail.build.map(b => '<li><span>#' + escapeHtml(b.no) + '</span><span>' + escapeHtml(b.fdg) + '</span><span>' + escapeHtml(b.team) + '</span><span>' + escapeHtml(b.player || '—') + '</span></li>').join('') + '</ul>'
-        : '<p class="lp-meta">No upcoming picks for this team.</p>';
-      document.getElementById('last-pick').innerHTML =
-        '<div class="panel"><h2>Last Pick</h2><div class="lp-name">' + escapeHtml(rail.lastPick || '—') + '</div>' +
-        '<div class="lp-meta">' + escapeHtml(meta) + '</div>' +
-        (stats.length ? '<div class="lp-stats">' + stats.map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div>' : '') + '</div>' +
-        '<div class="panel"><h2>' + escapeHtml((rail.buildTitle || '').trim() || 'Team Build') + '</h2>' + build +
-        (rail.avgClock ? '<div class="lp-meta">Average time on the clock: ' + escapeHtml(rail.avgClock) + '</div>' : '') + '</div>';
+        '<div class="status-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + escapeHtml(v || '—') + '</div></div>').join('') + lastPickCard(rail);
     }
 
     let mobileRound = null;
@@ -399,15 +607,15 @@
         const picks = b.picks.map(p => {
           const dropped = isDropped(drops[p.no]);
           const cls = ['pick', p.player ? '' : 'empty', dropped ? 'dropped' : '', p.player && p.player === lastPickName && p.no === lastPickNo ? 'is-last' : ''].filter(Boolean).join(' ');
+          const pl = p.player ? findByName(p.player) : null;
           return '<div class="' + cls + '"><div class="no">' + escapeHtml(p.no) + '</div><div>' +
             '<div class="mgr">' + escapeHtml(p.manager || '—') + '</div>' +
             '<div class="pl"><span class="pos pos-' + escapeHtml(toFdg(p.pos)) + '">' + escapeHtml(toFdg(p.pos)) + '</span>' +
-            '<span class="name">' + escapeHtml(p.player || 'Open') + '</span>' +
-            (p.team ? '<span class="tm">' + escapeHtml(p.team) + '</span>' : '') + '</div></div></div>';
+            '<span class="name" title="' + escapeHtml(p.player || '') + '">' + escapeHtml(p.player || 'Open') + '</span>' +
+            (p.team ? '<span class="pm">' + miniMedia(pl, p.team) + '</span>' : '') + '</div></div></div>';
         }).join('');
         return '<section class="round' + (/^Extras/i.test(b.label) ? ' extras' : '') + '" data-idx="' + i + '"><h3><span>' + escapeHtml(b.label) + '</span><small>' + filled + '/' + b.picks.length + '</small></h3>' + picks + '</section>';
       }).join('');
-
       const tabs = document.getElementById('round-tabs');
       tabs.innerHTML = '<button type="button" data-idx="all">All</button>' + blocks.map((b, i) => '<button type="button" data-idx="' + i + '">' + escapeHtml(b.label) + '</button>').join('');
       applyMobileFilter();
@@ -426,7 +634,6 @@
       });
     }
 
-    let lastPickName = '';
     async function load() {
       const board = document.getElementById('board');
       try {
@@ -439,37 +646,25 @@
         let drops = {};
         if (cdRes && cdRes.ok) { try { drops = parseDropDates(parseCsv(await cdRes.text())); } catch (e) { drops = {}; } }
         lastPickName = rail.lastPick;
-        // Find the pick number of the last pick (highest filled pick whose player matches).
         lastPickNo = '';
         blocks.forEach(b => b.picks.forEach(p => { if (p.player && p.player === rail.lastPick) lastPickNo = p.no; }));
+        lastRail = rail; lastBlocks = blocks; lastDrops = drops;
         demoSyncBoard(blocks, rail);
         renderStatusWithClock(rail);
-        renderLastPick(rail);
         renderBoard(blocks, drops);
+        renderDesk();
         document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       } catch (e) {
         board.innerHTML = '<p>Could not load the draft board.</p>';
       }
     }
 
-    document.getElementById('refresh').addEventListener('click', load);
-    document.getElementById('round-tabs').addEventListener('click', e => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      mobileRound = btn.dataset.idx === 'all' ? null : btn.dataset.idx;
-      applyMobileFilter();
-    });
-    setInterval(() => { if (document.getElementById('auto').checked && !document.hidden) load(); }, REFRESH_MS);
-    load();
-
     // ---------------------------------------------------------------------
     // DEMO / PROTOTYPE ONLY.
-    // Manager sign-in (tucked into the top navigation), draft clock, and the
-    // Submit pick box with player autocomplete, validation and a player preview.
-    // Nothing here calls the Apps Script or writes to the Google Sheet.
-    // The demo passphrase list lives in this page only for the prototype. In the
-    // real version the Apps Script checks passphrases against a private sheet tab
-    // and issues the token (see league-apps-script-proposed.js, not deployed).
+    // Manager sign-in (top navigation), draft clock, next pick desk (available players,
+    // compare up to 3, hide players, search) and the confirm pop-out.
+    // Nothing here calls the Apps Script or writes to the Google Sheet. Choices are kept in
+    // this browser (localStorage / sessionStorage) only.
     // ---------------------------------------------------------------------
     const DEMO_PASSPHRASES = {
       'Philly': 'demo-philly',
@@ -484,14 +679,16 @@
       'Elias 🇸🇪': 'demo-elias',
     };
     const DEMO_SESSION_KEY = 'cupheadsDemoManager';
-    // Rule Book C 2.6 "Draft clock (minutes)" = "1 min" (every league year, 2022-2027).
+    const PREFS_KEY = 'cupheadsDemoDeskPrefs:';
+    // Rule Book C 2.6 "Draft clock (minutes)" = "1 min".
     const DRAFT_CLOCK_SECONDS = 60;
-    const PLAYERS_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=161856014'; // PlayerSummary, full export (gviz returns only 59 rows)
+    // Rule Book C 1.2-1.4: 5 forwards, 3 defensemen, 1 goalie tandem.
+    const ROSTER_NEED = { F: 5, D: 3, G: 1 };
 
     const demo = {
-      session: null, clockTeam: '', liveClock: '', picks: [], nextPick: null, log: [],
-      clockStart: 0, clockKey: null, players: [], playersLoaded: false, drafted: new Set(),
-      typed: '', selected: null, activeIdx: -1, matches: [],
+      session: null, clockTeam: '', liveClock: '', simTeam: '', simInit: false, picks: [], nextPick: null, log: [],
+      clockStart: 0, clockKey: null, drafted: new Set(), matches: [], activeIdx: -1,
+      prefs: { cmp: [], hidden: [] }, pos: '', sort: 'fy', showHidden: false, modalPlayer: null,
     };
 
     function demoMsg(id, text, kind) {
@@ -505,11 +702,6 @@
       crypto.getRandomValues(a);
       return 'demo-' + [...a].map(b => b.toString(16).padStart(2, '0')).join('');
     }
-    const demoKey = s => clean(s).replace(/\s+/g, ' ');
-    const nameKey = s => clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
-    const toFdg = p => { const v = clean(p).toUpperCase(); return !v ? '' : (v === 'D' || v === 'G') ? v : 'F'; };
-
-    // Demo manager session shared with the Trades & Free Agency page (same browser tab only).
     function loadSession() {
       try {
         const s = JSON.parse(sessionStorage.getItem(DEMO_SESSION_KEY) || 'null');
@@ -522,6 +714,21 @@
         else sessionStorage.removeItem(DEMO_SESSION_KEY);
       } catch (e) { /* ignore */ }
     }
+    // Compare + hidden lists, per signed-in team (or "guest"), in localStorage.
+    const prefsKey = () => PREFS_KEY + (demo.session ? demo.session.team : 'guest');
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(prefsKey()) || 'null');
+        demo.prefs = { cmp: (p && Array.isArray(p.cmp) ? p.cmp : []).slice(0, 3), hidden: p && Array.isArray(p.hidden) ? p.hidden : [] };
+      } catch (e) { demo.prefs = { cmp: [], hidden: [] }; }
+    }
+    function savePrefs() { try { localStorage.setItem(prefsKey(), JSON.stringify(demo.prefs)); } catch (e) { /* ignore */ } }
+    // Drop compare picks that have been drafted since.
+    function prunePrefs() {
+      const before = demo.prefs.cmp.length;
+      demo.prefs.cmp = demo.prefs.cmp.filter(k => !demo.drafted.has(k));
+      if (demo.prefs.cmp.length !== before) savePrefs();
+    }
 
     function demoInitTeams() {
       const teams = Object.keys(DEMO_PASSPHRASES);
@@ -531,32 +738,7 @@
         teams.map(t => '<li>' + escapeHtml(t) + ': <code>' + escapeHtml(DEMO_PASSPHRASES[t]) + '</code></li>').join('') + '</ul>';
     }
 
-    // Player list from PlayerSummary (read-only public CSV).
-    async function loadPlayers() {
-      try {
-        const res = await fetch(PLAYERS_CSV);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rows = parseCsv(await res.text());
-        const hdr = rows[0].map(h => clean(h));
-        const ix = n => hdr.indexOf(n);
-        const iName = ix('FullName'), iTeam = ix('n'), iNum = ix('SweaterNumber'), iPos = ix('Position'), iFdg = ix('Pos FDG');
-        const iHt = ix('HeightIN'), iWt = ix('WeightLB'), iCity = ix('City'), iSt = ix('State/Province'), iCtry = ix('Country');
-        const iImg = 18; // PlayerSummary column S (header "Headshot"): profile shot URL
-        const iA = ix('SOs/Assists'), iG = ix('Ws/Goals'), iOt = ix('OTGoals'), iAvail = ix('Availability');
-        demo.players = rows.slice(1).filter(r => clean(r[iName])).map(r => ({
-          name: clean(r[iName]), key: nameKey(r[iName]), team: clean(r[iTeam]), num: clean(r[iNum]).replace(/\.0$/, ''),
-          pos: clean(r[iPos]), fdg: toFdg(clean(r[iFdg]) || r[iPos]), height: clean(r[iHt]), weight: clean(r[iWt]),
-          home: [clean(r[iCity]), clean(r[iSt]) || clean(r[iCtry])].filter(Boolean).join(', '),
-          img: clean(r[iImg]), assists: clean(r[iA]), goals: clean(r[iG]), ot: clean(r[iOt]), avail: clean(r[iAvail]),
-        }));
-        demo.playersLoaded = true;
-      } catch (e) {
-        demo.playersLoaded = false;
-      }
-      demoRender();
-    }
-
-    // Called after every board load. Works out the next open pick and the drafted players.
+    // Called after every board load.
     function demoSyncBoard(blocks, rail) {
       const all = [];
       blocks.forEach(b => b.picks.forEach(p => all.push(p)));
@@ -565,36 +747,22 @@
       demo.nextPick = all.find(p => !p.player && p.manager) || null;
       demo.drafted = new Set(all.filter(p => p.player).map(p => nameKey(p.player)));
       demo.log.forEach(x => demo.drafted.add(nameKey(x.player)));
-      const sel = document.getElementById('demo-clock');
-      const teams = Object.keys(DEMO_PASSPHRASES);
-      if (sel) {
-        const prev = sel.value;
-        sel.innerHTML = '<option value="">Live sheet (' + escapeHtml(rail.onClock || 'draft complete') + ')</option>' +
-          teams.map(t => '<option value="' + escapeHtml(t) + '">Demo: ' + escapeHtml(t) + ' on the clock</option>').join('');
-        if (prev) sel.value = prev;
-        if (!sel.dataset.init) {
-          sel.dataset.init = '1';
-          // The 2026 draft is finished, so start the demo with a simulated team on the clock.
-          if (!rail.onClock) sel.value = (demo.nextPick && demo.nextPick.manager) || teams[0];
-        }
-      }
       demo.liveClock = rail.onClock;
       if (!demo.simInit) {
         demo.simInit = true;
-        // The 2026 draft is finished, so start the demo with a simulated team on the clock.
+        // If the live sheet has nobody on the clock, start the demo with a simulated team on the clock.
         if (!rail.onClock) demo.simTeam = (demo.nextPick && demo.nextPick.manager) || Object.keys(DEMO_PASSPHRASES)[0];
       }
       demo.clockTeam = demo.simTeam || rail.onClock || '';
       syncClockStart();
-      demoRender();
+      prunePrefs();
     }
 
-    // The demo clock starts when a team is put on the clock (page load, or the demo control changes).
+    // ---- Demo draft clock ----
     function syncClockStart() {
       const key = demo.clockTeam ? demoKey(demo.clockTeam) + '|' + (demo.nextPick ? demo.nextPick.no : '') : '';
       if (key !== demo.clockKey) { demo.clockKey = key; demo.clockStart = Date.now(); }
     }
-
     const fmtClock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
     function clockHtml() {
       if (!demo.clockTeam || !demo.clockStart) return '';
@@ -603,8 +771,8 @@
       const cls = left <= 0 ? 'over' : left <= 15 ? 'warn' : '';
       const main = left > 0 ? fmtClock(Math.ceil(left)) : '+' + fmtClock(-left);
       const lbl = left > 0 ? 'left on the clock' : 'over the draft clock';
-      return '<div class="clock ' + cls + '" id="demo-clock-timer"><span class="t">' + main + '</span><span class="lbl">' + lbl + '</span>' +
-        '<span class="src">Elapsed ' + fmtClock(elapsed) + ' · 1:00 draft clock (Rule Book 2.6)' + ' · demo clock' + '</span></div>';
+      return '<div class="clock ' + cls + '"><span class="t">' + main + '</span><span class="lbl">' + lbl + '</span>' +
+        '<span class="src">Elapsed ' + fmtClock(elapsed) + ' · 1:00 draft clock (Rule Book 2.6) · demo clock</span></div>';
     }
     function tickClock() {
       const card = document.querySelector('#status-strip .status-card.on-clock');
@@ -615,202 +783,286 @@
       if (old) old.outerHTML = html; else card.insertAdjacentHTML('beforeend', html);
     }
     setInterval(tickClock, 500);
-
-    function clockControlHtml() {
-      const simulated = !!demo.simTeam;
-      const note = demo.clockTeam
-        ? (simulated ? 'Demo: the live sheet says the draft is ' + (demo.liveClock ? 'in progress' : 'complete') + '.' : 'Live sheet.')
-        : 'Live sheet: no team is on the clock (draft complete).';
-      return '<div class="clock-ctl"><span class="demo-badge">Demo</span>' +
-        '<select id="demo-clock" aria-label="Demo control: put a team on the clock"></select>' +
-        '<button type="button" id="demo-clock-restart" title="Restart the demo clock">Restart clock</button>' +
-        '<span>' + escapeHtml(note) + '</span></div>';
-    }
-
     function renderStatusWithClock(rail) {
       renderStatus(rail);
       const card = document.querySelector('#status-strip .status-card.on-clock');
       if (!card) return;
       if (demo.clockTeam) {
         const v = card.querySelector('.v');
-        if (v && !rail.onClock) v.textContent = demo.clockTeam;
-        const sub = document.createElement('div');
-        sub.className = 'sub';
-        sub.textContent = demo.nextPick ? 'Pick #' + demo.nextPick.no + (!rail.onClock ? ' (demo)' : '') : '';
-        if (sub.textContent) card.appendChild(sub);
+        if (v) v.textContent = demo.clockTeam;
+        if (demo.nextPick) card.insertAdjacentHTML('beforeend', '<div class="sub">Pick #' + escapeHtml(demo.nextPick.no) + (demo.simTeam ? ' (demo)' : '') + '</div>');
       }
-      card.insertAdjacentHTML('beforeend', clockControlHtml());
-      // Re-fill the control after it was re-created.
-      const sel = document.getElementById('demo-clock');
       const teams = Object.keys(DEMO_PASSPHRASES);
-      sel.innerHTML = '<option value="">Live sheet (' + escapeHtml(demo.liveClock || 'draft complete') + ')</option>' +
-        teams.map(t => '<option value="' + escapeHtml(t) + '">Demo: ' + escapeHtml(t) + ' on the clock</option>').join('');
-      const want = demo.clockTeam && demoKey(demo.clockTeam) !== demoKey(demo.liveClock) ? teams.find(t => demoKey(t) === demoKey(demo.clockTeam)) : '';
-      sel.value = want || '';
-      sel.dataset.init = '1';
+      const note = demo.simTeam ? 'Demo: the live sheet says ' + (demo.liveClock ? demo.liveClock + ' is on the clock.' : 'the draft is complete.') : 'Live sheet.';
+      card.insertAdjacentHTML('beforeend', '<div class="clock-ctl"><span class="demo-badge">Demo</span>' +
+        '<select id="demo-clock" aria-label="Demo control: put a team on the clock"><option value="">Live sheet (' + escapeHtml(demo.liveClock || 'draft complete') + ')</option>' +
+        teams.map(t => '<option value="' + escapeHtml(t) + '">Demo: ' + escapeHtml(t) + ' on the clock</option>').join('') + '</select>' +
+        '<button type="button" id="demo-clock-restart">Restart clock</button><span>' + escapeHtml(note) + '</span></div>');
+      document.getElementById('demo-clock').value = demo.simTeam || '';
       tickClock();
     }
 
-    // ---- Player autocomplete, validation and preview ----
-    function findPlayer(text) {
-      const k = nameKey(text);
-      return demo.players.find(p => p.key === k) || null;
-    }
-    function isDrafted(p) { return demo.drafted.has(p.key); }
-
-    function suggestions(text) {
-      const k = nameKey(text);
-      if (!k) return [];
-      const starts = [], contains = [];
-      demo.players.forEach(p => {
-        if (p.key.startsWith(k)) starts.push(p);
-        else if (p.key.split(' ').some(w => w.startsWith(k)) || p.key.includes(k)) contains.push(p);
-      });
-      const byName = (a, b) => a.name.localeCompare(b.name);
-      return starts.sort(byName).concat(contains.sort(byName)).slice(0, 8);
-    }
-
-    // NHL team logo from Justin's template. Team-goalie entries (e.g. "COL Goalies") already use the
-    // team logo as their column S image, so the logo is not repeated beside it.
-    function logoHtml(p) {
-      const t = clean(p.team).toUpperCase();
-      if (!/^[A-Z]{3}$/.test(t)) return '';
-      const url = 'https://assets.nhle.com/logos/nhl/svg/' + t + '_light.svg';
-      if (clean(p.img) === url) return '';
-      return '<img class="logo" src="' + url + '" alt="' + escapeHtml(t) + ' logo" title="' + escapeHtml(t) + '" onerror="this.remove()">';
-    }
-
-    function previewHtml() {
-      const p = demo.selected;
-      if (!p) {
-        const typed = clean(demo.typed);
-        if (typed) return '<div class="pthumb empty" id="demo-preview"><div class="k">Player preview</div>No player named "' + escapeHtml(typed) + '" in the player list. Pick a name from the suggestions.</div>';
-        return '<div class="pthumb empty" id="demo-preview"><div class="k">Player preview</div>Start typing a player name. The preview loads once a player is chosen, like the Last Pick card on Vw: Draft.</div>';
-      }
-      const taken = isDrafted(p);
-      const h = Number(p.height);
-      const height = h ? 'H: ' + Math.floor(h / 12) + "' " + (h % 12) + '"' : '';
+    // ---- Player preview card (same layout as the v3 preview) ----
+    function previewHtml(p, opts) {
+      opts = opts || {};
+      const taken = demo.drafted.has(p.key);
       const meta = [p.fdg, p.num ? '#' + p.num : '', p.team, p.home].filter(Boolean).join(' · ');
-      const stats = [height, p.weight ? 'W: ' + p.weight : '', p.goals !== '' ? 'G: ' + p.goals : '', p.assists !== '' ? 'A: ' + p.assists : '', p.ot !== '' ? 'OTGWG: ' + p.ot : ''].filter(Boolean);
-      return '<div class="pthumb" id="demo-preview" data-player="' + escapeHtml(p.name) + '">' +
-        '<div class="pmedia"><div class="shot">' + (p.img ? '<img class="ph" src="' + escapeHtml(p.img) + '" alt="' + escapeHtml(p.name) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph ph-none\',textContent:\'No photo\'}))">' : '<div class="ph ph-none">No photo</div>') + '</div>' + logoHtml(p) + '</div>' +
-        '<div><div class="k">Player preview · review before submitting</div>' +
+      const logo = p.logo && !p.teamEntry ? '<img loading="lazy" decoding="async" class="logo" src="' + p.logo + '" alt="' + escapeHtml(p.team) + ' logo"' + ONERR_HIDE + '>' : '';
+      const shot = p.img ? '<img loading="lazy" decoding="async" class="ph" src="' + escapeHtml(p.img) + '" alt="' + escapeHtml(p.name) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph ph-none\',textContent:\'No photo\'}))">' : '<div class="ph ph-none">No photo</div>';
+      return '<div class="pthumb" data-player="' + escapeHtml(p.name) + '">' +
+        '<div class="pmedia"><div class="shot">' + shot + '</div>' + logo + '</div>' +
+        '<div>' + (opts.label ? '<div class="k">' + escapeHtml(opts.label) + '</div>' : '') +
         '<div class="nm">' + escapeHtml(p.name) + '</div>' +
         '<div class="meta"><span class="pos pos-' + escapeHtml(p.fdg) + '">' + escapeHtml(meta) + '</span></div>' +
-        '<div class="stats">' + stats.map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div>' +
-        (taken
-          ? '<div class="flag err">Already drafted. Choose another player.</div>'
-          : '<div class="flag ok">Available. Check the details, then Submit pick.</div>') +
+        '<div class="stats">' + statPairs(p).map(s => '<span>' + escapeHtml(s) + '</span>').join('') + '</div>' +
+        (taken ? '<div class="flag err">Already drafted.</div>' : (opts.tap ? '<div class="tap">Click to review and submit</div>' : '')) +
         '</div></div>';
     }
 
-    function renderPreview() {
-      const holder = document.getElementById('demo-preview-holder');
-      if (holder) holder.innerHTML = previewHtml();
-      const btn = document.getElementById('demo-submit');
-      if (btn) btn.disabled = !(demo.selected && !isDrafted(demo.selected));
+    // ---- Who can submit ----
+    const isMyTurn = () => !!(demo.session && demo.clockTeam && demoKey(demo.session.team) === demoKey(demo.clockTeam));
+    function turnText() {
+      const pickLabel = demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick';
+      if (!demo.clockTeam) return 'No team is on the clock.';
+      if (!demo.session) return '<strong>' + escapeHtml(demo.clockTeam) + '</strong> is on the clock for ' + escapeHtml(pickLabel) + '. Sign in as that team (Manager sign-in, top bar) to submit.';
+      if (!isMyTurn()) return 'Waiting for <strong>' + escapeHtml(demo.clockTeam) + '</strong> to pick (' + escapeHtml(pickLabel) + '). You can research and compare now; Submit unlocks when you are on the clock.';
+      return '<strong>You are on the clock</strong> for ' + escapeHtml(pickLabel) + '. Search a player or click a compare card to confirm your pick.';
     }
 
-    function renderSuggestions() {
-      const list = document.getElementById('demo-ac-list');
-      const input = document.getElementById('demo-player');
-      if (!list || !input) return;
-      demo.matches = suggestions(input.value);
-      if (!demo.matches.length || demo.selected) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
-      list.innerHTML = demo.matches.map((p, i) => '<li role="option" data-i="' + i + '" aria-selected="' + (i === demo.activeIdx) + '" class="' + (isDrafted(p) ? 'taken' : '') + '">' +
-        '<span>' + escapeHtml(p.name) + '</span><span class="m">' + escapeHtml([p.fdg, p.team].filter(Boolean).join(' · ')) + (isDrafted(p) ? ' · drafted' : '') + '</span></li>').join('');
-      list.hidden = false;
-      input.setAttribute('aria-expanded', 'true');
+    // ---- Next pick desk ----
+    function poolRows() {
+      const hidden = new Set(demo.prefs.hidden);
+      let list = players.list.filter(p => !demo.drafted.has(p.key));
+      if (demo.pos) list = list.filter(p => p.fdg === demo.pos);
+      if (!demo.showHidden) list = list.filter(p => !hidden.has(p.key));
+      const s = demo.sort;
+      const v = x => x === null ? -Infinity : x;
+      list.sort((a, b) => s === 'name' ? a.name.localeCompare(b.name) : (v(b[s]) - v(a[s])) || a.name.localeCompare(b.name));
+      return list;
     }
-
-    function choosePlayer(p) {
-      demo.selected = p;
-      demo.typed = p ? p.name : demo.typed;
-      demo.activeIdx = -1;
-      const input = document.getElementById('demo-player');
-      if (input && p) input.value = p.name;
-      const list = document.getElementById('demo-ac-list');
-      if (list) list.hidden = true;
-      renderPreview();
+    function renderPool() {
+      const body = document.getElementById('pool-body');
+      if (!players.loaded) { body.innerHTML = '<tr><td colspan="12" class="demo-note">Player list not loaded yet.</td></tr>'; return; }
+      const hidden = new Set(demo.prefs.hidden);
+      const cmp = new Set(demo.prefs.cmp);
+      const full = cmp.size >= 3;
+      const list = poolRows();
+      const avail = players.list.filter(p => !demo.drafted.has(p.key)).length;
+      document.getElementById('pool-count').textContent = list.length + ' shown · ' + avail + ' available';
+      document.getElementById('hidden-count').textContent = '(' + demo.prefs.hidden.filter(k => !demo.drafted.has(k)).length + ')';
+      const scroll = document.getElementById('pool-scroll');
+      const top = scroll.scrollTop;
+      body.innerHTML = list.length ? list.map(p => {
+        const isH = hidden.has(p.key), isC = cmp.has(p.key);
+        return '<tr data-key="' + escapeHtml(p.key) + '" class="' + (isH ? 'is-hidden ' : '') + (isC ? 'is-checked' : '') + '">' +
+          '<td><input type="checkbox" class="cmp" aria-label="Compare ' + escapeHtml(p.name) + '"' + (isC ? ' checked' : '') + (!isC && (full || isH) ? ' disabled' : '') + '></td>' +
+          '<td><div class="who"><div><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(p.fdg + ' · ' + p.team) + '</small></div></div></td>' +
+          '<td class="n">' + fmtN(p.gp) + '</td><td class="n">' + fmtN(p.g) + '</td><td class="n">' + fmtN(p.a) + '</td>' +
+          '<td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.pts)) + '</td><td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.ppg)) + '</td><td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.ot)) + '</td>' +
+          '<td class="n">' + (p.fdg === 'G' ? '—' : fmtN(p.sog)) + '</td><td class="n">' + (p.fdg === 'G' || p.ptsg === null ? '—' : fmtN(p.ptsg, 2)) + '</td><td class="n">' + fmtN(p.fy) + '</td>' +
+          '<td><button type="button" class="hide">' + (isH ? 'Unhide' : 'Hide') + '</button></td></tr>';
+      }).join('') : '<tr><td colspan="12" class="demo-note">No players match.</td></tr>';
+      scroll.scrollTop = top;
+      document.querySelectorAll('#pool .chip').forEach(b => b.classList.toggle('on', b.dataset.pos === demo.pos));
     }
-
-    // Resolve whatever is typed: exact name, or a single suggestion.
-    function resolveTyped() {
-      const input = document.getElementById('demo-player');
-      if (!input) return;
-      const exact = findPlayer(input.value);
-      if (exact) { choosePlayer(exact); return; }
-      const s = suggestions(input.value);
-      if (s.length === 1) { choosePlayer(s[0]); return; }
-      if (demo.activeIdx >= 0 && demo.matches[demo.activeIdx]) { choosePlayer(demo.matches[demo.activeIdx]); return; }
-      demo.selected = null;
-      demo.typed = input.value;
-      renderPreview();
-      if (clean(input.value)) demoMsg('demo-pick-msg', '"' + clean(input.value) + '" is not a valid player name. Choose a player from the list.', 'err');
+    function renderCompare() {
+      const box = document.getElementById('cmp-cards');
+      const list = demo.prefs.cmp.map(k => players.byKey.get(k)).filter(Boolean);
+      document.getElementById('cmp-count').textContent = list.length + ' / 3';
+      box.innerHTML = list.length ? list.map(p => '<div class="cmp-card" role="button" tabindex="0" data-key="' + escapeHtml(p.key) + '" aria-label="Review ' + escapeHtml(p.name) + '">' +
+        '<button type="button" class="x" title="Remove from compare" aria-label="Remove ' + escapeHtml(p.name) + ' from compare">×</button>' + previewHtml(p, { tap: true }) + '</div>').join('')
+        : '<p class="demo-note">Check up to 3 players in the list to compare them here.</p>';
     }
-
+    function renderBuild() {
+      const team = demo.session ? demo.session.team : demo.clockTeam;
+      document.getElementById('build-title').textContent = team ? team + ' team build' : 'Team build';
+      const el = document.getElementById('build');
+      if (!team) { el.innerHTML = '<p class="demo-note">Sign in to see your team build.</p>'; return; }
+      const mine = demo.picks.filter(p => p.player && demoKey(p.manager) === demoKey(team) && !isDropped(lastDrops[p.no]))
+        .map(p => ({ no: p.no, fdg: toFdg(p.pos), team: p.team, player: p.player }));
+      demo.log.filter(x => demoKey(x.team) === demoKey(team)).forEach(x => mine.push({ no: x.pick, fdg: x.pos, team: x.nhl, player: x.player + ' (demo)' }));
+      const n = { F: 0, D: 0, G: 0 };
+      mine.forEach(p => { if (n[p.fdg] !== undefined) n[p.fdg]++; });
+      el.innerHTML = '<div class="build-counts">' + ['F', 'D', 'G'].map(k => '<span class="' + (n[k] >= ROSTER_NEED[k] ? 'full' : 'need') + '">' + k + ' ' + n[k] + '/' + ROSTER_NEED[k] + '</span>').join('') +
+        '<span class="demo-note">Roster: 5 F, 3 D, 1 G (Rule Book C 1.2–1.4)</span></div>' +
+        (mine.length ? '<ul class="build-list">' + mine.map(b => '<li><span>#' + escapeHtml(b.no) + '</span><span>' + escapeHtml(b.fdg) + '</span><span>' + escapeHtml(b.team) + '</span><span>' + escapeHtml(b.player) + '</span></li>').join('') + '</ul>' : '<p class="demo-note">No picks yet.</p>');
+    }
+    function renderDesk() {
+      document.getElementById('desk-status').innerHTML = turnText();
+      renderPool();
+      renderCompare();
+      renderBuild();
+      document.getElementById('demo-log').innerHTML = demo.log.length
+        ? '<table><thead><tr><th>Pick</th><th>Team</th><th>Pos</th><th>Player</th><th>NHL</th><th>Time on clock</th></tr></thead><tbody>' +
+          demo.log.map(x => '<tr><td>' + escapeHtml(x.pick) + '</td><td>' + escapeHtml(x.team) + '</td><td>' + escapeHtml(x.pos) + '</td><td>' + escapeHtml(x.player) + '</td><td>' + escapeHtml(x.nhl) + '</td><td>' + escapeHtml(x.time) + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="demo-note">No demo picks yet.</p>';
+    }
     function demoRender() {
       const signed = !!demo.session;
-      const toggle = document.getElementById('mgr-toggle');
       document.getElementById('mgr-toggle-label').textContent = signed ? demo.session.team : 'Manager sign-in';
-      toggle.classList.toggle('signed', signed);
+      document.getElementById('mgr-toggle').classList.toggle('signed', signed);
       document.getElementById('demo-signin').hidden = signed;
       document.getElementById('demo-signed').hidden = !signed;
       if (signed) {
         document.getElementById('demo-who').textContent = demo.session.team;
         document.getElementById('demo-token').textContent = 'Demo session token ' + demo.session.token;
       }
-
-      const area = document.getElementById('demo-pick-area');
-      const pickLabel = demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick';
-      let html = '';
-      let form = false;
-      if (!demo.clockTeam) {
-        html = '<p class="demo-note">No team is on the clock, so no Submit pick box is shown.</p>';
-      } else if (!signed) {
-        html = '<p class="demo-note"><strong>' + escapeHtml(demo.clockTeam) + '</strong> is on the clock for ' + escapeHtml(pickLabel) + '. Use <strong>Manager sign-in</strong> in the top bar to sign in as that team.</p>';
-      } else if (demoKey(demo.session.team) !== demoKey(demo.clockTeam)) {
-        html = '<p class="demo-note">Waiting for <strong>' + escapeHtml(demo.clockTeam) + '</strong> to pick. The Submit pick box only appears for the team on the clock.</p>';
-      } else {
-        form = true;
-        html = '<div class="demo-desk">' +
-          '<form id="demo-pick-form" class="pick-box" autocomplete="off">' +
-          '<div class="demo-note">You are on the clock for ' + escapeHtml(pickLabel) + '.</div>' +
-          '<label>Player name<div class="ac">' +
-          '<input type="text" id="demo-player" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="demo-ac-list" placeholder="Start typing a player name" value="' + escapeHtml(demo.selected ? demo.selected.name : demo.typed) + '">' +
-          '<ul class="ac-list" id="demo-ac-list" role="listbox" hidden></ul></div></label>' +
-          (demo.playersLoaded ? '' : '<div class="demo-note">Player list not loaded yet.</div>') +
-          '<div class="pick-actions"><button type="button" id="demo-review">Review player</button>' +
-          '<button type="submit" class="primary" id="demo-submit" disabled>Submit pick (demo)</button></div>' +
-          '</form>' +
-          '<div id="demo-preview-holder">' + previewHtml() + '</div></div>';
-      }
-      // Keep what the manager typed across the 30-second board refresh.
-      const sig = form ? 'form' : html;
-      if (area.dataset.sig !== sig) { area.innerHTML = html; area.dataset.sig = sig; }
-      if (form) renderPreview();
-
-      document.getElementById('demo-log').innerHTML = demo.log.length
-        ? '<table><thead><tr><th>Pick</th><th>Team</th><th>Pos</th><th>Player</th><th>NHL</th><th>Time on clock</th></tr></thead><tbody>' +
-          demo.log.map(x => '<tr><td>' + escapeHtml(x.pick) + '</td><td>' + escapeHtml(x.team) + '</td><td>' + escapeHtml(x.pos) + '</td><td>' + escapeHtml(x.player) + '</td><td>' + escapeHtml(x.nhl) + '</td><td>' + escapeHtml(x.time) + '</td></tr>').join('') + '</tbody></table>'
-        : '<p class="demo-note">No demo picks yet.</p>';
+      renderDesk();
     }
 
-    // Status strip is re-rendered on every board load; add the clock and demo control after it.
+    // ---- Confirm pop-out ----
+    const modal = document.getElementById('pick-modal');
+    function openModal(p) {
+      demo.modalPlayer = p;
+      document.getElementById('pick-modal-body').innerHTML = previewHtml(p, { label: 'Review before submitting' });
+      const btn = document.getElementById('pick-modal-submit');
+      let msg = '', kind = '';
+      const taken = demo.drafted.has(p.key);
+      if (taken) { msg = p.name + ' is already drafted. Choose another player.'; kind = 'err'; }
+      else if (!demo.clockTeam) { msg = 'No team is on the clock, so picks cannot be submitted.'; kind = 'err'; }
+      else if (!demo.session) { msg = demo.clockTeam + ' is on the clock. Sign in as ' + demo.clockTeam + ' to submit.'; kind = 'err'; }
+      else if (!isMyTurn()) { msg = 'Waiting for ' + demo.clockTeam + ' to pick. Only the team on the clock can submit.'; kind = 'err'; }
+      else { msg = 'Submit ' + p.name + ' for ' + (demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick') + '? Demo only: nothing is written to the sheet.'; }
+      btn.disabled = !!kind;
+      demoMsg('pick-modal-msg', msg, kind);
+      if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+    }
+    function closeModal() { if (modal.open) modal.close(); demo.modalPlayer = null; }
+    document.getElementById('pick-modal-cancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.getElementById('pick-modal-submit').addEventListener('click', () => {
+      const p = demo.modalPlayer;
+      // Real version: POST { action: 'submitPick', token, player } and the Apps Script takes the team from
+      // the token and re-checks that this team is on the clock.
+      if (!p || !isMyTurn() || demo.drafted.has(p.key)) return;
+      const elapsed = (Date.now() - demo.clockStart) / 1000;
+      demo.log.push({ pick: demo.nextPick ? demo.nextPick.no : '', team: demo.session.team, pos: p.fdg, player: p.name, nhl: p.team, time: fmtClock(elapsed) });
+      demo.drafted.add(p.key);
+      prunePrefs();
+      closeModal();
+      document.getElementById('demo-player').value = '';
+      demoMsg('demo-pick-msg', 'Demo pick recorded on this page only: ' + p.name + ' (' + p.fdg + ', ' + p.team + ') in ' + fmtClock(elapsed) + '. Nothing was written to the sheet.', 'ok');
+      renderDesk();
+    });
+
+    // ---- Search with autocomplete + validation ----
+    function suggestions(text) {
+      const k = nameKey(text);
+      if (!k) return [];
+      const starts = [], contains = [];
+      players.list.forEach(p => {
+        if (p.key.startsWith(k)) starts.push(p);
+        else if (p.key.split(' ').some(w => w.startsWith(k)) || p.key.includes(k)) contains.push(p);
+      });
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      return starts.sort(byName).concat(contains.sort(byName)).slice(0, 8);
+    }
+    function renderSuggestions() {
+      const list = document.getElementById('demo-ac-list');
+      const input = document.getElementById('demo-player');
+      demo.matches = suggestions(input.value);
+      if (!demo.matches.length) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+      list.innerHTML = demo.matches.map((p, i) => {
+        const t = demo.drafted.has(p.key);
+        return '<li role="option" data-i="' + i + '" aria-selected="' + (i === demo.activeIdx) + '" class="' + (t ? 'taken' : '') + '">' +
+          '<span>' + escapeHtml(p.name) + '</span><span class="m">' + escapeHtml(p.fdg + ' · ' + p.team) + (t ? ' · drafted' : '') + '</span></li>';
+      }).join('');
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+    function choose(p) {
+      document.getElementById('demo-player').value = p.name;
+      document.getElementById('demo-ac-list').hidden = true;
+      demo.activeIdx = -1;
+      demoMsg('demo-pick-msg', '', '');
+      openModal(p);
+    }
+    function resolveTyped() {
+      const input = document.getElementById('demo-player');
+      const exact = findByName(input.value);
+      if (exact) return choose(exact);
+      if (demo.activeIdx >= 0 && demo.matches[demo.activeIdx]) return choose(demo.matches[demo.activeIdx]);
+      const s = suggestions(input.value);
+      if (s.length === 1) return choose(s[0]);
+      if (clean(input.value)) demoMsg('demo-pick-msg', '"' + clean(input.value) + '" is not a valid player name. Choose a player from the list.', 'err');
+    }
+    const searchInput = document.getElementById('demo-player');
+    searchInput.addEventListener('input', () => { demo.activeIdx = -1; demoMsg('demo-pick-msg', '', ''); renderSuggestions(); });
+    searchInput.addEventListener('keydown', e => {
+      const list = document.getElementById('demo-ac-list');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!demo.matches.length) renderSuggestions();
+        if (!demo.matches.length) return;
+        demo.activeIdx = e.key === 'ArrowDown' ? Math.min(demo.matches.length - 1, demo.activeIdx + 1) : Math.max(0, demo.activeIdx - 1);
+        renderSuggestions();
+      } else if (e.key === 'Enter') { e.preventDefault(); resolveTyped(); }
+      else if (e.key === 'Escape') list.hidden = true;
+    });
+    searchInput.addEventListener('blur', () => setTimeout(() => { document.getElementById('demo-ac-list').hidden = true; }, 150));
+    document.getElementById('demo-ac-list').addEventListener('mousedown', e => {
+      const li = e.target.closest('li');
+      if (!li) return;
+      e.preventDefault();
+      choose(demo.matches[Number(li.dataset.i)]);
+    });
+    document.getElementById('demo-review').addEventListener('click', resolveTyped);
+
+    // ---- Pool interactions ----
+    document.getElementById('pool').addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (chip) { demo.pos = chip.dataset.pos; renderPool(); return; }
+      const hideBtn = e.target.closest('button.hide');
+      if (hideBtn) {
+        const key = hideBtn.closest('tr').dataset.key;
+        const h = new Set(demo.prefs.hidden);
+        if (h.has(key)) h.delete(key); else { h.add(key); demo.prefs.cmp = demo.prefs.cmp.filter(k => k !== key); }
+        demo.prefs.hidden = [...h];
+        savePrefs();
+        renderPool(); renderCompare();
+      }
+    });
+    document.getElementById('pool').addEventListener('change', e => {
+      if (e.target.id === 'pool-sort') { demo.sort = e.target.value; renderPool(); return; }
+      if (e.target.id === 'pool-show-hidden') { demo.showHidden = e.target.checked; renderPool(); return; }
+      if (e.target.classList.contains('cmp')) {
+        const key = e.target.closest('tr').dataset.key;
+        let cmp = demo.prefs.cmp.filter(k => k !== key);
+        if (e.target.checked) {
+          if (cmp.length >= 3) { e.target.checked = false; demoMsg('demo-pick-msg', 'You can compare up to 3 players. Uncheck one first.', 'err'); return; }
+          cmp.push(key);
+        }
+        demo.prefs.cmp = cmp;
+        savePrefs();
+        renderPool(); renderCompare();
+      }
+    });
+    const cmpBox = document.getElementById('cmp-cards');
+    cmpBox.addEventListener('click', e => {
+      const card = e.target.closest('.cmp-card');
+      if (!card) return;
+      if (e.target.closest('.x')) {
+        demo.prefs.cmp = demo.prefs.cmp.filter(k => k !== card.dataset.key);
+        savePrefs(); renderPool(); renderCompare();
+        return;
+      }
+      const p = players.byKey.get(card.dataset.key);
+      if (p) openModal(p);
+    });
+    cmpBox.addEventListener('keydown', e => {
+      const card = e.target.closest('.cmp-card');
+      if (card && (e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); const p = players.byKey.get(card.dataset.key); if (p) openModal(p); }
+    });
 
     // ---- Navigation sign-in panel ----
     const mgrToggle = document.getElementById('mgr-toggle');
     const mgrPanel = document.getElementById('mgr-panel');
     mgrPanel.hidden = true;
-    function setPanel(open) {
-      mgrPanel.hidden = !open;
-      mgrToggle.setAttribute('aria-expanded', String(open));
-    }
+    function setPanel(open) { mgrPanel.hidden = !open; mgrToggle.setAttribute('aria-expanded', String(open)); }
     mgrToggle.addEventListener('click', e => { e.stopPropagation(); setPanel(mgrPanel.hidden); });
     mgrPanel.addEventListener('click', e => e.stopPropagation());
     document.addEventListener('click', () => setPanel(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setPanel(false); });
-
     document.getElementById('demo-signin').addEventListener('submit', e => {
       e.preventDefault();
       const team = document.getElementById('demo-team').value;
@@ -819,6 +1071,7 @@
       if (DEMO_PASSPHRASES[team] !== pass) { document.getElementById('demo-pass').value = ''; demoMsg('demo-signin-msg', 'Team or passphrase not recognized.', 'err'); return; }
       demo.session = { team, token: demoToken() };
       saveSession();
+      loadPrefs(); prunePrefs();
       document.getElementById('demo-pass').value = '';
       demoMsg('demo-signin-msg', 'Signed in (demo).', 'ok');
       demoRender();
@@ -827,26 +1080,20 @@
     document.getElementById('demo-signout').addEventListener('click', () => {
       demo.session = null;
       saveSession();
-      demo.selected = null; demo.typed = '';
+      loadPrefs();
       demoMsg('demo-signin-msg', '', '');
       demoRender();
     });
 
-    // Demo clock control lives inside the On Clock card, which is re-rendered, so listen on the strip.
+    // Demo clock control (inside the On Clock card, which is re-rendered).
     document.getElementById('status-strip').addEventListener('change', e => {
       if (e.target.id !== 'demo-clock') return;
       demo.simTeam = e.target.value || '';
       demo.clockTeam = demo.simTeam || demo.liveClock || '';
       demo.clockKey = null;
       syncClockStart();
-      demo.selected = null; demo.typed = '';
-      demoMsg('demo-pick-msg', '', '');
-      const area = document.getElementById('demo-pick-area');
-      area.dataset.sig = '';
-      const card = document.querySelector('#status-strip .status-card.on-clock .v');
-      if (card) card.textContent = demo.clockTeam || demo.liveClock || 'Draft complete';
-      demoRender();
-      tickClock();
+      if (lastRail) renderStatusWithClock(lastRail);
+      renderDesk();
     });
     document.getElementById('status-strip').addEventListener('click', e => {
       if (e.target.id !== 'demo-clock-restart') return;
@@ -854,78 +1101,20 @@
       tickClock();
     });
 
-    const pickArea = document.getElementById('demo-pick-area');
-    pickArea.addEventListener('input', e => {
-      if (e.target.id !== 'demo-player') return;
-      demo.typed = e.target.value;
-      demo.selected = null;
-      demo.activeIdx = -1;
-      demoMsg('demo-pick-msg', '', '');
-      // Auto-finish preview when the typed text is exactly a player name.
-      const exact = findPlayer(e.target.value);
-      if (exact) { choosePlayer(exact); return; }
-      renderSuggestions();
-      renderPreview();
+    document.getElementById('refresh').addEventListener('click', load);
+    document.getElementById('round-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      mobileRound = btn.dataset.idx === 'all' ? null : btn.dataset.idx;
+      applyMobileFilter();
     });
-    pickArea.addEventListener('keydown', e => {
-      if (e.target.id !== 'demo-player') return;
-      const list = document.getElementById('demo-ac-list');
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (!demo.matches.length) renderSuggestions();
-        if (!demo.matches.length) return;
-        demo.activeIdx = e.key === 'ArrowDown' ? Math.min(demo.matches.length - 1, demo.activeIdx + 1) : Math.max(0, demo.activeIdx - 1);
-        renderSuggestions();
-      } else if (e.key === 'Enter') {
-        e.preventDefault(); // Enter reviews the player; it does not submit the pick.
-        resolveTyped();
-      } else if (e.key === 'Escape' && list) {
-        list.hidden = true;
-      } else if (e.key === 'Tab' && list && !list.hidden && demo.matches.length) {
-        choosePlayer(demo.matches[Math.max(0, demo.activeIdx)]);
-      }
-    });
-    pickArea.addEventListener('focusout', e => {
-      if (e.target.id !== 'demo-player') return;
-      setTimeout(() => {
-        const list = document.getElementById('demo-ac-list');
-        if (list) list.hidden = true;
-        const input = document.getElementById('demo-player');
-        if (input && clean(input.value) && !demo.selected) resolveTyped();
-      }, 150);
-    });
-    pickArea.addEventListener('mousedown', e => {
-      const li = e.target.closest('#demo-ac-list li');
-      if (!li) return;
-      e.preventDefault();
-      choosePlayer(demo.matches[Number(li.dataset.i)]);
-    });
-    pickArea.addEventListener('click', e => {
-      if (e.target.id === 'demo-review') resolveTyped();
-    });
-    pickArea.addEventListener('submit', e => {
-      if (e.target.id !== 'demo-pick-form') return;
-      e.preventDefault();
-      // Real version: POST { action: 'submitPick', token, player } and the script takes the team from the token
-      // and re-checks that this team is on the clock.
-      if (!demo.session || demoKey(demo.session.team) !== demoKey(demo.clockTeam)) { demoMsg('demo-pick-msg', 'Only the team on the clock can submit.', 'err'); return; }
-      const input = document.getElementById('demo-player');
-      if (!demo.selected && input) resolveTyped();
-      const p = demo.selected;
-      if (!p) { demoMsg('demo-pick-msg', 'Choose a valid player from the list before submitting.', 'err'); return; }
-      if (isDrafted(p)) { demoMsg('demo-pick-msg', p.name + ' is already drafted. Choose another player.', 'err'); return; }
-      const elapsed = (Date.now() - demo.clockStart) / 1000;
-      demo.log.push({ pick: demo.nextPick ? demo.nextPick.no : '', team: demo.session.team, pos: p.fdg, player: p.name, nhl: p.team, time: fmtClock(elapsed) });
-      demo.drafted.add(p.key);
-      demo.selected = null; demo.typed = '';
-      pickArea.dataset.sig = '';
-      demoMsg('demo-pick-msg', 'Demo pick recorded on this page only: ' + p.name + ' (' + p.fdg + ', ' + p.team + ') in ' + fmtClock(elapsed) + '. Nothing was written to the sheet.', 'ok');
-      demoRender();
-    });
+    setInterval(() => { if (document.getElementById('auto').checked && !document.hidden) load(); }, REFRESH_MS);
 
     loadSession();
+    loadPrefs();
     demoInitTeams();
     demoRender();
+    load();
     loadPlayers();
   </script>
 </body>
