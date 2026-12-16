@@ -225,7 +225,12 @@
     .pool tr.is-hidden td { opacity: 0.45; }
     .pool tr.is-checked td { background: rgba(143, 211, 255, 0.07); }
     .pool .hide { margin: 0; padding: 0.1rem 0.5rem; font-size: 0.75rem; }
-    .cmp-box { margin-top: 0.8rem; }
+    .cmp-box { margin: 0.6rem 0 0.8rem; }
+    .cmp-hint { margin: -0.2rem 0 0.5rem; }
+    .add-cmp { border-color: var(--ice) !important; color: var(--ice) !important; }
+    .ac-list li .ac-cmp { margin: 0 0 0 0.4rem; padding: 0.05rem 0.55rem; font-size: 0.78rem; font-weight: 600; border-radius: 999px; border: 1px solid var(--ice); background: transparent; color: var(--ice); cursor: pointer; white-space: nowrap; align-self: center; }
+    .ac-list li .ac-cmp.on { background: var(--ice); color: #05070a; }
+    .ac-list li .ac-cmp:disabled { opacity: 0.45; cursor: not-allowed; }
     .cmp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
     .cmp-cards > p { grid-column: 1 / -1; margin: 0; }
     .cmp-card .pthumb .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 0.85rem; }
@@ -317,8 +322,14 @@
           </div>
         </label>
         <button type="button" id="demo-review">Review pick</button>
+        <button type="button" id="demo-add-cmp" class="add-cmp">+ Add to comparison</button>
       </div>
       <div class="msg" id="demo-pick-msg" role="status"></div>
+      <div class="desk-box cmp-box" id="cmp-box">
+        <h3>Compare <small id="cmp-count">0 / 3</small> <small>Click a card to review and submit</small></h3>
+        <p class="demo-note cmp-hint">Search a player above and click <strong>+ Compare</strong> (or <strong>+ Add to comparison</strong>), or check up to 3 players in the Available players list.</p>
+        <div class="cmp-cards" id="cmp-cards"></div>
+      </div>
 
       <div class="desk-grid">
         <div class="desk-box pool" id="pool">
@@ -361,10 +372,6 @@
           <div id="build"></div>
         </div>
       </div>
-      <div class="desk-box cmp-box">
-        <h3>Compare <small id="cmp-count">0 / 3</small> <small>Click a card to review and submit</small></h3>
-        <div class="cmp-cards" id="cmp-cards"></div>
-      </div>
 
       <details class="log">
         <summary>Demo transaction log (draft picks would go straight into the log)</summary>
@@ -379,6 +386,7 @@
       <div class="msg" id="pick-modal-msg" role="status"></div>
       <div class="actions">
         <button type="button" id="pick-modal-cancel">Cancel</button>
+        <button type="button" id="pick-modal-cmp" class="add-cmp">+ Add to comparison</button>
         <button type="button" class="primary" id="pick-modal-submit">Confirm &amp; submit pick (demo)</button>
       </div>
     </dialog>
@@ -914,7 +922,7 @@
       document.getElementById('cmp-count').textContent = list.length + ' / 3';
       box.innerHTML = list.length ? list.map(p => '<div class="cmp-card" role="button" tabindex="0" data-key="' + escapeHtml(p.key) + '" aria-label="Review ' + escapeHtml(p.name) + '">' +
         '<button type="button" class="x" title="Remove from compare" aria-label="Remove ' + escapeHtml(p.name) + ' from compare">×</button>' + previewHtml(p, { tap: true }) + '</div>').join('')
-        : '<p class="demo-note">Check up to 3 players in the list to compare them here.</p>';
+        : '<p class="demo-note">No players to compare yet. Search a player above and click <strong>+ Compare</strong>, or check up to 3 players in the Available players list.</p>';
     }
     function renderBuild() {
       const team = demo.session ? demo.session.team : demo.clockTeam;
@@ -967,11 +975,16 @@
       else if (!isMyTurn()) { msg = 'Waiting for ' + demo.clockTeam + ' to pick. Only the team on the clock can submit.'; kind = 'err'; }
       else { msg = 'Submit ' + p.name + ' for ' + (demo.nextPick ? 'pick #' + demo.nextPick.no : 'the next pick') + '? Demo only: nothing is written to the sheet.'; }
       btn.disabled = !!kind;
+      const cbtn = document.getElementById('pick-modal-cmp');
+      const inCmp = demo.prefs.cmp.includes(p.key);
+      cbtn.disabled = taken || inCmp || demo.prefs.cmp.length >= 3;
+      cbtn.textContent = inCmp ? 'In comparison' : (demo.prefs.cmp.length >= 3 ? 'Comparison full (3)' : '+ Add to comparison');
       demoMsg('pick-modal-msg', msg, kind);
       if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
     }
     function closeModal() { if (modal.open) modal.close(); demo.modalPlayer = null; }
     document.getElementById('pick-modal-cancel').addEventListener('click', closeModal);
+    document.getElementById('pick-modal-cmp').addEventListener('click', () => { const p = demo.modalPlayer; if (p && addToCompare(p)) closeModal(); });
     modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
     document.getElementById('pick-modal-submit').addEventListener('click', () => {
       const p = demo.modalPlayer;
@@ -1008,7 +1021,9 @@
       list.innerHTML = demo.matches.map((p, i) => {
         const t = demo.drafted.has(p.key);
         return '<li role="option" data-i="' + i + '" aria-selected="' + (i === demo.activeIdx) + '" class="' + (t ? 'taken' : '') + '">' +
-          '<span>' + escapeHtml(p.name) + '</span><span class="m">' + escapeHtml(p.fdg + ' · ' + p.team) + (t ? ' · drafted' : '') + '</span></li>';
+          '<span>' + escapeHtml(p.name) + '</span><span class="m">' + escapeHtml(p.fdg + ' · ' + p.team) + (t ? ' · drafted' : '') + '</span>' +
+          (t ? '' : (demo.prefs.cmp.includes(p.key) ? '<button type="button" class="ac-cmp on" tabindex="-1" data-i="' + i + '">In comparison</button>'
+            : '<button type="button" class="ac-cmp" tabindex="-1" data-i="' + i + '"' + (demo.prefs.cmp.length >= 3 ? ' disabled title="Comparison is full (3)"' : '') + '>+ Compare</button>')) + '</li>';
       }).join('');
       list.hidden = false;
       input.setAttribute('aria-expanded', 'true');
@@ -1047,9 +1062,37 @@
       const li = e.target.closest('li');
       if (!li) return;
       e.preventDefault();
+      const cb = e.target.closest('.ac-cmp');
+      if (cb) { if (!cb.disabled) { addToCompare(demo.matches[Number(cb.dataset.i)]); renderSuggestions(); } return; }
       choose(demo.matches[Number(li.dataset.i)]);
     });
     document.getElementById('demo-review').addEventListener('click', resolveTyped);
+    // Add a searched player to the comparison (up to 3). Same list the Cmp checkboxes use.
+    function addToCompare(p) {
+      if (!p) return false;
+      if (demo.drafted.has(p.key)) { demoMsg('demo-pick-msg', p.name + ' is already drafted, so he cannot be compared.', 'err'); return false; }
+      if (demo.prefs.cmp.includes(p.key)) { demoMsg('demo-pick-msg', p.name + ' is already in your comparison.', ''); return false; }
+      if (demo.prefs.cmp.length >= 3) { demoMsg('demo-pick-msg', 'You can compare up to 3 players. Remove one (×) first.', 'err'); return false; }
+      demo.prefs.cmp = demo.prefs.cmp.concat(p.key);
+      demo.prefs.hidden = demo.prefs.hidden.filter(k => k !== p.key);
+      savePrefs(); renderPool(); renderCompare();
+      demoMsg('demo-pick-msg', p.name + ' added to comparison (' + demo.prefs.cmp.length + ' / 3).', 'ok');
+      return true;
+    }
+    function typedPlayer() {
+      const input = document.getElementById('demo-player');
+      const exact = findByName(input.value);
+      if (exact) return exact;
+      if (demo.activeIdx >= 0 && demo.matches[demo.activeIdx]) return demo.matches[demo.activeIdx];
+      const s = suggestions(input.value);
+      return s.length === 1 ? s[0] : null;
+    }
+    document.getElementById('demo-add-cmp').addEventListener('click', () => {
+      const input = document.getElementById('demo-player');
+      const p = typedPlayer();
+      if (p) { addToCompare(p); document.getElementById('demo-ac-list').hidden = true; return; }
+      demoMsg('demo-pick-msg', clean(input.value) ? 'Choose one player from the search list, then click + Add to comparison.' : 'Type a player name first.', 'err');
+    });
 
     // ---- Pool interactions ----
     document.getElementById('pool').addEventListener('click', e => {

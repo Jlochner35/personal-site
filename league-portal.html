@@ -82,6 +82,7 @@
     .tf-head h2 { margin: 0; }
     .tf-note { font-size: 0.85rem; color: var(--ink-soft); }
     .tf-banner { position: sticky; top: 0.5rem; z-index: 20; margin: 0.8rem 0 1rem; background: #0c1118; border: 1px dashed #f5c26b; border-radius: 12px; padding: 0.75rem 1rem; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .tf-banner.form-open { position: static; }
     .tf-banner.signin-needed { border-color: var(--line); border-style: solid; }
     .tf-steps { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.9rem; margin: 0.3rem 0; }
     .tf-steps span.done { color: #8fe3a8; }
@@ -150,6 +151,48 @@
     .fa-table .po { color: var(--ice); }
     .fa-table td.po { font-weight: 700; }
     .fa-table td, .fa-table th { padding: 0.35rem 0.5rem; white-space: nowrap; }
+    .tf-how { margin: 0.6rem 0 0.8rem; padding: 0.6rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 0.9rem; }
+    .tf-how ul { margin: 0.35rem 0 0.4rem; padding-left: 1.1rem; }
+    .tf-how li { margin: 0.2rem 0; }
+    .tf-how .tf-note { margin: 0.2rem 0 0; }
+    .tf-alert { margin: 0.8rem 0; padding: 0.7rem 1rem; border: 2px solid #f5c26b; border-radius: 12px; background: rgba(245, 194, 107, 0.12); }
+    .tf-alert ul { margin: 0.35rem 0; padding-left: 1.1rem; }
+    .tf-alert li { margin: 0.25rem 0; }
+    .tf-alert button, .tf-req-acts button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.7rem; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin: 0; }
+    .tf-alert button { background: #f5c26b; color: #05070a; border-color: #f5c26b; }
+    .tf-req-acts { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+    .tf-req-acts button.ok { background: #8fe3a8; color: #05070a; border-color: #8fe3a8; }
+    .tf-req-acts button.no { border-color: #ff8a8a; color: #ff8a8a; }
+    .tf-req-acts button.ghost { background: none; color: var(--ice); border-color: transparent; text-decoration: underline; padding-left: 0.2rem; padding-right: 0.2rem; }
+    .tf-req-table tr.needs-me td { background: rgba(245, 194, 107, 0.1); }
+    .tf-req-table .your-turn { color: #f5c26b; font-weight: 600; }
+    .tf-req-table tr.tf-hist td { background: #0a0e14; }
+    .tf-req-table .rq-id small { display: block; color: var(--steel); }
+    @media (max-width: 640px) {
+      .tf-req-table thead { display: none; }
+      .tf-req-table, .tf-req-table tbody, .tf-req-table tr, .tf-req-table td { display: block; width: auto; }
+      .tf-req-table tr { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 0.6rem; padding: 0.45rem 0.65rem; }
+      .tf-req-table tr.tf-hist { margin-top: -0.5rem; border-top: 0; border-radius: 0 0 8px 8px; }
+      .tf-reqs .tf-req-table td { border: 0; padding: 0.12rem 0; font-size: 0.85rem; }
+      .tf-req-table td.empty { display: none; }
+      .tf-req-table tr.needs-me { background: rgba(245, 194, 107, 0.1); border-color: #f5c26b; }
+      .tf-req-table tr.needs-me td { background: none; }
+      .tf-req-table td[data-label]::before { content: attr(data-label) ' '; display: inline-block; min-width: 4.6rem; color: var(--steel); font-family: var(--condensed); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; }
+      .tf-req-table .rq-id small { display: inline; margin-left: 0.3rem; }
+      .tf-req-acts { margin-top: 0.35rem; }
+      .tf-req-acts button { font-size: 0.85rem; padding: 0.3rem 0.85rem; }
+    }
+    .tf-hist ol { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+    .tf-hist li { margin: 0.35rem 0; }
+    .tf-status.st-countered { border-color: var(--ice); color: var(--ice); }
+    .tf-status.st-accepted { border-color: #8fe3a8; color: #8fe3a8; }
+    .tf-status.st-rejected { border-color: #ff8a8a; color: #ff8a8a; }
+    .tf-status.st-withdrawn { border-color: var(--steel); color: var(--steel); }
+    .nav-alert { display: inline-block; min-width: 1.2em; margin-left: 0.25rem; padding: 0 0.3rem; border-radius: 999px; background: #f5c26b; color: #05070a; font-size: 0.72rem; font-weight: 700; line-height: 1.4; text-align: center; }
+    .fa-add { margin: 0; padding: 0.1rem 0.6rem; font: inherit; font-size: 0.78rem; font-weight: 600; background: var(--card); color: var(--ice); border: 1px solid var(--ice); border-radius: 999px; cursor: pointer; }
+    .fa-add.on { background: var(--ice); color: #05070a; }
+    .fa-table tr.fa-sel td { background: rgba(143, 211, 255, 0.14); }
+    .tf-form select { display: block; width: 100%; box-sizing: border-box; margin: 0.2rem 0 0.5rem; padding: 0.4rem 0.5rem; background: #0a0e14; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
     .tf-status { display: inline-block; border: 1px solid #f5c26b; color: #f5c26b; border-radius: 999px; padding: 0 0.5rem; font-size: 0.78rem; white-space: nowrap; }
   </style>
 </head>
@@ -243,14 +286,26 @@
           <span class="demo-badge">Demo / prototype</span>
           <h2>Teams</h2>
         </div>
-        <p class="tf-note">Every team and its current players, from the C. Draft tab. A signed-in manager clicks a player on their own team, then a player on another team, and those picks fill in a trade request. Demo only: it runs in your browser and <strong>nothing is written to the Google Sheet</strong>. Each team card shows the team's rank from the standings (Vw: Team Stats), and each player shows his fantasy points (Pts/Player from the C. Draft tab). The free agent list below the team cards shows the players marked Available on the PlayerSummary tab. Trade requests are the only request offered here.</p>
+        <p class="tf-note">Every team and its current players, with each team's rank in the standings and each player's fantasy points. Use this page to propose a trade, add a free agent, or answer a trade offer.</p>
+        <div class="tf-how">
+          <strong>How it works</strong>
+          <ul>
+            <li><strong>Propose a trade:</strong> sign in with Manager sign-in, click a player on your team, then click the player you want on another team. Add a note if you like and send it.</li>
+            <li><strong>Add a free agent:</strong> click <strong>Select</strong> next to a player in the Free agents list below the teams. If you need to open a roster spot, choose one of your players to drop. The Commissioner reviews free agent adds.</li>
+            <li><strong>Answer a trade:</strong> when another manager sends your team an offer, you'll see an alert at the top of this page. You can <strong>Accept</strong>, <strong>Reject</strong>, or <strong>Counter</strong> with a different offer. If you counter, the other manager can accept, reject, or counter back.</li>
+            <li><strong>Change your mind:</strong> while an offer you sent is still waiting, you can <strong>Withdraw</strong> it.</li>
+            <li>Use <strong>History</strong> on any request to see every offer and counter in order.</li>
+          </ul>
+          <p class="tf-note"><span class="demo-badge">Demo</span> This runs in your browser only. Nothing is sent to other managers or saved to the league sheet. To try both sides of a trade, sign out and sign back in as the other team (passphrases are listed under Manager sign-in).</p>
+        </div>
+        <div class="tf-alert" id="tf-alert" role="status" hidden></div>
         <div class="tf-banner signin-needed" id="tf-banner" aria-live="polite"></div>
         <div id="tf-teams"><p class="loading">Loading teams and players…</p></div>
 
         <!-- free agent list below the team cards -->
         <section class="fa-list" id="free-agents" aria-labelledby="fa-title">
           <h3 id="fa-title">Free agents <small id="fa-count"></small></h3>
-          <p class="tf-note">Players whose Availability (PlayerSummary column AA) starts with "Available". Regular season stats come from PlayerSummary, the same columns as the draft page's available players list. Playoff G, A and fantasy points are summed from the Points tab for each player name (column H, fantasy points column L; goals and assists counted from the Goal/Assist column).</p>
+          <p class="tf-note">Players who are not on any team, with regular season stats and their playoff goals, assists and fantasy points so far. Filter by position or sort by any stat. Signed in? Click <strong>Select</strong> to request adding a player.</p>
           <div class="fa-ctl">
             <span>Position</span>
             <button type="button" class="fa-chip on" data-pos="">All</button>
@@ -279,16 +334,16 @@
             </select></label>
           </div>
           <div class="fa-scroll"><table class="fa-table"><thead><tr>
-            <th>Player</th><th>NHL</th><th>Pos</th>
+            <th title="Signed-in managers: select a free agent to request adding him">Add</th><th>Player</th><th>NHL</th><th>Pos</th>
             <th class="n" title="Games played (regular season)">GP</th><th class="n" title="Goals (goalies: wins), regular season">G/W</th><th class="n" title="Assists (goalies: shutouts), regular season">A/SO</th>
-            <th class="n" title="Points, regular season">P</th><th class="n" title="Power-play goals">PPG</th><th class="n" title="Overtime goals">OTG</th><th class="n" title="Shots on goal">SOG</th><th class="n" title="Points per game">P/GP</th><th class="n" title="PlayerSummary 26 FyPts">FyPts</th>
-            <th class="n po" title="Playoff goals, counted from the Points tab">PO G</th><th class="n po" title="Playoff assists, counted from the Points tab">PO A</th><th class="n po" title="Playoff fantasy points, summed from the Points tab">PO FyPts</th>
-          </tr></thead><tbody id="fa-body"><tr><td colspan="15" class="tf-note">Loading free agents…</td></tr></tbody></table></div>
+            <th class="n" title="Points, regular season">P</th><th class="n" title="Power-play goals">PPG</th><th class="n" title="Overtime goals">OTG</th><th class="n" title="Shots on goal">SOG</th><th class="n" title="Points per game">P/GP</th><th class="n" title="Fantasy points, regular season">FyPts</th>
+            <th class="n po" title="Playoff goals">PO G</th><th class="n po" title="Playoff assists">PO A</th><th class="n po" title="Playoff fantasy points">PO FyPts</th>
+          </tr></thead><tbody id="fa-body"><tr><td colspan="16" class="tf-note">Loading free agents…</td></tr></tbody></table></div>
           <p class="status" id="fa-status"></p>
         </section>
         <div class="tf-reqs">
-          <h3>Demo transaction requests</h3>
-          <p class="tf-note">Requests waiting for the Commissioner to review. Demo entries only, kept in this browser tab.</p>
+          <h3>Trade and free agent requests</h3>
+          <p class="tf-note"><strong>Pending</strong>: waiting on the other manager (or the Commissioner, for free agent adds). <strong>Countered</strong>: a new offer is waiting on the other manager. <strong>Accepted</strong>, <strong>Rejected</strong> and <strong>Withdrawn</strong> requests are closed. Demo requests are kept in this browser tab only.</p>
           <div id="tf-reqs"></div>
         </div>
       </section>
@@ -787,7 +842,7 @@
     };
     const TF_SESSION_KEY = 'cupheadsDemoManager';
     const TF_REQS_KEY = 'cupheadsDemoRequests';
-    const tf = { session: null, reqs: [], teams: [], give: null, want: null, open: false, msg: '', msgKind: '' };
+    const tf = { session: null, reqs: [], teams: [], give: null, want: null, fa: null, counter: null, hist: new Set(), open: false, msg: '', msgKind: '' };
     const tfClean = v => (v === null || v === undefined) ? '' : String(v).replace(/\r/g, '').trim();
     const tfKey = s => tfClean(s).toLowerCase();
     function tfDate(v) { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(tfClean(v)); return m ? Date.UTC(+m[3], +m[1] - 1, +m[2]) : null; }
@@ -833,6 +888,7 @@
         tf.session = s && TF_PASSPHRASES[s.team] && s.token ? s : null;
         const r = JSON.parse(sessionStorage.getItem(TF_REQS_KEY) || '[]');
         tf.reqs = Array.isArray(r) ? r : [];
+        tfNormReqs();
       } catch (e) { tf.session = null; tf.reqs = []; }
     }
     function tfSave(key, val) { try { if (val) sessionStorage.setItem(key, JSON.stringify(val)); else sessionStorage.removeItem(key); } catch (e) { /* ignore */ } }
@@ -847,36 +903,63 @@
       const b = document.getElementById('tf-banner');
       const signed = !!tf.session;
       b.classList.toggle('signin-needed', !signed);
-      let h = '<div class="tf-head"><span class="demo-badge">Demo</span><strong>Propose a trade</strong></div>';
+      b.classList.toggle('form-open', !!tf.open);
+      const counterTo = tf.counter ? tfLatest(tf.counter) : null;
+      const isFa = !!tf.fa && !counterTo;
+      const title = counterTo ? 'Counter offer to ' + counterTo.from : (isFa ? 'Add a free agent' : 'Propose a trade or add a free agent');
+      let h = '<div class="tf-head"><span class="demo-badge">Demo</span><strong>' + escapeHtml(title) + '</strong></div>';
       if (!signed) {
-        h += '<p class="tf-note" id="tf-banner-text">You can view every team and its players. To propose a trade, sign in with <strong>Manager sign-in</strong> in the top bar, then click a player on your team.</p>';
+        h += '<p class="tf-note" id="tf-banner-text">Anyone can look at the teams and free agents. To propose a trade, add a free agent, or answer an offer, sign in with <strong>Manager sign-in</strong> at the top of the page.</p>';
         b.innerHTML = h;
         return;
       }
       const me = tfMyTeamName();
-      const step = !tf.give ? 1 : (!tf.want ? 2 : 3);
-      h += '<div class="tf-steps"><span>Signed in as <strong>' + escapeHtml(me) + '</strong></span>' +
-        '<span class="' + (step === 1 ? 'now' : 'done') + '">1. Click a player on your team (you give)</span>' +
-        '<span class="' + (step === 2 ? 'now' : (step > 2 ? 'done' : '')) + '">2. Click a player on another team (you want)</span>' +
-        '<span class="' + (step === 3 ? 'now' : '') + '">3. Add notes and submit</span></div>';
-      h += '<div class="tf-picks">' +
-        '<div class="tf-slot' + (tf.give ? ' filled' : '') + '"><div class="lbl">From ' + escapeHtml(me) + ' · you give</div>' +
-          (tf.give ? '<div class="val">' + escapeHtml(tf.give.player) + '</div><div class="sub">' + escapeHtml(tf.give.pos) + ' · ' + escapeHtml(tf.give.nhl) + '</div>' : '<div class="sub">No player selected yet</div>') + '</div>' +
-        '<div class="tf-slot' + (tf.want ? ' filled' : '') + '"><div class="lbl">You want' + (tf.want ? ' · from ' + escapeHtml(tf.want.team) : '') + '</div>' +
-          (tf.want ? '<div class="val">' + escapeHtml(tf.want.player) + '</div><div class="sub">' + escapeHtml(tf.want.pos) + ' · ' + escapeHtml(tf.want.nhl) + '</div>' : '<div class="sub">No player selected yet</div>') + '</div>' +
-        '</div>';
-      h += '<div class="tf-actions"><button type="button" class="primary" id="tf-open"' + (tf.give && tf.want ? '' : ' disabled') + '>Review trade request</button>' +
-        '<button type="button" id="tf-clear"' + (tf.give || tf.want ? '' : ' disabled') + '>Clear selection</button></div>';
-      if (tf.open && tf.give && tf.want) {
-        h += '<form class="tf-form" id="tf-form"><strong>Transaction request</strong>' +
-          '<dl><dt>From team</dt><dd>' + escapeHtml(me) + ' (from your sign-in)</dd>' +
-          '<dt>Request type</dt><dd>Trade Request</dd>' +
-          '<dt>You give</dt><dd>' + escapeHtml(tf.give.player) + ' (' + escapeHtml(tf.give.pos) + ', ' + escapeHtml(tf.give.nhl) + ')</dd>' +
-          '<dt>Other team</dt><dd>' + escapeHtml(tf.want.team) + '</dd>' +
-          '<dt>You want</dt><dd>' + escapeHtml(tf.want.player) + ' (' + escapeHtml(tf.want.pos) + ', ' + escapeHtml(tf.want.nhl) + ')</dd></dl>' +
-          '<label>Notes (optional)<textarea id="tf-notes" rows="3" maxlength="1000" placeholder="Anything the other manager or the Commissioner should know"></textarea></label>' +
-          '<div class="tf-actions"><button type="submit" class="primary">Submit request (demo)</button><button type="button" id="tf-cancel">Cancel</button></div>' +
-          '<p class="tf-note">Demo only: the request is kept in this browser tab and marked Pending review for the Commissioner. Nothing is written to the sheet.</p></form>';
+      const stepRow = (labels, now) => '<div class="tf-steps"><span>Signed in as <strong>' + escapeHtml(me) + '</strong></span>' +
+        labels.map((l, i) => '<span class="' + (i + 1 === now ? 'now' : (i + 1 < now ? 'done' : '')) + '">' + (i + 1) + '. ' + escapeHtml(l) + '</span>').join('') + '</div>';
+      const slot = (lbl, p, empty) => '<div class="tf-slot' + (p ? ' filled' : '') + '"><div class="lbl">' + escapeHtml(lbl) + '</div>' +
+        (p ? '<div class="val">' + escapeHtml(p.player) + '</div><div class="sub">' + escapeHtml(p.pos) + ' · ' + escapeHtml(p.nhl) + '</div>' : '<div class="sub">' + escapeHtml(empty) + '</div>') + '</div>';
+      let ready, reviewLabel;
+      if (isFa) {
+        h += stepRow(['Pick a free agent', 'Optional: click a player on your team to drop', 'Review and send'], tf.open ? 3 : 2);
+        h += '<div class="tf-picks">' + slot('You add · free agent', tf.fa, '') + slot('You drop from ' + me + ' (optional)', tf.give, 'No drop. Click one of your players to drop him.') + '</div>';
+        ready = true; reviewLabel = 'Review free agent add';
+      } else if (counterTo) {
+        h += stepRow(['Click a player on your team to change what you give', 'Click a player on ' + counterTo.from + ' to change what you ask for', 'Add a note and send your counter'], (tf.give && tf.want) ? 3 : (tf.give ? 2 : 1));
+        h += '<p class="tf-note">You are answering ' + escapeHtml(counterTo.from) + "'s offer (" + escapeHtml(counterTo.thread) + ') with a different offer. After you send it, ' + escapeHtml(counterTo.from) + ' can accept, reject, or counter back.</p>';
+        h += '<div class="tf-picks">' + slot('You give · from ' + me, tf.give, 'No player selected yet') + slot('You get' + (tf.want ? ' · from ' + tf.want.team : ''), tf.want, 'No player selected yet') + '</div>';
+        ready = !!(tf.give && tf.want); reviewLabel = 'Review counter offer';
+      } else {
+        const step = !tf.give ? 1 : (!tf.want ? 2 : 3);
+        h += stepRow(['Click a player on your team (you give)', 'Click the player you want on another team', 'Add a note and send'], step);
+        h += '<p class="tf-note">Want a free agent instead? Click <strong>Select</strong> next to a player in the Free agents list below the teams.</p>';
+        h += '<div class="tf-picks">' + slot('You give · from ' + me, tf.give, 'No player selected yet') + slot('You get' + (tf.want ? ' · from ' + tf.want.team : ''), tf.want, 'No player selected yet') + '</div>';
+        ready = !!(tf.give && tf.want); reviewLabel = 'Review trade request';
+      }
+      h += '<div class="tf-actions"><button type="button" class="primary" id="tf-open"' + (ready ? '' : ' disabled') + '>' + reviewLabel + '</button>' +
+        '<button type="button" id="tf-clear"' + (tf.give || tf.want || tf.fa || counterTo ? '' : ' disabled') + '>' + (counterTo ? 'Cancel counter' : 'Clear selection') + '</button></div>';
+      if (tf.open && ready) {
+        const demoNote = '<p class="tf-note">Demo only: this stays in this browser tab. Nothing is sent to other managers or saved to the league sheet.</p>';
+        if (isFa) {
+          const mine = (tf.teams.find(t => tfKey(t.name) === tfKey(me)) || { players: [] }).players;
+          h += '<form class="tf-form" id="tf-form"><strong>Free agent request</strong>' +
+            '<dl><dt>Your team</dt><dd>' + escapeHtml(me) + '</dd>' +
+            '<dt>Request</dt><dd>Add a free agent</dd>' +
+            '<dt>Add</dt><dd>' + escapeHtml(tfPl(tf.fa)) + '</dd></dl>' +
+            '<label>Drop (optional)<select id="tf-drop"><option value="">No drop</option>' + mine.map(p => { const f = tfFdg(p); return '<option value="' + escapeHtml(p.player) + '"' + (tf.give && tfKey(tf.give.player) === tfKey(p.player) ? ' selected' : '') + '>' + escapeHtml(p.player + ' (' + f + ', ' + p.nhl + ')') + '</option>'; }).join('') + '</select></label>' +
+            '<label>Notes (optional)<textarea id="tf-notes" rows="3" maxlength="1000" placeholder="Anything the Commissioner should know"></textarea></label>' +
+            '<div class="tf-actions"><button type="submit" class="primary">Send free agent request (demo)</button><button type="button" id="tf-cancel">Cancel</button></div>' +
+            '<p class="tf-note">The Commissioner reviews free agent adds.</p>' + demoNote + '</form>';
+        } else {
+          h += '<form class="tf-form" id="tf-form"><strong>' + (counterTo ? 'Counter offer' : 'Trade request') + '</strong>' +
+            '<dl><dt>Your team</dt><dd>' + escapeHtml(me) + '</dd>' +
+            (counterTo ? '<dt>Answering</dt><dd>' + escapeHtml(counterTo.thread) + ' from ' + escapeHtml(counterTo.from) + '</dd>' : '') +
+            '<dt>You give</dt><dd>' + escapeHtml(tfPl(tf.give)) + '</dd>' +
+            '<dt>Other team</dt><dd>' + escapeHtml(tf.want.team) + '</dd>' +
+            '<dt>You get</dt><dd>' + escapeHtml(tfPl(tf.want)) + '</dd></dl>' +
+            '<label>Notes (optional)<textarea id="tf-notes" rows="3" maxlength="1000" placeholder="Anything the other manager should know"></textarea></label>' +
+            '<div class="tf-actions"><button type="submit" class="primary">' + (counterTo ? 'Send counter offer (demo)' : 'Send trade request (demo)') + '</button><button type="button" id="tf-cancel">Cancel</button></div>' +
+            '<p class="tf-note">' + escapeHtml(tf.want.team) + ' can accept, reject, or counter.</p>' + demoNote + '</form>';
+        }
       }
       h += '<div class="msg' + (tf.msgKind ? ' ' + tf.msgKind : '') + '" id="tf-msg" role="status">' + escapeHtml(tf.msg) + '</div>';
       b.innerHTML = h;
@@ -887,6 +970,7 @@
       if (!tf.teams.length) { el.innerHTML = '<p>No roster data yet.</p>'; return; }
       const signed = !!tf.session;
       const me = tfMyTeamName();
+      const counterTo = tf.counter ? tfLatest(tf.counter) : null;
       el.innerHTML = '<div class="tf-grid">' + tf.teams.map(t => {
         const mine = signed && tfKey(t.name) === tfKey(me);
         const counts = { F: 0, D: 0, G: 0 };
@@ -896,10 +980,10 @@
           const f = tfFdg(p);
           const isGive = tf.give && tfKey(tf.give.team) === tfKey(t.name) && tfKey(tf.give.player) === tfKey(p.player);
           const isWant = tf.want && tfKey(tf.want.team) === tfKey(t.name) && tfKey(tf.want.player) === tfKey(p.player);
-          const can = signed && (mine || !!tf.give);
+          const can = signed && (mine || (counterTo ? (!!tf.give && tfKey(t.name) === tfKey(counterTo.from)) : (!!tf.give && !tf.fa)));
           const cls = 'tf-pl' + (can ? ' can' : '') + (isGive ? ' sel-give' : '') + (isWant ? ' sel-want' : '');
           const attrs = ' data-team="' + escapeHtml(t.name) + '" data-player="' + escapeHtml(p.player) + '" data-pos="' + escapeHtml(f) + '" data-nhl="' + escapeHtml(p.nhl) + '"';
-          const inner = '<span class="pos">' + escapeHtml(f) + '</span><span class="nhl">' + escapeHtml(p.nhl) + '</span><span class="nm">' + escapeHtml(p.player) + '</span><span class="fp" title="Fantasy points">' + fmtPts(p.ptsRaw) + '<small>pts</small></span><span class="tag">' + (isGive ? 'Giving' : (isWant ? 'Want' : '')) + '</span>';
+          const inner = '<span class="pos">' + escapeHtml(f) + '</span><span class="nhl">' + escapeHtml(p.nhl) + '</span><span class="nm">' + escapeHtml(p.player) + '</span><span class="fp" title="Fantasy points">' + fmtPts(p.ptsRaw) + '<small>pts</small></span><span class="tag">' + (isGive ? (tf.fa && !counterTo ? 'Dropping' : 'Giving') : (isWant ? 'Want' : '')) + '</span>';
           h += '<li>' + (signed ? '<button type="button" class="' + cls + '"' + attrs + (can ? '' : ' disabled') + ' aria-pressed="' + (isGive || isWant ? 'true' : 'false') + '">' + inner + '</button>'
             : '<div class="' + cls + '"' + attrs + '>' + inner + '</div>') + '</li>';
         });
@@ -907,20 +991,89 @@
       }).join('') + '</div>';
     }
 
-    // Receiver = the other team in the request, the team whose player is wanted.
+    // ---- Requests (demo). One record per offer; status is per record. ----
+    // A new request is Pending. A counter is a new record on the same Thread ID with status Countered (still open),
+    // and the two teams swap roles. Accept, Reject or Withdraw closes the latest record.
+    // Only the Receiver on the latest open record can accept, reject or counter; only its Sender can withdraw.
+    const TF_OPEN = ['Pending', 'Countered'];
     // Older demo requests kept in this tab have no receiver field; read it from the details text.
-    function tfReceiver(x) {
-      if (x.receiver) return x.receiver;
+    function tfReceiverFromDetails(x) {
       const m = /;\s*with (.+?);\s*want:/.exec(x.details || '');
       return m ? m[1] : '';
     }
+    function tfNormReqs() {
+      let n = 0;
+      tf.reqs.forEach(x => {
+        if (!x.thread) { n++; x.thread = 'TR-OLD' + n; }
+        if (!x.kind) x.kind = /free agent/i.test(x.type || '') ? 'fa' : 'trade';
+        if (!x.status || x.status === 'Pending review') x.status = 'Pending';
+        if (!x.receiver) x.receiver = tfReceiverFromDetails(x);
+        if (!x.id) x.id = x.thread + '-' + Math.random().toString(36).slice(2, 7);
+      });
+    }
+    function tfThreads() {
+      const m = new Map();
+      tf.reqs.forEach(x => { if (!m.has(x.thread)) m.set(x.thread, []); m.get(x.thread).push(x); });
+      return m;
+    }
+    function tfLatest(thread) { const l = tf.reqs.filter(x => x.thread === thread); return l[l.length - 1] || null; }
+    const tfIsOpen = x => TF_OPEN.includes(x.status);
+    function tfCanRespond(x) { return !!tf.session && x.kind === 'trade' && tfIsOpen(x) && tfLatest(x.thread) === x && tfKey(x.receiver) === tfKey(tfMyTeamName()); }
+    function tfCanWithdraw(x) { return !!tf.session && tfIsOpen(x) && tfLatest(x.thread) === x && tfKey(x.from) === tfKey(tfMyTeamName()); }
+    function tfNextThread(prefix) { const ids = new Set(tf.reqs.map(x => x.thread)); let n = 1; while (ids.has(prefix + String(n).padStart(3, '0'))) n++; return prefix + String(n).padStart(3, '0'); }
+    const tfPl = p => p ? p.player + ' (' + p.pos + ', ' + p.nhl + ')' : '';
+    function tfSummary(x) {
+      if (x.kind === 'fa') return 'Add ' + (x.add ? tfPl(x.add) : '?') + (x.drop ? ' · drop ' + tfPl(x.drop) : ' · no drop');
+      if (x.give && x.want) return x.from + ' gives ' + tfPl(x.give) + ' · ' + x.receiver + ' gives ' + tfPl(x.want);
+      return x.details || '';
+    }
+    const tfStatusPill = s => '<span class="tf-status st-' + escapeHtml(String(s || '').toLowerCase()) + '">' + escapeHtml(s || '') + '</span>';
+    function tfWhen(v) { try { return new Date(v).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT'; } catch (e) { return ''; } }
 
     function tfRenderReqs() {
       const el = document.getElementById('tf-reqs');
-      el.innerHTML = tf.reqs.length
-        ? '<div class="tf-reqs-scroll"><table><thead><tr><th>From</th><th>Receiver</th><th>Type</th><th>Details</th><th>Notes</th><th>Status</th></tr></thead><tbody>' +
-          tf.reqs.map(x => '<tr><td>' + escapeHtml(x.from || '') + '</td><td>' + escapeHtml(tfReceiver(x)) + '</td><td>' + escapeHtml(x.type || '') + '</td><td>' + escapeHtml(x.details || '') + '</td><td>' + escapeHtml(x.notes || '') + '</td><td><span class="tf-status">' + escapeHtml(x.status || 'Pending review') + '</span></td></tr>').join('') + '</tbody></table></div>'
-        : '<p class="tf-note">No demo requests yet.</p>';
+      if (!tf.reqs.length) { el.innerHTML = '<p class="tf-note">No requests yet.</p>'; return; }
+      const threads = Array.from(tfThreads().entries()).reverse();
+      let h = '<div class="tf-reqs-scroll"><table class="tf-req-table"><thead><tr><th>Request</th><th>From</th><th>Receiver</th><th>Offer</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+      threads.forEach(([id, list]) => {
+        const x = list[list.length - 1];
+        const respond = tfCanRespond(x), withdraw = tfCanWithdraw(x);
+        const histOpen = tf.hist.has(id);
+        const btn = (act, label, cls) => '<button type="button" class="' + (cls || '') + '" data-act="' + act + '" data-id="' + escapeHtml(x.id) + '" data-thread="' + escapeHtml(id) + '">' + label + '</button>';
+        let act = '';
+        if (respond) act += btn('accept', 'Accept', 'ok') + btn('reject', 'Reject', 'no') + btn('counter', 'Counter', '');
+        if (withdraw) act += btn('withdraw', 'Withdraw', '');
+        if (!respond && tfIsOpen(x)) act += '<span class="tf-note">Waiting on ' + escapeHtml(x.kind === 'fa' ? 'the Commissioner' : x.receiver) + '</span>';
+        act += btn('history', histOpen ? 'Hide history' : 'History (' + list.length + ')', 'ghost');
+        const kindLabel = x.kind === 'fa' ? 'Free agent add' : (list.length > 1 ? 'Trade · counter ' + (list.length - 1) : 'Trade');
+        h += '<tr id="req-' + escapeHtml(id) + '"' + (respond ? ' class="needs-me"' : '') + '><td class="rq-id"><strong>' + escapeHtml(id) + '</strong> <small>' + escapeHtml(kindLabel) + '</small></td>' +
+          '<td data-label="From">' + escapeHtml(x.from || '') + '</td><td data-label="Receiver">' + escapeHtml(x.kind === 'fa' ? 'Commissioner' : (x.receiver || '')) + '</td><td data-label="Offer">' + escapeHtml(tfSummary(x)) + '</td><td data-label="Notes"' + (x.notes ? '' : ' class="empty"') + '>' + escapeHtml(x.notes || '') + '</td>' +
+          '<td data-label="Status">' + tfStatusPill(x.status) + (respond ? ' <small class="your-turn">Your answer</small>' : '') + '</td><td><div class="tf-req-acts">' + act + '</div></td></tr>';
+        if (histOpen) {
+          h += '<tr class="tf-hist"><td colspan="7"><strong>History of ' + escapeHtml(id) + '</strong><ol>' + list.map((r, i) => {
+            const answered = i < list.length - 1 && tfIsOpen(r);
+            return '<li>' + tfStatusPill(r.status) + ' <strong>' + (r.kind === 'fa' ? 'Free agent request' : (i === 0 ? 'Trade request' : 'Counter offer')) + '</strong> from ' + escapeHtml(r.from) + ' to ' + escapeHtml(r.kind === 'fa' ? 'the Commissioner' : r.receiver) +
+              (r.at ? ' · ' + escapeHtml(tfWhen(r.at)) : '') + '<br>' + escapeHtml(tfSummary(r)) +
+              (r.notes ? '<br><em>Note: ' + escapeHtml(r.notes) + '</em>' : '') +
+              (answered ? '<br><small>Answered with a counter offer.</small>' : '') +
+              (r.closedBy ? '<br><small>' + escapeHtml(r.status) + ' by ' + escapeHtml(r.closedBy) + (r.closedAt ? ' · ' + escapeHtml(tfWhen(r.closedAt)) : '') + '</small>' : '') + '</li>';
+          }).join('') + '</ol></td></tr>';
+        }
+      });
+      el.innerHTML = h + '</tbody></table></div>';
+    }
+
+    function tfRenderAlert() {
+      const el = document.getElementById('tf-alert');
+      const waiting = tf.session ? Array.from(tfThreads().values()).map(l => l[l.length - 1]).filter(tfCanRespond) : [];
+      const nav = document.querySelector('.portal-nav button[data-section="trades-fa"]');
+      if (nav) nav.innerHTML = 'Teams' + (waiting.length ? ' <span class="nav-alert" title="Trade offers waiting for your answer">' + waiting.length + '</span>' : '');
+      if (!waiting.length) { el.hidden = true; el.innerHTML = ''; return; }
+      el.hidden = false;
+      el.innerHTML = '<strong>' + (waiting.length === 1 ? 'A trade offer is waiting for your answer.' : waiting.length + ' trade offers are waiting for your answer.') + '</strong><ul>' +
+        waiting.map(x => '<li>' + escapeHtml(x.from) + (x.status === 'Countered' ? ' countered your offer' : ' sent you a trade request') + ' (' + escapeHtml(x.thread) + '): they give ' + escapeHtml(tfPl(x.give)) + ' for your ' + escapeHtml(tfPl(x.want)) + '. ' +
+          '<button type="button" data-act="goto" data-thread="' + escapeHtml(x.thread) + '">Review</button></li>').join('') + '</ul>' +
+        '<p class="tf-note">Accept it, reject it, or counter with a different offer.</p>';
     }
 
     function tfRenderMgr() {
@@ -931,26 +1084,40 @@
       document.getElementById('demo-signed').hidden = !signed;
       if (signed) document.getElementById('demo-who').textContent = tf.session.team;
     }
-    function tfRenderAll() { tfRenderMgr(); tfRenderBanner(); tfRenderTeams(); tfRenderReqs(); }
+    function tfRenderAll() { tfRenderMgr(); tfRenderAlert(); tfRenderBanner(); tfRenderTeams(); tfRenderReqs(); }
 
+    function tfClearSel() { tf.give = null; tf.want = null; tf.fa = null; tf.counter = null; tf.open = false; }
     function tfPick(btn) {
       if (!tf.session) return;
       const me = tfMyTeamName();
       const sel = { team: btn.dataset.team, player: btn.dataset.player, pos: btn.dataset.pos, nhl: btn.dataset.nhl };
+      const counterTo = tf.counter ? tfLatest(tf.counter) : null;
       if (tfKey(sel.team) === tfKey(me)) {
-        if (tf.give && tfKey(tf.give.player) === tfKey(sel.player)) { tf.give = null; tf.want = null; tf.open = false; }
-        else { tf.give = sel; tf.open = false; }
+        if (tf.give && tfKey(tf.give.player) === tfKey(sel.player)) { tf.give = null; if (!counterTo && !tf.fa) tf.want = null; tf.open = false; }
+        else { tf.give = sel; tf.open = !!tf.fa && !counterTo; }
         tfMsg('', '');
+      } else if (counterTo && tfKey(sel.team) !== tfKey(counterTo.from)) {
+        tfMsg('A counter offer goes back to ' + counterTo.from + '. Click one of their players.', 'err');
       } else if (!tf.give) {
         tfMsg('Click a player on your own team (' + me + ') first.', 'err');
       } else {
         if (tf.want && tfKey(tf.want.player) === tfKey(sel.player)) { tf.want = null; tf.open = false; }
-        else tf.want = sel;
+        else { tf.want = sel; tf.fa = null; }
         tfMsg('', '');
       }
       tfRenderAll();
     }
-
+    function tfPickFa(name) {
+      if (!tf.session) return;
+      if (tf.counter) { tfMsg('Send or cancel your counter offer first.', 'err'); tfRenderAll(); return; }
+      const p = fa.list.find(x => x.name === name);
+      if (!p) return;
+      if (tf.fa && tf.fa.player === p.name) { tf.fa = null; tf.open = false; }
+      else { tf.fa = { player: p.name, pos: p.fdg, nhl: p.team }; tf.want = null; tf.open = true; }
+      tfMsg('', '');
+      tfRenderAll();
+      const b = document.getElementById('tf-banner'); if (b && tf.fa) b.scrollIntoView({ block: 'nearest' });
+    }
     function tfInitMgr() {
       const teams = Object.keys(TF_PASSPHRASES);
       document.getElementById('demo-team').innerHTML = '<option value="">Choose your team</option>' + teams.map(t => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join('');
@@ -975,13 +1142,13 @@
         tfSave(TF_SESSION_KEY, tf.session);
         document.getElementById('demo-pass').value = '';
         msg('Signed in (demo).', 'ok');
-        tf.give = null; tf.want = null; tf.open = false; tfMsg('', '');
+        tfClearSel(); tfMsg('', '');
         tfRenderAll();
         setPanel(false);
       });
       document.getElementById('demo-signout').addEventListener('click', () => {
         tf.session = null; tfSave(TF_SESSION_KEY, null);
-        tf.give = null; tf.want = null; tf.open = false; tfMsg('', '');
+        tfClearSel(); tfMsg('', '');
         msg('', '');
         tfRenderAll();
       });
@@ -991,28 +1158,96 @@
       const btn = e.target.closest('button.tf-pl');
       if (btn && !btn.disabled) tfPick(btn);
     });
+    document.getElementById('fa-body').addEventListener('click', e => {
+      const btn = e.target.closest('button.fa-add');
+      if (btn) tfPickFa(btn.dataset.name);
+    });
     document.getElementById('tf-banner').addEventListener('click', e => {
       if (e.target.id === 'tf-open') { tf.open = true; tfRenderBanner(); const n = document.getElementById('tf-notes'); if (n) n.focus(); }
-      if (e.target.id === 'tf-clear') { tf.give = null; tf.want = null; tf.open = false; tfMsg('', ''); tfRenderAll(); }
+      if (e.target.id === 'tf-clear') { tfClearSel(); tfMsg('', ''); tfRenderAll(); }
       if (e.target.id === 'tf-cancel') { tf.open = false; tfRenderBanner(); }
     });
     document.getElementById('tf-banner').addEventListener('submit', e => {
       if (e.target.id !== 'tf-form') return;
       e.preventDefault();
-      if (!tf.session || !tf.give || !tf.want) return;
+      if (!tf.session) return;
       const notes = (document.getElementById('tf-notes').value || '').trim();
       const me = tfMyTeamName();
-      tf.reqs.push({
-        from: me, receiver: tf.want.team, type: 'Trade Request',
-        details: 'give: ' + tf.give.player + '; with ' + tf.want.team + '; want: ' + tf.want.player,
-        notes, status: 'Pending review', at: new Date().toISOString(),
-      });
+      const at = new Date().toISOString();
+      const counterTo = tf.counter ? tfLatest(tf.counter) : null;
+      if (tf.fa && !counterTo) {
+        const dropName = (document.getElementById('tf-drop') || {}).value || '';
+        const mine = (tf.teams.find(t => tfKey(t.name) === tfKey(me)) || { players: [] }).players;
+        const dp = mine.find(p => p.player === dropName);
+        const drop = dp ? { player: dp.player, pos: tfFdg(dp), nhl: dp.nhl } : null;
+        const thread = tfNextThread('FA-');
+        const rec = { id: thread + '-1', thread, kind: 'fa', from: me, receiver: 'Commissioner', type: 'Free Agent Add', add: tf.fa, drop,
+          details: 'add: ' + tf.fa.player + (drop ? '; drop: ' + drop.player : ''), notes, status: 'Pending', at };
+        tf.reqs.push(rec);
+        tfSave(TF_REQS_KEY, tf.reqs);
+        tfClearSel();
+        tfMsg('Free agent request sent (demo): ' + tfSummary(rec) + '. Status: Pending until the Commissioner reviews it. Nothing was saved to the sheet.', 'ok');
+        tfRenderAll();
+        return;
+      }
+      if (!tf.give || !tf.want) return;
+      const give = { player: tf.give.player, pos: tf.give.pos, nhl: tf.give.nhl };
+      const want = { player: tf.want.player, pos: tf.want.pos, nhl: tf.want.nhl, team: tf.want.team };
+      let rec;
+      if (counterTo) {
+        if (!tfCanRespond(counterTo)) { tfMsg('That offer is no longer waiting on you.', 'err'); tfClearSel(); tfRenderAll(); return; }
+        const n = tf.reqs.filter(x => x.thread === counterTo.thread).length + 1;
+        rec = { id: counterTo.thread + '-' + n, thread: counterTo.thread, kind: 'trade', from: me, receiver: counterTo.from, type: 'Counter Offer', give, want,
+          details: 'give: ' + give.player + '; with ' + counterTo.from + '; want: ' + want.player, notes, status: 'Countered', at };
+      } else {
+        const thread = tfNextThread('TR-');
+        rec = { id: thread + '-1', thread, kind: 'trade', from: me, receiver: want.team, type: 'Trade Request', give, want,
+          details: 'give: ' + give.player + '; with ' + want.team + '; want: ' + want.player, notes, status: 'Pending', at };
+      }
+      tf.reqs.push(rec);
       tfSave(TF_REQS_KEY, tf.reqs);
-      const summary = me + ' gives ' + tf.give.player + ' for ' + tf.want.player + ' (' + tf.want.team + ')';
-      tf.give = null; tf.want = null; tf.open = false;
-      tfMsg('Request submitted (demo): ' + summary + '. Status: Pending review for the Commissioner. Nothing was written to the sheet.', 'ok');
+      tfClearSel();
+      tfMsg((counterTo ? 'Counter offer sent (demo) to ' : 'Trade request sent (demo) to ') + rec.receiver + ': you give ' + tfPl(give) + ' for ' + tfPl(want) + '. ' + rec.receiver + ' can now accept, reject, or counter. Nothing was saved to the sheet.', 'ok');
       tfRenderAll();
     });
+    function tfReqAction(e) {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act, thread = btn.dataset.thread;
+      if (act === 'history') { if (tf.hist.has(thread)) tf.hist.delete(thread); else tf.hist.add(thread); tfRenderReqs(); return; }
+      if (act === 'goto') {
+        tf.hist.add(thread); tfRenderReqs();
+        const row = document.getElementById('req-' + thread);
+        if (row) { const top = row.getBoundingClientRect().top + window.scrollY - (document.querySelector('.site-header')?.offsetHeight || 0) - 16; window.scrollTo({ top, behavior: 'smooth' }); }
+        return;
+      }
+      const x = tf.reqs.find(r => r.id === btn.dataset.id);
+      if (!x) return;
+      const me = tfMyTeamName();
+      const close = status => { x.status = status; x.closedBy = me; x.closedAt = new Date().toISOString(); tfSave(TF_REQS_KEY, tf.reqs); };
+      if (act === 'accept' && tfCanRespond(x)) {
+        close('Accepted');
+        tfMsg('You accepted ' + x.thread + ': you get ' + tfPl(x.give) + ' for ' + tfPl(x.want) + '. In the league this goes to the Commissioner to process. Demo: rosters here do not change and nothing is saved to the sheet.', 'ok');
+      } else if (act === 'reject' && tfCanRespond(x)) {
+        close('Rejected');
+        tfMsg('You rejected ' + x.thread + ' from ' + x.from + '. The request is closed.', 'ok');
+      } else if (act === 'withdraw' && tfCanWithdraw(x)) {
+        close('Withdrawn');
+        tfMsg('You withdrew ' + x.thread + '. The request is closed.', 'ok');
+      } else if (act === 'counter' && tfCanRespond(x)) {
+        tf.counter = x.thread; tf.fa = null; tf.open = false;
+        tf.give = { team: me, player: x.want.player, pos: x.want.pos, nhl: x.want.nhl };
+        tf.want = { team: x.from, player: x.give.player, pos: x.give.pos, nhl: x.give.nhl };
+        tfMsg('Change either player by clicking the team cards, then review and send your counter.', '');
+        tfRenderAll();
+        const b = document.getElementById('tf-banner');
+        if (b) { const top = b.getBoundingClientRect().top + window.scrollY - (document.querySelector('.site-header')?.offsetHeight || 0) - 16; window.scrollTo({ top, behavior: 'smooth' }); }
+        return;
+      } else return;
+      tfRenderAll();
+    }
+    document.getElementById('tf-reqs').addEventListener('click', tfReqAction);
+    document.getElementById('tf-alert').addEventListener('click', tfReqAction);
 
     async function tfLoadRosters() {
       try {
@@ -1074,9 +1309,9 @@
             sog: faNum(r[c.sog]), ptsg: faNum(r[c.ptsg]), fy: faNum(r[c.fy]), pog: t.pog, poa: t.poa, pofp: t.pofp };
         });
         fa.loaded = true;
-        status.textContent = 'Updated from the PlayerSummary and Points tabs · ' + fa.list.length + ' free agents';
+        status.textContent = 'Updated from the league sheet · ' + fa.list.length + ' free agents';
       } catch (e) {
-        body.innerHTML = '<tr><td colspan="15">Could not load free agents.</td></tr>';
+        body.innerHTML = '<tr><td colspan="16">Could not load free agents.</td></tr>';
         status.textContent = '';
         return;
       }
@@ -1097,12 +1332,13 @@
       document.getElementById('fa-count').textContent = list.length + ' shown · ' + fa.list.length + ' free agents';
       document.querySelectorAll('.fa-chip').forEach(b => b.classList.toggle('on', b.dataset.pos === fa.pos));
       const dash = (p, v, d) => p.fdg === 'G' ? '—' : faFmt(v, d);
-      body.innerHTML = list.length ? list.map(p => '<tr><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.team) + '</td><td>' + escapeHtml(p.fdg) + '</td>' +
+      const signedFa = !!tf.session;
+      body.innerHTML = list.length ? list.map(p => { const on = tf.fa && tf.fa.player === p.name; return '<tr' + (on ? ' class="fa-sel"' : '') + '><td>' + (signedFa ? '<button type="button" class="fa-add' + (on ? ' on' : '') + '" data-name="' + escapeHtml(p.name) + '" aria-pressed="' + on + '">' + (on ? 'Selected' : 'Select') + '</button>' : '') + '</td><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.team) + '</td><td>' + escapeHtml(p.fdg) + '</td>' +
         '<td class="n">' + faFmt(p.gp) + '</td><td class="n">' + faFmt(p.g) + '</td><td class="n">' + faFmt(p.a) + '</td>' +
         '<td class="n">' + dash(p, p.pts) + '</td><td class="n">' + dash(p, p.ppg) + '</td><td class="n">' + dash(p, p.ot) + '</td>' +
         '<td class="n">' + dash(p, p.sog) + '</td><td class="n">' + dash(p, p.ptsg, 2) + '</td><td class="n">' + faFmt(p.fy) + '</td>' +
-        '<td class="n po">' + p.pog + '</td><td class="n po">' + p.poa + '</td><td class="n po">' + p.pofp + '</td></tr>').join('')
-        : '<tr><td colspan="15" class="tf-note">No free agents for this position.</td></tr>';
+        '<td class="n po">' + p.pog + '</td><td class="n po">' + p.poa + '</td><td class="n po">' + p.pofp + '</td></tr>'; }).join('')
+        : '<tr><td colspan="16" class="tf-note">No free agents for this position.</td></tr>';
     }
     document.querySelector('.fa-ctl').addEventListener('click', e => {
       const chip = e.target.closest('.fa-chip');
@@ -1172,7 +1408,7 @@
 
     // Trades & Free Agency + demo manager sign-in (copied from the draft-page preview).
     const _tfRenderAll = tfRenderAll;
-    tfRenderAll = function () { _tfRenderAll(); renderMyTeam(); };
+    tfRenderAll = function () { _tfRenderAll(); renderMyTeam(); renderFreeAgents(); };
     const _showSection = showSection;
     showSection = function (id) {
       _showSection(id);
