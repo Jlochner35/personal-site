@@ -7,3 +7,12 @@ wrangler.toml
 .assetsignore
 README.md
 league-apps-script.js
+league.html
+league-portal.html
+draft.html
+fantasy-league.html
+transactions.html
+cupheads-theme.css
+fantasy-features.png
+fantasy-standings.png
+apps-script.png
