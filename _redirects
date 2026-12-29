@@ -14,3 +14,7 @@
 /transactions https://fantasysportsbuilder.com/ 301
 /transactions.html https://fantasysportsbuilder.com/ 301
 /transactions/ https://fantasysportsbuilder.com/ 301
+# Former Fun page is now a section of the home page.
+/projects /#outside-work 301
+/projects.html /#outside-work 301
+/projects/ /#outside-work 301

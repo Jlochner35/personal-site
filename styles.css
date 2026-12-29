@@ -545,3 +545,15 @@ h3 {
 @media (max-width: 860px) {
   .photo-grid, .shot-row { grid-template-columns: 1fr 1fr; }
 }
+
+.outside-work a:not(.btn) { color: var(--teal); text-underline-offset: 0.15em; }
+.outside-work .skill-grid { margin-top: 1.25rem; }
+.outside-work h4 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.outside-work .outside-links { margin-top: 1.5rem; font-weight: 600; }
+.outside-work #fantasy .script-shot { max-width: 720px; }
+.outside-work #goalie .script-shot { max-width: 720px; }
+.outside-divider {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}

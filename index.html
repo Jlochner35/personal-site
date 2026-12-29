@@ -253,6 +253,50 @@
         </div>
       </div>
     </section>
+    <section class="band outside-work" id="outside-work" aria-labelledby="outside-work-title">
+      <div class="wrap">
+        <h2 id="outside-work-title">Outside the day job</h2>
+
+        <div id="fantasy" class="outside-project">
+          <h3>Fantasy Sports Builder</h3>
+          <p class="intro">Fantasy Sports Builder is a passion project that started as a tracker for an NHL playoff league.</p>
+          <div class="skill-grid">
+            <article>
+              <h4>Structured data management</h4>
+              <p>Designed a Google Sheets data model for multiple leagues. League records are stored in flat tables keyed by league ID, and transactions are kept in an append-only log. Player and NHL data are stored once and shared across leagues, and the website calculates totals from the stored data.</p>
+            </article>
+            <article>
+              <h4>APIs</h4>
+              <p>Google Apps Script pulls schedules and completed games from the NHL public API and writes them to Google Sheets. Apps Script also provides JSON endpoints for league data. The web app reads those endpoints and Google Sheets exports and displays NHL team logos.</p>
+            </article>
+            <article>
+              <h4>App development</h4>
+              <p>Built a web app on Cloudflare with standings, rosters, a draft board, and a demo for trades and free agency.</p>
+            </article>
+          </div>
+          <p class="intro outside-links"><a href="https://fantasysportsbuilder.com/">Fantasy Sports Builder</a></p>
+          <figure class="script-shot">
+            <img src="apps-script-public.png" alt="Google Apps Script that fetches NHL schedule data and writes completed games" width="1233" height="927" loading="lazy">
+            <figcaption>Apps Script that pulls the NHL schedule and writes completed games. Spreadsheet ID hidden.</figcaption>
+          </figure>
+        </div>
+
+        <div id="github" class="outside-project outside-divider">
+          <h3>GitHub</h3>
+          <p class="intro">My public repositories, including this personal website and healthcare work samples, are on <a href="https://github.com/Jlochner35">GitHub</a>.</p>
+        </div>
+
+        <div id="goalie" class="outside-project outside-divider">
+          <p class="section-kicker">Youth goalie consulting</p>
+          <h3>Coaching, mentoring, training, and evaluating since 2009.</h3>
+          <p class="intro">Played goal at Augsburg and in juniors. Since 2009 I have coached, mentored, trained, and evaluated youth hockey goalies around the west metro. Instruction is with <a href="https://www.attitudegoaltending.com/">Attitude Goaltending</a>, a Minnesota school led by Pete Samargia. Youth clinics, small groups, and private lessons. AAA training is on their site.</p>
+          <figure class="script-shot">
+            <a href="https://www.attitudegoaltending.com/about"><img src="attitude-about.png" alt="Attitude Goaltending About page"></a>
+          </figure>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="site-footer">
