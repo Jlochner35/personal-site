@@ -557,3 +557,8 @@ h3 {
   padding-top: 2.5rem;
   border-top: 1px solid var(--line);
 }
+
+#outside-work { scroll-margin-top: 4rem; }
+@media (max-width: 860px) {
+  #outside-work { scroll-margin-top: 6rem; }
+}
