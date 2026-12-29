@@ -3,7 +3,8 @@
   "name": "proud-leaf-776f",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "not_found_handling": "404-page"
   },
   // Required by `wrangler preview` for non-production branches. Empty = inherit top-level settings.
   // Custom domains. Wrangler treats routes in this file as the source of truth, so the apex is listed too.
